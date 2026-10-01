@@ -1,16 +1,15 @@
 # Piano di implementazione D1
 
-Aggiornamento: 30 settembre 2026. **T07 completato e verificato**: frontend browser su API reale, build locale servita da FastAPI e percorso utente completo. D1 richiede ancora calibrazione, benchmark e consegna.
+Aggiornamento: 1 ottobre 2026. **T08 completato e verificato**: dizionario metriche v2, scenari multi-seed, baseline 1.000/260 attiva, benchmark 10.000/52, profiling e limiti documentati. D1 richiede ancora la consegna T09.
 
 ## Ripresa rapida
 
-- Task corrente: nessuno; T07 chiuso.
-- Prossimo task: **T08**, da avviare su incarico.
-- Ultimo risultato: package 0.7.0; UI React/TypeScript, WebSocket reale, politica BC e facilities programmabili, grafici/dettagli su snapshot pubblicati.
-- Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `tests/`; [report T07](docs/reports/T07.md).
-- Verifiche eseguite: 139 test, Ruff, build TypeScript/Vite e wheel, percorso browser, due schede e CSV identico; [report T07](docs/reports/T07.md).
-- Problema economico aperto: nel run base T05 l'occupazione scende a 38 e la soddisfazione primaria a zero alla settimana 52. La raccolta azionaria non si attiva nel profilo base, ma funziona nello scenario investimento. Calibrazione/diagnosi macro resta T08.
-- Prima azione successiva: leggere T08 e i moduli collegati; misurare e calibrare senza forzare gli esiti macro.
+- Task corrente: nessuno; **T08 chiuso**. Prossimo task **T09** su incarico, [report T08](docs/reports/T08.md).
+- Ultimo risultato: metriche v2 da ledger, serie di credito/distribuzione e dizionario; 5 seed per scenari reali e controlli contabili; 143 test tracciati passati, Ruff passato, audit 86 CSV/6.378 settimane.
+- Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
+- Stato macro: `t08-calibrated.yaml`, identico al candidato misurato, completa 1.000/260 con invarianti e soddisfazione primaria minima 0,934; il profilo T05 e i candidati precedenti sono documentati come collassati.
+- Stato scala: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. Il target indicativo 1 settimana/s e la reattività della pubblicazione non sono raggiunti a scala D1; limiti nel report.
+- Prima azione successiva: T09, verifica di installazione pulita, piattaforme e confezionamento; non presentare il profilo 10.000 come interattivo.
 
 ## Stato delle milestone
 
@@ -23,7 +22,7 @@ Aggiornamento: 30 settembre 2026. **T07 completato e verificato**: frontend brow
 | T05 | [Capitale e crisi](tasks/T05.md) | T02–T04 | DONE | [Report](docs/reports/T05.md): 125 test, Ruff, build, quattro run CLI/52 settimane; `1ecb7a2` |
 | T06 | [Runner e API](tasks/T06.md) | T01–T05 | DONE | [Report](docs/reports/T06.md): runner, API, checkpoint, replay 100=40+60 e suite completa |
 | T07 | [Frontend interattivo](tasks/T07.md) | T06 | DONE | [Report](docs/reports/T07.md): build locale, browser reale, due schede, politica attiva/pendente, CSV e 139 test |
-| T08 | [Calibrazione e robustezza](tasks/T08.md) | T01–T07 | NOT_STARTED | Non ancora implementato |
+| T08 | [Calibrazione e robustezza](tasks/T08.md) | T01–T07 | DONE | [Report](docs/reports/T08.md): dizionario v2, 5 seed/scenari, 1.000/260, 10.000/52, 143 test, Ruff e audit CSV |
 | T09 | [Consegna](tasks/T09.md) | T08 | NOT_STARTED | Non ancora implementato |
 
 Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15. Non sono task aggiuntivi.

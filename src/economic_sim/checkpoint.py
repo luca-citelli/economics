@@ -132,6 +132,7 @@ def load_checkpoint(path):
     ]
     ledger._transaction_ids = {tx.id for tx in ledger._journal}
     ledger._holds = {k: (v[0], money(v[1])) for k, v in state["ledger"]["holds"].items()}
+    ledger.rebuild_held_totals()
     physical = sim.physical
     if (
         physical.entity_ids.tolist() != state["physical"]["entity_ids"]

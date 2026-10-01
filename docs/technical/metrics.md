@@ -45,4 +45,4 @@ Valorizzazione e bridge fra costo degli inventari e valutazione statistica devon
 - Imprese: ricavi, margini, capacità, inventari, qualità media venduta, investimenti, quote e dividendi.
 - Concentrazione per prodotto: HHI calcolato sulle quote di ricavi; `N/D` se nessuna vendita.
 
-Ogni metrica definisce tipo, unità, aggregazione, stock/flusso, frequenza, denominatore, trattamento dei mancanti e versione della definizione in un dizionario dati.
+Ogni metrica definisce tipo, unità, aggregazione, stock/flusso, frequenza, denominatore, trattamento dei mancanti e versione della definizione nel [dizionario dati T08](t08_metric_dictionary.md). Le definizioni operative dell'export CSV e degli snapshot fanno riferimento a quel dizionario; le regole generali di questo modulo restano il vincolo normativo.

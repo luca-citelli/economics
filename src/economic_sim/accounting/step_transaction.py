@@ -12,11 +12,13 @@ class StepTransaction:
             (table, {k: v.copy() for k, v in table._columns.items()})
             for table in (sim.people, sim.firms, sim.banks)
         ]
+        self.journal_offset = len(sim.ledger._journal)
         self.ledger = (
             sim.ledger._accounts.copy(),
             sim.ledger._balances.copy(),
             sim.ledger._holds.copy(),
-            len(sim.ledger._journal),
+            sim.ledger._held_totals.copy(),
+            self.journal_offset,
         )
         self.physical = (
             {k: v.copy() for k, v in sim.physical._stocks.items()},
@@ -35,12 +37,13 @@ class StepTransaction:
         self.event_history_length = len(sim.event_history)
         self.cpi_length = len(sim.cpi_history)
         if hasattr(sim, "finance"):
+            self.start_rejections = sim.finance.rejections.copy()
             self.finance = (
                 sim.finance.policy,
                 sim.finance.pending_policy.copy(),
                 sim.finance.cb_loans.copy(),
                 sim.finance.processed_requests.copy(),
-                sim.finance.rejections.copy(),
+                self.start_rejections,
                 sim.finance.flows.copy(),
             )
         if hasattr(sim, "treasury"):
@@ -79,11 +82,16 @@ class StepTransaction:
     def rollback(self):
         sim = self.sim
         ledger, physical = sim.ledger, sim.physical
-        accounts, balances, holds, offset = self.ledger
+        accounts, balances, holds, held_totals, offset = self.ledger
         for tx in ledger._journal[offset:]:
             ledger._transaction_ids.remove(tx.id)
         del ledger._journal[offset:]
-        ledger._accounts, ledger._balances, ledger._holds = accounts, balances, holds
+        ledger._accounts, ledger._balances, ledger._holds, ledger._held_totals = (
+            accounts,
+            balances,
+            holds,
+            held_totals,
+        )
         stocks, holds, offset = self.physical
         for entry in physical._journal[offset:]:
             physical._transaction_ids.discard(entry.transaction_id)

@@ -177,7 +177,15 @@ class Simulation:
                 }
                 if self.status == "TERMINATED"
                 else collect(
-                    self, start_accounts, consumption, investment, depreciation, spoilage, labor
+                    self,
+                    start_accounts,
+                    consumption,
+                    investment,
+                    depreciation,
+                    spoilage,
+                    labor,
+                    undo.journal_offset,
+                    undo.start_rejections,
                 )
             )
             self.validate(full=False)
@@ -327,6 +335,8 @@ class Simulation:
                 (self.ledger.balance(bond.liability_account) for bond in self.bonds.values()), ZERO
             ),
         }
+        # D1 non modella banconote: la base monetaria è costituita dalle riserve.
+        metrics["monetary_base"] = metrics["bank_reserves"]
         if hasattr(self, "finance"):
             metrics.update(
                 central_bank_credit=sum(

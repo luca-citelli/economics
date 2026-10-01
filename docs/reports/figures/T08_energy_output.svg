@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" role="img">
+<title>Shock energia: produzione fisica (mediana di 5 seed)</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="80" y="25" font-size="17" font-family="sans-serif">Shock energia: produzione fisica (mediana di 5 seed)</text>
+<path d="M80 345.0H790" stroke="#dde3e8"/><text x="70" y="349.0" text-anchor="end" font-size="12" font-family="sans-serif">0.00</text>
+<path d="M80 195.0H790" stroke="#dde3e8"/><text x="70" y="199.0" text-anchor="end" font-size="12" font-family="sans-serif">750.00</text>
+<path d="M80 45.0H790" stroke="#dde3e8"/><text x="70" y="49.0" text-anchor="end" font-size="12" font-family="sans-serif">1500.00</text>
+<text x="80.0" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">1</text>
+<text x="310.5" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">26</text>
+<text x="550.3" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">52</text>
+<text x="670.1" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">65</text>
+<text x="790.0" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">78</text>
+<path d="M559.5 45V345" stroke="#999" stroke-dasharray="4 4"/>
+<polyline points="80.0,57.0 89.2,345.0 98.4,201.0 107.7,193.8 116.9,191.5 126.1,125.2 135.3,112.5 144.5,118.8 153.8,111.5 163.0,120.7 172.2,110.3 181.4,118.9 190.6,113.2 199.9,117.1 209.1,111.5 218.3,119.6 227.5,108.1 236.8,118.6 246.0,113.1 255.2,117.3 264.4,113.4 273.6,114.7 282.9,112.2 292.1,117.2 301.3,111.9 310.5,118.9 319.7,110.9 329.0,117.9 338.2,112.3 347.4,115.8 356.6,113.2 365.8,116.4 375.1,113.2 384.3,117.0 393.5,111.2 402.7,117.5 411.9,113.4 421.2,116.2 430.4,111.1 439.6,116.9 448.8,104.6 458.1,130.9 467.3,101.6 476.5,114.5 485.7,112.5 494.9,115.8 504.2,111.8 513.4,114.8 522.6,111.7 531.8,115.7 541.0,111.5 550.3,114.8 559.5,110.3 568.7,113.5 577.9,114.0 587.1,108.4 596.4,110.3 605.6,113.8 614.8,112.4 624.0,114.7 633.2,114.4 642.5,113.5 651.7,115.8 660.9,112.6 670.1,113.4 679.4,113.7 688.6,109.4 697.8,118.4 707.0,109.2 716.2,109.9 725.5,110.3 734.7,110.5 743.9,116.0 753.1,111.4 762.3,113.3 771.6,111.1 780.8,113.8 790.0,112.1" fill="none" stroke="#2064a4" stroke-width="2.4"/>
+<path d="M610 45h20" stroke="#2064a4" stroke-width="3"/><text x="636" y="49" font-size="12" font-family="sans-serif">Base</text>
+<polyline points="80.0,57.0 89.2,345.0 98.4,201.0 107.7,193.8 116.9,191.5 126.1,125.2 135.3,112.5 144.5,118.8 153.8,111.5 163.0,120.7 172.2,110.3 181.4,118.9 190.6,113.2 199.9,117.1 209.1,111.5 218.3,119.6 227.5,108.1 236.8,118.6 246.0,113.1 255.2,117.3 264.4,113.4 273.6,114.7 282.9,112.2 292.1,117.2 301.3,111.9 310.5,118.9 319.7,110.9 329.0,117.9 338.2,112.3 347.4,115.8 356.6,113.2 365.8,116.4 375.1,113.2 384.3,117.0 393.5,111.2 402.7,117.5 411.9,113.4 421.2,116.2 430.4,111.1 439.6,116.9 448.8,104.6 458.1,130.9 467.3,101.6 476.5,114.5 485.7,112.5 494.9,115.8 504.2,111.8 513.4,114.8 522.6,111.7 531.8,115.7 541.0,111.5 550.3,114.8 559.5,171.0 568.7,100.1 577.9,93.3 587.1,84.4 596.4,98.3 605.6,115.5 614.8,111.1 624.0,113.0 633.2,113.8 642.5,113.9 651.7,113.4 660.9,113.9 670.1,111.4 679.4,45.0 688.6,117.0 697.8,115.3 707.0,115.3 716.2,113.3 725.5,112.8 734.7,110.1 743.9,108.8 753.1,107.9 762.3,107.9 771.6,107.6 780.8,106.4 790.0,104.9" fill="none" stroke="#d05b35" stroke-width="2.4"/>
+<path d="M610 63h20" stroke="#d05b35" stroke-width="3"/><text x="636" y="67" font-size="12" font-family="sans-serif">Energia −30%</text>
+<text x="410.0" y="395" text-anchor="middle" font-size="12" font-family="sans-serif">Settimana</text><text transform="translate(18,200.0) rotate(-90)" text-anchor="middle" font-size="12" font-family="sans-serif">Unità energia ingrosso</text></svg>

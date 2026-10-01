@@ -1,11 +1,72 @@
-"""Definizioni v1 T02: prezzi osservati/imputati e bridge degli inventari al costo."""
+"""Metriche settimanali derivate da scambi, stato fisico e ledger autorevole."""
 
 import csv
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
+from economic_sim.accounting.ledger import AccountKind
 from economic_sim.money import ZERO, money, money_context
+
+
+def _gini_nonnegative(values):
+    """Gini solo per redditi >= 0; massa nulla rende il rapporto indefinito."""
+    values = np.asarray(values, dtype=np.float64)
+    if not len(values) or np.any(values < 0):
+        return None
+    total = float(values.sum())
+    if total == 0:
+        return None
+    ranked = np.sort(values)
+    return float(
+        2 * np.dot(np.arange(1, len(values) + 1), ranked) / (len(values) * total)
+        - (len(values) + 1) / len(values)
+    )
+
+
+@money_context
+def household_income_from_ledger(sim, journal_start):
+    """Flussi maturati nella settimana, non variazione dei depositi."""
+    income = defaultdict(lambda: ZERO)
+    by_source = defaultdict(lambda: ZERO)
+    taxes = defaultdict(lambda: ZERO)
+    purposes = {"wage_income", "deposit_interest", "dividends"}
+    for tx in sim.ledger._journal[journal_start:]:
+        for posting in tx.postings:
+            account = sim.ledger.accounts[posting.account_id]
+            if account.entity_id not in sim.people.id_to_row:
+                continue
+            if account.kind == AccountKind.INCOME and account.purpose in purposes:
+                amount = -posting.debit
+                income[account.entity_id] += amount
+                by_source[account.purpose] += amount
+            elif account.kind == AccountKind.EXPENSE and account.purpose == "labor_tax":
+                income[account.entity_id] -= posting.debit
+                taxes[account.entity_id] += posting.debit
+    return income, by_source, taxes
+
+
+@money_context
+def credit_flows_from_ledger(sim, journal_start):
+    granted = repaid = ZERO
+    for tx in sim.ledger._journal[journal_start:]:
+        if tx.phase != "credit" or tx.reason not in {"Erogazione", "Rimborso capitale"}:
+            continue
+        amount = sum(
+            (
+                posting.debit
+                for posting in tx.postings
+                if sim.ledger.accounts[posting.account_id].purpose == "loan"
+                and sim.ledger.accounts[posting.account_id].kind == AccountKind.ASSET
+            ),
+            ZERO,
+        )
+        if tx.reason == "Erogazione":
+            granted += amount
+        else:
+            repaid -= amount
+    return granted, repaid
 
 
 @money_context
@@ -38,11 +99,48 @@ def initialize_metrics(sim):
 
 
 @money_context
-def collect(sim, start_accounts, consumption, investment, depreciation, spoilage, labor):
+def collect(
+    sim,
+    start_accounts,
+    consumption,
+    investment,
+    depreciation,
+    spoilage,
+    labor,
+    journal_start,
+    start_rejections,
+):
     result = {"week": sim.week, **sim.monetary_metrics(), **labor}
     employed = int((sim.people.column("employer_id") != -1).sum())
     n = len(sim.people.ids)
     ratios = sim.people.column("satisfaction")
+    income_by_person, income_by_source, tax_by_person = household_income_from_ledger(
+        sim, journal_start
+    )
+    disposable_income = sum(income_by_person.values(), ZERO)
+    # La trattenuta salariale è già sottratta nei flussi individuali.
+    income_values = np.array([float(income_by_person[int(i)]) for i in sim.people.ids])
+    gross_income_values = np.array(
+        [float(income_by_person[int(i)] + tax_by_person[int(i)]) for i in sim.people.ids]
+    )
+    sheets = sim.ledger.balance_sheets()
+    wealth_values = np.array([float(sheets[int(i)]["equity"]) for i in sim.people.ids])
+    wealth_total = float(wealth_values.sum())
+    wealth_top_count = max(1, int(np.ceil(0.1 * n)))
+    deposits = np.array(
+        [float(sim.ledger.balance(sim.deposits[int(i)].asset)) for i in sim.people.ids]
+    )
+    credit_granted, principal_repaid = credit_flows_from_ledger(sim, journal_start)
+    outstanding = [
+        (loan, sim.ledger.balance(loan.asset_account))
+        for loan in sim.loans.values()
+        if sim.ledger.balance(loan.asset_account) > ZERO
+    ]
+    outstanding_total = sum((amount for _, amount in outstanding), ZERO)
+    new_loans = [(loan, amount) for loan, amount in outstanding if loan.originated_week == sim.week]
+    new_total = sum((amount for _, amount in new_loans), ZERO)
+    bank_assets = sum((sheets[int(i)]["assets"] for i in sim.banks.ids), ZERO)
+    bank_equity = sum((sheets[int(i)]["equity"] for i in sim.banks.ids), ZERO)
     result.update(
         population=n,
         employed=employed,
@@ -52,16 +150,84 @@ def collect(sim, start_accounts, consumption, investment, depreciation, spoilage
         primary_coverage=float(
             np.mean(ratios[:, :3].min(axis=1) >= sim.config.real_economy.deprivation_threshold)
         ),
+        deprived_count=int(
+            np.count_nonzero(
+                ratios[:, :3].min(axis=1) < sim.config.real_economy.deprivation_threshold
+            )
+        ),
         deprivation_weeks_mean=float(sim.people.column("deprivation_weeks").mean()),
-        income_mean=float(sim.weekly_income.mean()),
-        income_median=float(np.median(sim.weekly_income)),
+        income_mean=float(income_values.mean()),
+        income_median=float(np.median(income_values)),
+        income_gross_mean=float(gross_income_values.mean()),
+        income_gross_median=float(np.median(gross_income_values)),
+        income_p10=float(np.quantile(income_values, 0.1)),
+        income_p90=float(np.quantile(income_values, 0.9)),
+        income_gini=_gini_nonnegative(income_values),
+        wage_income=income_by_source["wage_income"],
+        deposit_interest_income=income_by_source["deposit_interest"],
+        dividend_income=income_by_source["dividends"],
+        household_disposable_income=disposable_income,
+        household_deposits=money(
+            sum((sim.ledger.balance(sim.deposits[int(i)].asset) for i in sim.people.ids), ZERO)
+        ),
+        household_wealth_p10=float(np.quantile(wealth_values, 0.1)),
+        household_wealth_median=float(np.median(wealth_values)),
+        household_wealth_p90=float(np.quantile(wealth_values, 0.9)),
+        household_wealth_top10_share=(
+            float(np.sort(wealth_values)[-wealth_top_count:].sum() / wealth_total)
+            if wealth_total > 0
+            else None
+        ),
+        household_deposit_median=float(np.median(deposits)),
+        credit_granted=credit_granted,
+        principal_repaid=principal_repaid,
+        credit_rejections_weekly=sum(sim.finance.rejections.values())
+        - sum(start_rejections.values()),
+        loan_arrears=sum((loan.arrears for loan in sim.loans.values()), ZERO),
+        new_loan_rate=(
+            float(
+                sum(float(amount) * loan.annual_rate for loan, amount in new_loans)
+                / float(new_total)
+            )
+            if new_total > ZERO
+            else None
+        ),
+        outstanding_loan_rate=(
+            float(
+                sum(float(amount) * loan.annual_rate for loan, amount in outstanding)
+                / float(outstanding_total)
+            )
+            if outstanding_total > ZERO
+            else None
+        ),
+        bank_equity=bank_equity,
+        bank_leverage=float(bank_assets / bank_equity) if bank_equity > ZERO else None,
+        bank_reserves_available=sum(
+            (sim.ledger.available(sim.reserves[int(i)].asset) for i in sim.banks.ids), ZERO
+        ),
+        bank_resolutions=sum(event.startswith("bank_resolved:") for event in sim.events),
+        firm_defaults=sum(event.startswith("liquidation_started:") for event in sim.events),
+        loan_writeoff_count=sum(event.startswith("loan_writeoff:") for event in sim.events),
         consumption=consumption,
         investment=investment,
-        flow_saving=labor["wages_net"] - consumption,
+        flow_saving=disposable_income - consumption,
         government_consumption=sim.treasury.flows["spending"],
         depreciation=depreciation,
         spoilage=spoilage,
     )
+    for reason in (
+        "borrower_in_default",
+        "zero_income",
+        "debt_to_income",
+        "capital",
+        "concentration",
+        "liquidity",
+        "interest_coverage",
+        "no_active_lender",
+    ):
+        result[f"credit_rejections_{reason}_weekly"] = sim.finance.rejections.get(
+            reason, 0
+        ) - start_rejections.get(reason, 0)
     previous_cpi = sim.cpi_history[-1]
     imputed = np.ones(7, dtype=bool)
     sim.cpi_ages += 1
@@ -69,6 +235,10 @@ def collect(sim, start_accounts, consumption, investment, depreciation, spoilage
         p = sim.product_by_name[market.market_id]
         prefix = p.name
         quantity = sum(t.quantity for t in market.trades)
+        revenues = defaultdict(lambda: ZERO)
+        for trade in market.trades:
+            revenues[trade.seller_id] += trade.total_cost
+        total_revenue = sum(revenues.values(), ZERO)
         result.update(
             {
                 f"{prefix}.transacted_price": market.transacted_price,
@@ -83,6 +253,21 @@ def collect(sim, start_accounts, consumption, investment, depreciation, spoilage
                 f"{prefix}.coverage": quantity / market.financeable_demand
                 if market.financeable_demand
                 else None,
+                f"{prefix}.hhi_revenue": (
+                    float(sum((value / total_revenue) ** 2 for value in revenues.values()))
+                    if total_revenue > ZERO
+                    else None
+                ),
+                f"{prefix}.quality_sold_mean": (
+                    sum(
+                        trade.quantity
+                        * sim.firms.column("quality")[sim.firms.id_to_row[trade.seller_id]]
+                        for trade in market.trades
+                    )
+                    / quantity
+                    if quantity > 0
+                    else None
+                ),
             }
         )
         mask = sim.firms.column("product_id") == p.id
@@ -107,9 +292,11 @@ def collect(sim, start_accounts, consumption, investment, depreciation, spoilage
     weights = np.array([sim.config.real_economy.cpi_basket[p.name] for p in sim.products[:7]])
     base_cost = weights * sim.base_prices[:7]
     cpi = 100 * float(np.dot(weights, sim.cpi_prices) / base_cost.sum())
+    weekly_ratio = cpi / previous_cpi
     result.update(
         cpi=cpi,
-        inflation_weekly=cpi / previous_cpi - 1,
+        inflation_weekly=weekly_ratio - 1,
+        inflation_weekly_annualized=weekly_ratio**52 - 1,
         inflation_annual=cpi / sim.cpi_history[sim.week - 52] - 1 if sim.week >= 52 else None,
         cpi_imputed_share=float(base_cost[imputed].sum() / base_cost.sum()),
         cpi_max_price_age=int(sim.cpi_ages.max()),
@@ -140,6 +327,18 @@ def collect(sim, start_accounts, consumption, investment, depreciation, spoilage
         + result["inventory_change_excluding_losses"]
     )
     result["gdp_discrepancy"] = result["gdp_production"] - result["gdp_expenditure"]
+    trailing_gdp = (
+        sum(
+            (money(row["gdp_production"]) for row in sim.history[-51:] if "gdp_production" in row),
+            ZERO,
+        )
+        + result["gdp_production"]
+    )
+    result["public_debt_to_gdp_52w"] = (
+        float(result["public_debt_face"] / trailing_gdp)
+        if sim.week >= 52 and trailing_gdp > ZERO
+        else None
+    )
     result["gdp_real_base_prices"] = float(
         sum(
             sim.output[r] * sim.base_prices[p - 1]
@@ -149,6 +348,7 @@ def collect(sim, start_accounts, consumption, investment, depreciation, spoilage
     )
     result["firm_profit"] = profit - initial_profit
     result["firm_revenue"] = revenue - initial_revenue
+    result["firm_gross_margin"] = (revenue - initial_revenue) - (cogs - initial_cogs)
     result["production_cost"] = money(output_cost)
     result["intermediate_consumption_cost"] = money(inputs)
     sim.cpi_history.append(cpi)

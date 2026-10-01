@@ -1,6 +1,6 @@
 # Matrice di accettazione D1
 
-Aggiornamento 30 settembre 2026: **T01–T07 verificati** nei rispettivi profili. Evidenze nei report [T01](reports/T01.md), [T02](reports/T02.md), [T03](reports/T03.md), [T04](reports/T04.md), [T05](reports/T05.md), [T06](reports/T06.md) e [T07](reports/T07.md). Le righe condivise distinguono il nucleo verificato dalle parti future; D1 resta incompleto.
+Aggiornamento 1 ottobre 2026: **T01–T08 verificati** nei rispettivi profili; evidenze T08 nel [report](reports/T08.md). Le righe condivise distinguono il nucleo verificato dalle parti future; D1 resta incompleto fino a T09.
 
 Le prove di dettaglio sono nelle schede task e in riferimento §14. La matrice non può ridurre il perimetro di riferimento §2.3.
 
@@ -29,9 +29,9 @@ Le prove di dettaglio sono nelle schede task e in riferimento §14. La matrice n
 | A21 | API, snapshot e riconnessione | T06/T07 | Eventi persi, recupero e due schede | API/WebSocket T06 e due schede/reload/recupero storico browser T07 verificati; [report T07](reports/T07.md) |
 | A22 | Dashboard, pannello BC, mercati e agenti su dati reali | T07 | Percorso browser e ispezione UI | Verificato T07 su build FastAPI a 430/1280 px, politica pendente/attiva e dati motore; [report](reports/T07.md) |
 | A23 | Salvataggi ed export di tutte le settimane | T06/T07 | CSV completo T02/T05 e cronologia eventi T05 nel JSON CLI; [report T05](reports/T05.md) | UI salva/carica in pausa e CSV scaricato uguale al server; [report T07](reports/T07.md) |
-| A24 | Metriche definite: CPI/PIL, lavoro, credito, distribuzione | T08 | [Dizionario T02-v1](technical/t02_contracts.md), CPI imputato, bridge PIL esatto e dati reali; [report T02](reports/T02.md) | Metriche operative T02 verificate; completamento statistico e controparti future non verificati |
-| A25 | Scenari e almeno cinque seed nei principali | T08 | Report riproducibile, inclusi collassi | Non verificato |
-| A26 | Baseline 260 settimane, prestazioni misurate | T08 | Tempi, p95, memoria, macchina/versioni | Non verificato |
+| A24 | Metriche definite: CPI/PIL, lavoro, credito, distribuzione | T08 | [Dizionario v2](technical/t08_metric_dictionary.md), test T08, CPI imputato e bridge PIL esatto; [report](reports/T08.md) | Verificato T08: 143 test e audit 86 CSV/6.378 settimane, incluso export con gli ultimi indicatori |
+| A25 | Scenari e almeno cinque seed nei principali | T08 | [Report](reports/T08.md), cinque seed appaiati, inclusi default e collassi | Verificato per scenari a 100 persone; sensibilità alla scala documentata |
+| A26 | Baseline 260 settimane, prestazioni misurate | T08 | Tempi, p95, memoria, macchina/versioni; [report](reports/T08.md) | Verificato: profilo selezionato 1.000/260 attivo, soddisfazione minima 0,934, invarianti; 625,65 s, mediana 2,398 s/step, picco 6,69 GB. Target 1 settimana/s non raggiunto |
 | A27 | Installazione locale e build servita da backend | T09 | Installazione pulita e smoke test | Non verificato |
 | A28 | Target Windows e istruzioni macOS/Linux | T09 | Piattaforme testate e limiti dichiarati | Non verificato |
 | A29 | Niente feature D2/D3 fittiziamente funzionanti | T07/T09 | Audit UI, scope e README | Audit UI T07 verificato; controllo finale T09 aperto |
@@ -53,6 +53,6 @@ T09 può dichiarare D1 completo soltanto quando le righe pertinenti sono verific
 | ID | Requisito | Task | Evidenza richiesta | Stato corrente |
 |---|---|---|---|---|
 | A30 | Stato per colonne e layout compatibile NumPy | T01 | `test_column_mapping_isolation_and_no_duplicate_balances`; [contratti](technical/t01_contracts.md) | Verificato T01 |
-| A31 | Kernel batch con riferimento scalare | T02/T08 | Riferimenti scalari a 1/257/5.000 righe in `test_real_kernels.py`; [report T02](reports/T02.md) | Equivalenza kernel T02 verificata; profiling T08 non eseguito |
+| A31 | Kernel batch con riferimento scalare | T02/T08 | Riferimenti scalari a 1/257/5.000 righe in `test_real_kernels.py`; kernel 1.000/10.000 e profilo per fase nel [report T08](reports/T08.md) | Equivalenza e confronto kernel verificati; percorso end-to-end misurato |
 | A32 | Precisione monetaria e buffer/rollback coerenti | T01/T06 | Budget esatti T01/T02, pareggi microquote/UM e rollback stato quote/crisi/eventi T05; [report T05](reports/T05.md) | Core e concorrenza/checkpoint verificati T01–T06; [report T06](reports/T06.md) |
-| A33 | Profiling e benchmark di scala | T08 | Costi per fase, kernel vs end-to-end, 10.000/52 e stima 100.000 | Non verificato |
+| A33 | Profiling e benchmark di scala | T08 | Costi per fase, kernel vs end-to-end, 10.000/52 e stima 100.000; [report](reports/T08.md) | Verificato: 10.000/52 con invarianti; 13,73 GB e mediana 22,70 s/step. Reattività runner misurata, limite pubblicazione esplicito |

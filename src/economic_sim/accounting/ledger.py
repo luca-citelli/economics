@@ -1,5 +1,5 @@
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
@@ -23,7 +23,7 @@ class AccountKind(StrEnum):
         return 1 if self in (self.ASSET, self.EXPENSE) else -1
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Account:
     id: str
     entity_id: int
@@ -34,13 +34,13 @@ class Account:
     instrument_id: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Posting:
     account_id: str
     debit: Decimal  # positivo = dare, negativo = avere
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Transaction:
     id: str
     week: int
@@ -58,6 +58,7 @@ class Ledger:
         self._journal: list[Transaction] = []
         self._transaction_ids: set[str] = set()
         self._holds: dict[str, tuple[str, Decimal]] = {}
+        self._held_totals: dict[str, Decimal] = {}
 
     @property
     def accounts(self):
@@ -77,9 +78,7 @@ class Ledger:
 
     @money_context
     def available(self, account_id: str) -> Decimal:
-        return self.balance(account_id) - sum(
-            (amount for account, amount in self._holds.values() if account == account_id), ZERO
-        )
+        return self.balance(account_id) - self._held_totals.get(account_id, ZERO)
 
     def reserve(self, hold_id: str, account_id: str, amount: Decimal):
         amount = money(amount)
@@ -88,9 +87,22 @@ class Ledger:
         if not self._accounts[account_id].nonnegative or self.available(account_id) < amount:
             raise AccountingError("Fondi disponibili insufficienti per il vincolo")
         self._holds[hold_id] = (account_id, amount)
+        self._held_totals[account_id] = self._held_totals.get(account_id, ZERO) + amount
 
     def release(self, hold_id: str):
-        del self._holds[hold_id]
+        account_id, amount = self._holds.pop(hold_id)
+        remaining = self._held_totals[account_id] - amount
+        if remaining:
+            self._held_totals[account_id] = remaining
+        else:
+            del self._held_totals[account_id]
+
+    def rebuild_held_totals(self):
+        """Ricostruisce l'indice derivato dopo un checkpoint, senza cambiare i saldi."""
+        totals = defaultdict(lambda: ZERO)
+        for account_id, amount in self._holds.values():
+            totals[account_id] += amount
+        self._held_totals = dict(totals)
 
     @money_context
     def post(self, transaction: Transaction, *, new_accounts: tuple[Account, ...] = ()):
@@ -128,7 +140,7 @@ class Ledger:
         for account_id in additions.keys() | deltas.keys():
             a = additions.get(account_id) or self._accounts[account_id]
             candidate = money(self._balances.get(account_id, ZERO) + deltas[account_id])
-            held = sum((v for key, v in self._holds.values() if key == account_id), ZERO)
+            held = self._held_totals.get(account_id, ZERO)
             if a.nonnegative and candidate * a.kind.sign < held:
                 raise AccountingError(f"Saldo disponibile negativo: {account_id}")
             pending[account_id] = candidate
@@ -141,7 +153,8 @@ class Ledger:
     def balance_sheets(self) -> dict[int, dict[str, Decimal]]:
         totals = defaultdict(lambda: {kind.value: ZERO for kind in AccountKind})
         for aid, account in self._accounts.items():
-            totals[account.entity_id][account.kind.value] += self.balance(aid)
+            # Il contesto monetario è già attivo per l'intera riduzione.
+            totals[account.entity_id][account.kind.value] += self._balances[aid] * account.kind.sign
         result = {}
         for entity_id, t in sorted(totals.items()):
             equity = t["equity"] + t["income"] - t["expense"]
@@ -155,6 +168,11 @@ class Ledger:
 
     @money_context
     def validate(self, *, full=True):
+        expected_holds = defaultdict(lambda: ZERO)
+        for account_id, amount in self._holds.values():
+            expected_holds[account_id] += amount
+        if dict(expected_holds) != self._held_totals:
+            raise AccountingError("Indice dei fondi vincolati incoerente")
         if any(b["difference"] != ZERO for b in self.balance_sheets().values()):
             raise AccountingError("Invariante attività = passività + patrimonio violata")
         for aid, account in self._accounts.items():
@@ -180,14 +198,15 @@ class Ledger:
             raise AccountingError("Saldi e journal non riconciliati")
 
     def to_dict(self):
-        from dataclasses import asdict
-
         return {
             "accounts": [
-                dict(asdict(a), balance=self.balance(a.id))
+                dict(
+                    {field.name: getattr(a, field.name) for field in fields(a)},
+                    balance=self.balance(a.id),
+                )
                 for a in sorted(self._accounts.values(), key=lambda a: a.id)
             ],
-            "journal": [asdict(tx) for tx in self._journal],
+            "journal": tuple(self._journal),
             "holds": dict(sorted(self._holds.items())),
         }
 

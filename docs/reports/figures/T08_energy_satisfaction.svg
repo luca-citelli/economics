@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" role="img">
+<title>Shock energia: soddisfazione primaria (mediana di 5 seed)</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="80" y="25" font-size="17" font-family="sans-serif">Shock energia: soddisfazione primaria (mediana di 5 seed)</text>
+<path d="M80 345.0H790" stroke="#dde3e8"/><text x="70" y="349.0" text-anchor="end" font-size="12" font-family="sans-serif">0.00</text>
+<path d="M80 195.0H790" stroke="#dde3e8"/><text x="70" y="199.0" text-anchor="end" font-size="12" font-family="sans-serif">0.50</text>
+<path d="M80 45.0H790" stroke="#dde3e8"/><text x="70" y="49.0" text-anchor="end" font-size="12" font-family="sans-serif">1.00</text>
+<text x="80.0" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">1</text>
+<text x="310.5" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">26</text>
+<text x="550.3" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">52</text>
+<text x="670.1" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">65</text>
+<text x="790.0" y="375" text-anchor="middle" font-size="12" font-family="sans-serif">78</text>
+<path d="M559.5 45V345" stroke="#999" stroke-dasharray="4 4"/>
+<polyline points="80.0,45.0 89.2,46.5 98.4,47.5 107.7,47.5 116.9,47.5 126.1,47.6 135.3,47.5 144.5,47.5 153.8,47.9 163.0,47.5 172.2,47.4 181.4,48.5 190.6,47.4 199.9,47.4 209.1,47.4 218.3,47.4 227.5,47.8 236.8,47.4 246.0,47.7 255.2,47.4 264.4,47.5 273.6,47.5 282.9,47.7 292.1,47.6 301.3,47.6 310.5,47.8 319.7,47.7 329.0,47.9 338.2,47.8 347.4,47.8 356.6,48.3 365.8,47.7 375.1,48.0 384.3,47.8 393.5,47.7 402.7,47.9 411.9,47.9 421.2,48.0 430.4,47.9 439.6,48.2 448.8,48.0 458.1,47.7 467.3,48.3 476.5,47.7 485.7,48.2 494.9,47.7 504.2,48.1 513.4,47.6 522.6,47.4 531.8,47.6 541.0,47.8 550.3,47.5 559.5,47.5 568.7,47.1 577.9,47.5 587.1,47.2 596.4,47.2 605.6,47.2 614.8,47.2 624.0,47.1 633.2,47.0 642.5,46.9 651.7,46.9 660.9,46.8 670.1,46.6 679.4,46.6 688.6,46.5 697.8,46.5 707.0,46.5 716.2,46.5 725.5,46.5 734.7,46.5 743.9,46.6 753.1,46.5 762.3,46.5 771.6,46.3 780.8,46.6 790.0,46.5" fill="none" stroke="#2064a4" stroke-width="2.4"/>
+<path d="M610 45h20" stroke="#2064a4" stroke-width="3"/><text x="636" y="49" font-size="12" font-family="sans-serif">Base</text>
+<polyline points="80.0,45.0 89.2,46.5 98.4,47.5 107.7,47.5 116.9,47.5 126.1,47.6 135.3,47.5 144.5,47.5 153.8,47.9 163.0,47.5 172.2,47.4 181.4,48.5 190.6,47.4 199.9,47.4 209.1,47.4 218.3,47.4 227.5,47.8 236.8,47.4 246.0,47.7 255.2,47.4 264.4,47.5 273.6,47.5 282.9,47.7 292.1,47.6 301.3,47.6 310.5,47.8 319.7,47.7 329.0,47.9 338.2,47.8 347.4,47.8 356.6,48.3 365.8,47.7 375.1,48.0 384.3,47.8 393.5,47.7 402.7,47.9 411.9,47.9 421.2,48.0 430.4,47.9 439.6,48.2 448.8,48.0 458.1,47.7 467.3,48.3 476.5,47.7 485.7,48.2 494.9,47.7 504.2,48.1 513.4,47.6 522.6,47.4 531.8,47.6 541.0,47.8 550.3,47.5 559.5,153.5 568.7,105.4 577.9,48.5 587.1,49.2 596.4,48.2 605.6,48.3 614.8,48.3 624.0,48.1 633.2,48.0 642.5,47.7 651.7,48.0 660.9,48.2 670.1,47.8 679.4,47.7 688.6,47.6 697.8,47.5 707.0,47.4 716.2,47.3 725.5,47.2 734.7,46.7 743.9,47.0 753.1,46.9 762.3,46.8 771.6,46.8 780.8,46.7 790.0,46.7" fill="none" stroke="#d05b35" stroke-width="2.4"/>
+<path d="M610 63h20" stroke="#d05b35" stroke-width="3"/><text x="636" y="67" font-size="12" font-family="sans-serif">Energia −30%</text>
+<text x="410.0" y="395" text-anchor="middle" font-size="12" font-family="sans-serif">Settimana</text><text transform="translate(18,200.0) rotate(-90)" text-anchor="middle" font-size="12" font-family="sans-serif">Quota soddisfatta</text></svg>

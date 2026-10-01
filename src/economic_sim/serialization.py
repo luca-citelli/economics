@@ -1,6 +1,6 @@
 import hashlib
 import json
-from dataclasses import asdict, is_dataclass
+from dataclasses import fields, is_dataclass
 from decimal import Decimal
 from enum import Enum
 
@@ -16,7 +16,9 @@ def canonical_value(value):
     if isinstance(value, BaseModel):
         return canonical_value(value.model_dump())
     if is_dataclass(value):
-        return canonical_value(asdict(value))
+        # asdict() deep-copia ogni posting dello storico; qui serve solo una
+        # conversione immutabile a JSON, svolta ricorsivamente senza copie intermedie.
+        return {field.name: canonical_value(getattr(value, field.name)) for field in fields(value)}
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, np.ndarray):

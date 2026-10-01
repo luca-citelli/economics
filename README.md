@@ -1,14 +1,14 @@
 # economics — simulatore economico agent-based
 
-Motore Python e frontend **0.7.0**, 30 settembre 2026, sulla documentazione modulare 3.2.
+Motore Python e frontend **0.7.0**, 1 ottobre 2026, sulla documentazione modulare 3.2.
 
 L'utente interpreta la banca centrale; mercati e agenti formano prezzi, salari e rendimenti. Webapp locale: motore Python indipendente, FastAPI, React/TypeScript/Vite.
 
 ## Stato del progetto
 
-**T07 implementato:** webapp React/TypeScript con controlli temporali, pannello BC, mercati distinti, grafici, finanza, agenti paginati, eventi, checkpoint ed export CSV. FastAPI serve la build dalla stessa porta dell'API. `configs/t05.yaml` mantiene l'economia integrata T05. Calibrazione e consegna T08–T09 restano aperte; D1 non è completo.
+**T08 completato:** webapp T07 e simulatore integrato sono disponibili. T08 aggiunge metriche di distribuzione, credito, base monetaria e CPI/PIL documentate, profilo calibrato, scenari multi-seed e benchmark di scala. I gate 1.000 persone/260 settimane e 10.000/52 sono descritti nel [report T08](docs/reports/T08.md). T09 e D1 restano aperti.
 
-Il profilo incrementale non è calibrato: nella prova di 52 settimane attività e occupazione calano fortemente, fino a zero consumi finali nell'ultima settimana. Le invarianti restano rispettate; risultati, diagnosi e limiti nel [report T02](docs/reports/T02.md).
+Il profilo incrementale T05 non è calibrato: nella prova di 260 settimane attività e occupazione collassano. `configs/t08-calibrated.yaml` supera il gate 1.000/260 al seed 42, con soddisfazione primaria minima 0,934 e invarianti; gli esiti dipendono da scala e seed. Il target indicativo di una settimana al secondo non è raggiunto e la pubblicazione degli snapshot può causare latenza di secondi. Risultati e limiti nel [report T08](docs/reports/T08.md).
 
 ## Installazione e uso
 
@@ -32,6 +32,20 @@ uv run --locked economic-sim run configs/t05-bank-crisis.yaml --steps 52 --csv r
 uv run --locked pytest -q
 uv run --locked economic-sim serve --port 8000
 ```
+
+Per riprodurre un run calibrato e gli studi T08 con l'ambiente già installato,
+in PowerShell:
+
+```powershell
+.venv/Scripts/python.exe -m economic_sim.cli validate configs/t08-calibrated.yaml
+.venv/Scripts/python.exe -m economic_sim.cli run configs/t08-calibrated.yaml --steps 260 --csv runs/t08-calibrated-260.csv --output runs/t08-calibrated-260.json
+.venv/Scripts/python.exe scripts/t08_study.py --config configs/t08-scenarios.yaml --scenario energy --seeds 11 23 37 42 59 --population 100 --companies 2 --weeks 78 --output runs/t08-scenarios
+.venv/Scripts/python.exe scripts/t08_kernels.py
+```
+
+Gli altri scenari, l'audit CSV, il profilo per fase e i benchmark sono nel
+[report T08](docs/reports/T08.md); formule e mancanti nel
+[dizionario delle metriche](docs/technical/t08_metric_dictionary.md).
 
 Per compilare o aggiornare il frontend prima di `serve`:
 
@@ -124,7 +138,7 @@ Non ci sono decisioni bloccanti per iniziare. Restano i default già proposti: D
 
 ## Prossime milestone
 
-T08–T09 aggiungeranno calibrazione, benchmark di scala e prova di installazione pulita. La prova T06 da 100 settimane non sostituisce il benchmark D1 da 260 settimane o quello di scala.
+T09 completerà la prova di installazione pulita e la consegna. La calibrazione e i benchmark T08 sono documentati nel report; la prova T06 da 100 settimane non li sostituisce.
 
 ## Efficienza richiesta
 

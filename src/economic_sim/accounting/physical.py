@@ -1,4 +1,4 @@
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from types import MappingProxyType
 
 import numpy as np
@@ -9,7 +9,7 @@ PHYSICAL_ATOL = 1e-9
 PHYSICAL_RTOL = 1e-12
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PhysicalEntry:
     transaction_id: str
     week: int
@@ -127,6 +127,6 @@ class PhysicalRegister:
             "entity_ids": self.entity_ids.tolist(),
             "product_ids": self.product_ids.tolist(),
             "stocks": {k: v.tolist() for k, v in self._stocks.items()},
-            "journal": [asdict(e) for e in self._journal],
+            "journal": tuple(self._journal),
             "holds": dict(sorted(self._holds.items())),
         }
