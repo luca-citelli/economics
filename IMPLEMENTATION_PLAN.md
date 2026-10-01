@@ -22,7 +22,7 @@ Aggiornamento: 1 ottobre 2026. **T08 completato e verificato**: dizionario metri
 | T05 | [Capitale e crisi](tasks/T05.md) | T02–T04 | DONE | [Report](docs/reports/T05.md): 125 test, Ruff, build, quattro run CLI/52 settimane; `1ecb7a2` |
 | T06 | [Runner e API](tasks/T06.md) | T01–T05 | DONE | [Report](docs/reports/T06.md): runner, API, checkpoint, replay 100=40+60 e suite completa |
 | T07 | [Frontend interattivo](tasks/T07.md) | T06 | DONE | [Report](docs/reports/T07.md): build locale, browser reale, due schede, politica attiva/pendente, CSV e 139 test |
-| T08 | [Calibrazione e robustezza](tasks/T08.md) | T01–T07 | DONE | [Report](docs/reports/T08.md): dizionario v2, 5 seed/scenari, 1.000/260, 10.000/52, 143 test, Ruff e audit CSV |
+| T08 | [Calibrazione e robustezza](tasks/T08.md) | T01–T07 | DONE | [Report](docs/reports/T08.md): dizionario v2, 5 seed/scenari, 1.000/260, 10.000/52, 143 test, Ruff e audit CSV; checkpoint `ed8a0ec` |
 | T09 | [Consegna](tasks/T09.md) | T08 | NOT_STARTED | Non ancora implementato |
 
 Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15. Non sono task aggiuntivi.
