@@ -11,10 +11,13 @@ from economic_sim.serialization import canonical_value
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Simulatore economico — T06")
+    parser = argparse.ArgumentParser(description="Simulatore economico locale")
     subparsers = parser.add_subparsers(dest="command", required=True)
     serve = subparsers.add_parser("serve", help="Avvia API locale con un solo worker")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument(
+        "--project-dir", type=Path, default=Path.cwd(), help="Directory con configs/ e runs/"
+    )
     validate = subparsers.add_parser("validate", help="Valida scenario e catalogo")
     validate.add_argument("config", type=Path)
     init = subparsers.add_parser("init", help="Costruisce e verifica lo stato della settimana 0")
@@ -32,7 +35,14 @@ def main(argv=None):
                 raise ValueError("Porta fuori intervallo")
             import uvicorn
 
-            uvicorn.run("economic_sim.api:app", host="127.0.0.1", port=args.port, workers=1)
+            from economic_sim.api import WEB, create_app
+
+            project_dir = args.project_dir.resolve()
+            if not (project_dir / "configs/t08-calibrated.yaml").is_file():
+                raise ValueError("Scenario T08 mancante: indicare --project-dir con configs/")
+            if not (WEB / "index.html").is_file():
+                raise ValueError("Frontend mancante: compilare la UI e reinstallare il package")
+            uvicorn.run(create_app(project_dir), host="127.0.0.1", port=args.port, workers=1)
             return 0
         config = load_config(args.config)
         if args.command == "validate":

@@ -1,40 +1,42 @@
 # Matrice di accettazione D1
 
-Aggiornamento 1 ottobre 2026: **T01–T08 verificati** nei rispettivi profili; evidenze T08 nel [report](reports/T08.md). Le righe condivise distinguono il nucleo verificato dalle parti future; D1 resta incompleto fino a T09.
+Aggiornamento 2 novembre 2026: **T01–T09 verificati, D1 consegnato sul target Windows**. Evidenze di installazione e browser nel [report T09](reports/T09.md); calibrazione e limiti nel [report T08](reports/T08.md). macOS/Linux non collaudati; target prestazionale indicativo non raggiunto.
 
 Le prove di dettaglio sono nelle schede task e in riferimento §14. La matrice non può ridurre il perimetro di riferimento §2.3.
 
-| ID | Requisito | Task | Evidenza richiesta | Stato corrente |
-|---|---|---|---|---|
-| A01 | Una economia, Governo/BC/valuta unici; popolazione e banche configurabili | T01 | `test_config.py`, `test_initialization.py`; [report](reports/T01.md) | Verificato T01 |
-| A02 | Ledger a contropartite, bilanci di apertura e registri proprietari coerenti | T01 | `test_opening_accounts_and_ownership`, costi fisici e diagnostica CLI; [report](reports/T01.md) | Verificato T01 |
-| A03 | Credito/depositi/riserve distinti, settlement atomico | T01/T03 | `test_accounting.py`, erogazione cross-bank e invariato stock aggregato di riserve; [report T03](reports/T03.md) | Verificato T01/T03 |
-| A04 | Bisogni primari/secondari/lusso e budget finiti | T02 | `test_real_kernels.py`, priorità/limiti fisici in `test_real_simulation.py`; [report T02](reports/T02.md) | Verificato T02 |
-| A05 | Lavoro, salari emergenti, occupazione unica | T02 | Matching a turni, salari unici, revisioni e settlement fallito in `test_real_simulation.py`; trattenuta T04 in `test_treasury.py` | Verificato T02/T04 |
-| A06 | Produzione vincolata da input, capitale e lavoro; giacimenti | T02 | Quattro fattori mancanti, energia pregressa, costo medio e invarianti su 52 settimane; [report T02](reports/T02.md) | Verificato T02 |
-| A07 | Mercati distinti e prezzi transati, offerti e domanda non evasa | T02 | `test_real_markets.py`, prezzi e CPI senza scambi; acquisti pubblici in `test_treasury.py` | Verificato T02/T04 |
-| A08 | Credito rolling per imprese e fabbisogni primari delle persone; confronto di massimo K banche e vincoli finanziari | T03 | `test_household_primary_shortfall_requests_rolling_credit`, `test_credit_compares_other_banks_and_settles_reserves`, rifiuti/limiti in `test_finance.py`; [report T03](reports/T03.md) | Verificato T03 follow-up |
-| A09 | Strumenti BC, interessi e facilities con collateral | T03/T07 | `test_finance.py`, policy accesso/cap/haircut e percorso browser; [report T07](reports/T07.md) | Verificato T03/T07 |
-| A10 | Tasse, conto Tesoro, acquisti pubblici | T04 | `test_treasury.py`, run 53 settimane; [report T04](reports/T04.md) | Verificato T04 |
-| A11 | Asta bond e acquisti BC effettivi | T04 | Prezzo marginale, pareggi, budget e invenduto in `test_treasury.py`; [report T04](reports/T04.md) | Verificato T04 |
-| A12 | Scadenza pubblica, costo ammortizzato e deficit non finanziato | T04 | Rimborso dopo 52 settimane e default controllato in `test_treasury.py`; [report T04](reports/T04.md) | Verificato T04 |
-| A13 | Quote societarie, diluizione e dividendi | T05 | Asta fallita/riuscita, pareggi, proprietari e dividendi in `test_equity_crisis.py`; scenario investimento CLI; [report T05](reports/T05.md) | Verificato T05 |
-| A14 | Investimento reale e capacità da t+1 | T02/T05 | Acquisti al costo T02 e raccolta che compra capitale installato da t+1 in `test_scenario_equity_proceeds_buy_capital_effective_next_week`; [report T05](reports/T05.md) | Verificato T02/T05 |
-| A15 | Default imprese, liquidazioni e perdite | T05 | Arretrati sanati, compratore reale/assente, riparto chirografario e quote in natura in `test_equity_crisis.py`; scenario crisi CLI; [report T05](reports/T05.md) | Verificato T05 |
-| A16 | Risoluzione bancaria e distinzione liquidità/solvibilità | T05 | Caso `E=−20`, target 10, H 30, depositi insufficienti, prestiti persistenti, quote proprie e stress bancario CLI; [report T05](reports/T05.md) | Verificato T05 |
-| A17 | Pausa, +1, +N, automatico e velocità | T06/T07 | Manuale/batch/automatico e pausa in corso | Runner e controlli UI verificati T06/T07; `PAUSING` osservato nel browser |
-| A18 | Comandi idempotenti e politiche a confine di step | T06 | Duplicati, concorrenza e settimana assegnata | Verificato T06; [report](reports/T06.md) |
-| A19 | Step atomico, errori e terminazioni distinti | T06 | Rollback in fase risorse/commit T02 e crisi T05, default sovrano T04 e crisi bancaria irrisolta T05; runner in T06 | Core e runner verificati T02/T04–T06; [report T06](reports/T06.md) |
-| A20 | Checkpoint/ripresa deterministica | T06 | 100 vs 40+60 e checksum | Verificato T06; [report](reports/T06.md) |
-| A21 | API, snapshot e riconnessione | T06/T07 | Eventi persi, recupero e due schede | API/WebSocket T06 e due schede/reload/recupero storico browser T07 verificati; [report T07](reports/T07.md) |
-| A22 | Dashboard, pannello BC, mercati e agenti su dati reali | T07 | Percorso browser e ispezione UI | Verificato T07 su build FastAPI a 430/1280 px, politica pendente/attiva e dati motore; [report](reports/T07.md) |
-| A23 | Salvataggi ed export di tutte le settimane | T06/T07 | CSV completo T02/T05 e cronologia eventi T05 nel JSON CLI; [report T05](reports/T05.md) | UI salva/carica in pausa e CSV scaricato uguale al server; [report T07](reports/T07.md) |
-| A24 | Metriche definite: CPI/PIL, lavoro, credito, distribuzione | T08 | [Dizionario v2](technical/t08_metric_dictionary.md), test T08, CPI imputato e bridge PIL esatto; [report](reports/T08.md) | Verificato T08: 143 test e audit 86 CSV/6.378 settimane, incluso export con gli ultimi indicatori |
-| A25 | Scenari e almeno cinque seed nei principali | T08 | [Report](reports/T08.md), cinque seed appaiati, inclusi default e collassi | Verificato per scenari a 100 persone; sensibilità alla scala documentata |
-| A26 | Baseline 260 settimane, prestazioni misurate | T08 | Tempi, p95, memoria, macchina/versioni; [report](reports/T08.md) | Verificato: profilo selezionato 1.000/260 attivo, soddisfazione minima 0,934, invarianti; 625,65 s, mediana 2,398 s/step, picco 6,69 GB. Target 1 settimana/s non raggiunto |
-| A27 | Installazione locale e build servita da backend | T09 | Installazione pulita e smoke test | Non verificato |
-| A28 | Target Windows e istruzioni macOS/Linux | T09 | Piattaforme testate e limiti dichiarati | Non verificato |
-| A29 | Niente feature D2/D3 fittiziamente funzionanti | T07/T09 | Audit UI, scope e README | Audit UI T07 verificato; controllo finale T09 aperto |
+| ID | Requisito | Task | Implementazione | Evidenza richiesta | Stato corrente |
+|---|---|---|---|---|---|
+| A01 | Una economia, Governo/BC/valuta unici; popolazione e banche configurabili | T01 | `config.py, initialization.py` | `test_config.py`, `test_initialization.py`; [report](reports/T01.md) | Verificato T01 |
+| A02 | Ledger a contropartite, bilanci di apertura e registri proprietari coerenti | T01 | `accounting/ledger.py, initialization.py` | `test_opening_accounts_and_ownership`, costi fisici e diagnostica CLI; [report](reports/T01.md) | Verificato T01 |
+| A03 | Credito/depositi/riserve distinti, settlement atomico | T01/T03 | `accounting/settlement.py, finance.py` | `test_accounting.py`, erogazione cross-bank e invariato stock aggregato di riserve; [report T03](reports/T03.md) | Verificato T01/T03 |
+| A04 | Bisogni primari/secondari/lusso e budget finiti | T02 | `agents/households.py, agents/decisions.py` | `test_real_kernels.py`, priorità/limiti fisici in `test_real_simulation.py`; [report T02](reports/T02.md) | Verificato T02 |
+| A05 | Lavoro, salari emergenti, occupazione unica | T02 | `markets/labor.py` | Matching a turni, salari unici, revisioni e settlement fallito in `test_real_simulation.py`; trattenuta T04 in `test_treasury.py` | Verificato T02/T04 |
+| A06 | Produzione vincolata da input, capitale e lavoro; giacimenti | T02 | `agents/production.py, accounting/physical.py` | Quattro fattori mancanti, energia pregressa, costo medio e invarianti su 52 settimane; [report T02](reports/T02.md) | Verificato T02 |
+| A07 | Mercati distinti e prezzi transati, offerti e domanda non evasa | T02 | `markets/, contracts.py` | `test_real_markets.py`, prezzi e CPI senza scambi; acquisti pubblici in `test_treasury.py` | Verificato T02/T04 |
+| A08 | Credito rolling per imprese e fabbisogni primari delle persone; confronto di massimo K banche e vincoli finanziari | T03 | `finance.py` | `test_household_primary_shortfall_requests_rolling_credit`, `test_credit_compares_other_banks_and_settles_reserves`, rifiuti/limiti in `test_finance.py`; [report T03](reports/T03.md) | Verificato T03 follow-up |
+| A09 | Strumenti BC, interessi e facilities con collateral | T03/T07 | `finance.py, frontend/src/components.tsx` | `test_finance.py`, policy accesso/cap/haircut e percorso browser; [report T07](reports/T07.md) | Verificato T03/T07 |
+| A10 | Tasse, conto Tesoro, acquisti pubblici | T04 | `treasury.py` | `test_treasury.py`, run 53 settimane; [report T04](reports/T04.md) | Verificato T04 |
+| A11 | Asta bond e acquisti BC effettivi | T04 | `treasury.py` | Prezzo marginale, pareggi, budget e invenduto in `test_treasury.py`; [report T04](reports/T04.md) | Verificato T04 |
+| A12 | Scadenza pubblica, costo ammortizzato e deficit non finanziato | T04 | `treasury.py` | Rimborso dopo 52 settimane e default controllato in `test_treasury.py`; [report T04](reports/T04.md) | Verificato T04 |
+| A13 | Quote societarie, diluizione e dividendi | T05 | `equity.py, crisis.py` | Asta fallita/riuscita, pareggi, proprietari e dividendi in `test_equity_crisis.py`; scenario investimento CLI; [report T05](reports/T05.md) | Verificato T05 |
+| A14 | Investimento reale e capacità da t+1 | T02/T05 | `markets/capital.py, agents/production.py` | Acquisti al costo T02 e raccolta che compra capitale installato da t+1 in `test_scenario_equity_proceeds_buy_capital_effective_next_week`; [report T05](reports/T05.md) | Verificato T02/T05 |
+| A15 | Default imprese, liquidazioni e perdite | T05 | `crisis.py` | Arretrati sanati, compratore reale/assente, riparto chirografario e quote in natura in `test_equity_crisis.py`; scenario crisi CLI; [report T05](reports/T05.md) | Verificato T05 |
+| A16 | Risoluzione bancaria e distinzione liquidità/solvibilità | T05 | `crisis.py, finance.py` | Caso `E=−20`, target 10, H 30, depositi insufficienti, prestiti persistenti, quote proprie e stress bancario CLI; [report T05](reports/T05.md) | Verificato T05 |
+| A17 | Pausa, +1, +N, automatico e velocità | T06/T07 | `runner.py, frontend/src/components.tsx` | Manuale/batch/automatico e pausa in corso | Runner e controlli UI verificati T06/T07; `PAUSING` osservato nel browser |
+| A18 | Comandi idempotenti e politiche a confine di step | T06 | `runner.py, contracts.py` | Duplicati, concorrenza e settimana assegnata | Verificato T06; [report](reports/T06.md) |
+| A19 | Step atomico, errori e terminazioni distinti | T06 | `accounting/step_transaction.py, runner.py` | Rollback in fase risorse/commit T02 e crisi T05, default sovrano T04 e crisi bancaria irrisolta T05; runner in T06 | Core e runner verificati T02/T04–T06; [report T06](reports/T06.md) |
+| A20 | Checkpoint/ripresa deterministica | T06 | `checkpoint.py` | 100 vs 40+60 e checksum | Verificato T06; [report](reports/T06.md) |
+| A21 | API, snapshot e riconnessione | T06/T07 | `api.py, frontend/src/main.tsx` | Eventi persi, recupero e due schede | API/WebSocket T06 e due schede/reload/recupero storico browser T07 verificati; [report T07](reports/T07.md) |
+| A22 | Dashboard, pannello BC, mercati e agenti su dati reali | T07 | `frontend/src/main.tsx, frontend/src/components.tsx` | Percorso browser e ispezione UI | Verificato T07 su build FastAPI a 430/1280 px, politica pendente/attiva e dati motore; [report](reports/T07.md) |
+| A23 | Salvataggi ed export di tutte le settimane | T06/T07 | `checkpoint.py, runner.py, frontend/src/main.tsx` | CSV completo T02/T05 e cronologia eventi T05 nel JSON CLI; [report T05](reports/T05.md) | UI salva/carica in pausa e CSV scaricato uguale al server; [report T07](reports/T07.md) |
+| A24 | Metriche definite: CPI/PIL, lavoro, credito, distribuzione | T08 | `metrics/weekly.py` | [Dizionario v2](technical/t08_metric_dictionary.md), test T08, CPI imputato e bridge PIL esatto; [report](reports/T08.md) | Verificato T08: 143 test e audit 86 CSV/6.378 settimane, incluso export con gli ultimi indicatori |
+| A25 | Scenari e almeno cinque seed nei principali | T08 | `scripts/t08_study.py, configs/` | [Report](reports/T08.md), cinque seed appaiati, inclusi default e collassi | Verificato per scenari a 100 persone; sensibilità alla scala documentata |
+| A26 | Baseline 260 settimane, prestazioni misurate | T08 | `scripts/t08_study.py, configs/t08-calibrated.yaml` | Tempi, p95, memoria, macchina/versioni; [report](reports/T08.md) | Verificato: profilo selezionato 1.000/260 attivo, soddisfazione minima 0,934, invarianti; 625,65 s, mediana 2,398 s/step, picco 6,69 GB. Target 1 settimana/s non raggiunto |
+| A27 | Installazione locale e build servita da backend | T09 | `cli.py, api.py, scripts/start.*, pyproject.toml` | Installazione pulita e smoke test; [report T09](reports/T09.md) | Verificato Windows: due ambienti non editable da sdist, asset della wheel serviti, percorso browser completo e CSV coerente |
+| A28 | Target Windows e istruzioni macOS/Linux | T09 | `scripts/start.*, README.md` | Piattaforme testate e limiti dichiarati; [report T09](reports/T09.md) | Windows verificato; script POSIX controllato in Git Bash, istruzioni macOS/Linux presenti ma piattaforme NON ESEGUITE |
+| A29 | Niente feature D2/D3 fittiziamente funzionanti | T07/T09 | `frontend/src/, README.md` | Audit UI, scope e README | Verificato T07/T09: UI e README coerenti con §2.3, nessun controllo attivo fittizio D2/D3 |
+
+I percorsi Python nella colonna Implementazione sono relativi a `src/economic_sim/`, salvo prefissi espliciti `scripts/`, `configs/` e `frontend/`.
 
 ## Regole per l'evidenza
 
@@ -50,9 +52,9 @@ T09 può dichiarare D1 completo soltanto quando le righe pertinenti sono verific
 
 ## Requisiti prestazionali aggiunti nell'integrazione
 
-| ID | Requisito | Task | Evidenza richiesta | Stato corrente |
-|---|---|---|---|---|
-| A30 | Stato per colonne e layout compatibile NumPy | T01 | `test_column_mapping_isolation_and_no_duplicate_balances`; [contratti](technical/t01_contracts.md) | Verificato T01 |
-| A31 | Kernel batch con riferimento scalare | T02/T08 | Riferimenti scalari a 1/257/5.000 righe in `test_real_kernels.py`; kernel 1.000/10.000 e profilo per fase nel [report T08](reports/T08.md) | Equivalenza e confronto kernel verificati; percorso end-to-end misurato |
-| A32 | Precisione monetaria e buffer/rollback coerenti | T01/T06 | Budget esatti T01/T02, pareggi microquote/UM e rollback stato quote/crisi/eventi T05; [report T05](reports/T05.md) | Core e concorrenza/checkpoint verificati T01–T06; [report T06](reports/T06.md) |
-| A33 | Profiling e benchmark di scala | T08 | Costi per fase, kernel vs end-to-end, 10.000/52 e stima 100.000; [report](reports/T08.md) | Verificato: 10.000/52 con invarianti; 13,73 GB e mediana 22,70 s/step. Reattività runner misurata, limite pubblicazione esplicito |
+| ID | Requisito | Task | Implementazione | Evidenza richiesta | Stato corrente |
+|---|---|---|---|---|---|
+| A30 | Stato per colonne e layout compatibile NumPy | T01 | `agents/state.py` | `test_column_mapping_isolation_and_no_duplicate_balances`; [contratti](technical/t01_contracts.md) | Verificato T01 |
+| A31 | Kernel batch con riferimento scalare | T02/T08 | `agents/decisions.py, agents/production.py` | Riferimenti scalari a 1/257/5.000 righe in `test_real_kernels.py`; kernel 1.000/10.000 e profilo per fase nel [report T08](reports/T08.md) | Equivalenza e confronto kernel verificati; percorso end-to-end misurato |
+| A32 | Precisione monetaria e buffer/rollback coerenti | T01/T06 | `accounting/, checkpoint.py` | Budget esatti T01/T02, pareggi microquote/UM e rollback stato quote/crisi/eventi T05; [report T05](reports/T05.md) | Core e concorrenza/checkpoint verificati T01–T06; [report T06](reports/T06.md) |
+| A33 | Profiling e benchmark di scala | T08 | `scripts/t08_profile.py, scripts/t08_kernels.py, scripts/t08_runner_probe.py` | Costi per fase, kernel vs end-to-end, 10.000/52 e stima 100.000; [report](reports/T08.md) | Verificato: 10.000/52 con invarianti; 13,73 GB e mediana 22,70 s/step. Reattività runner misurata, limite pubblicazione esplicito |

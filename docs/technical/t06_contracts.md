@@ -1,6 +1,8 @@
 # Contratti T06 — runner, HTTP e checkpoint
 
-Versione motore/package **0.6.0**, API HTTP e checkpoint **v1**. Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue `Simulation.step()` in un thread seriale; il core rimane indipendente da FastAPI e dall'orologio. Il comando `economic-sim serve --port 8000` avvia un solo processo Uvicorn su `127.0.0.1` con un worker.
+Contratto introdotto in **0.6.0**, motore/package corrente **0.7.0**, API HTTP e checkpoint **v1**. Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue `Simulation.step()` in un thread seriale; il core rimane indipendente da FastAPI e dall'orologio. Il comando `economic-sim serve --project-dir . --port 8000` avvia un solo processo Uvicorn su `127.0.0.1` con un worker.
+
+La directory dati è `--project-dir` (default: directory corrente), indipendente da `site-packages`. `configs/` e `runs/` sono relativi a quella radice; gli asset vengono dal package installato. La factory `create_app(project_dir)` associa a ogni applicazione un servizio indipendente.
 
 ## Tempo e comandi
 
@@ -14,7 +16,7 @@ Versione motore/package **0.6.0**, API HTTP e checkpoint **v1**. Una istanza `Ru
 
 | Metodo | Rotta | Corpo/risultato |
 |---|---|---|
-| POST | `/api/runs` | `{schema_version:1, config_path:"configs/t05.yaml"}` → snapshot iniziale |
+| POST | `/api/runs` | `{schema_version:1, config_path:"configs/t08-calibrated.yaml"}` → snapshot iniziale |
 | GET | `/api/runs/{id}/snapshot` | ultimo snapshot coerente, stato runner, comandi pendenti, `sequence_number` |
 | POST | `/api/runs/{id}/commands` | comando tipizzato → conferma con `server_sequence`, `effective_week` |
 | GET | `/api/runs/{id}/metrics?from_week=1&to_week=52` | righe settimanali, intervallo inclusivo |

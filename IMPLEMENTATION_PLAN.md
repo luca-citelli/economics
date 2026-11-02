@@ -1,15 +1,15 @@
 # Piano di implementazione D1
 
-Aggiornamento: 1 ottobre 2026. **T08 completato e verificato**: dizionario metriche v2, scenari multi-seed, baseline 1.000/260 attiva, benchmark 10.000/52, profiling e limiti documentati. D1 richiede ancora la consegna T09.
+Aggiornamento: 2 novembre 2026. **T09 completato e D1 consegnato su Windows**: installazione pulita non editable, avvio locale, build installata e percorso browser completo verificati. Restano i limiti prestazionali T08 e macOS/Linux non collaudati; [report T09](docs/reports/T09.md).
 
 ## Ripresa rapida
 
-- Task corrente: nessuno; **T08 chiuso**. Prossimo task **T09** su incarico, [report T08](docs/reports/T08.md).
-- Ultimo risultato: metriche v2 da ledger, serie di credito/distribuzione e dizionario; 5 seed per scenari reali e controlli contabili; 143 test tracciati passati, Ruff passato, audit 86 CSV/6.378 settimane.
+- Task corrente: nessuno; **T09 chiuso, D1 consegnato**. [Report T09](docs/reports/T09.md); T08 resta la fonte per calibrazione e benchmark.
+- Ultimo risultato: 146 test passati, Ruff e build riusciti; sdist/wheel puliti, due installazioni isolate su Windows, browser sulla baseline 1.000 persone, checkpoint/ripresa e CSV coerenti.
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: `t08-calibrated.yaml`, identico al candidato misurato, completa 1.000/260 con invarianti e soddisfazione primaria minima 0,934; il profilo T05 e i candidati precedenti sono documentati come collassati.
 - Stato scala: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. Il target indicativo 1 settimana/s e la reattività della pubblicazione non sono raggiunti a scala D1; limiti nel report.
-- Prima azione successiva: T09, verifica di installazione pulita, piattaforme e confezionamento; non presentare il profilo 10.000 come interattivo.
+- Prossimo passo: manutenzione prestazionale e collaudi macOS/Linux su incarico; nessun avvio automatico di D2/D3. Non presentare 10.000 persone come preset interattivo.
 
 ## Stato delle milestone
 
@@ -23,7 +23,7 @@ Aggiornamento: 1 ottobre 2026. **T08 completato e verificato**: dizionario metri
 | T06 | [Runner e API](tasks/T06.md) | T01–T05 | DONE | [Report](docs/reports/T06.md): runner, API, checkpoint, replay 100=40+60 e suite completa |
 | T07 | [Frontend interattivo](tasks/T07.md) | T06 | DONE | [Report](docs/reports/T07.md): build locale, browser reale, due schede, politica attiva/pendente, CSV e 139 test |
 | T08 | [Calibrazione e robustezza](tasks/T08.md) | T01–T07 | DONE | [Report](docs/reports/T08.md): dizionario v2, 5 seed/scenari, 1.000/260, 10.000/52, 143 test, Ruff e audit CSV; checkpoint `ed8a0ec` |
-| T09 | [Consegna](tasks/T09.md) | T08 | NOT_STARTED | Non ancora implementato |
+| T09 | [Consegna](tasks/T09.md) | T08 | DONE | [Report](docs/reports/T09.md): 146 test, installazione pulita Windows, build installata, riavvio/ripresa deterministica e download CSV verificati |
 
 Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15. Non sono task aggiuntivi.
 

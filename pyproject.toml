@@ -19,6 +19,16 @@ dev = ["pytest>=8.3,<9", "ruff>=0.11,<0.12", "httpx>=0.27,<1"]
 [tool.hatch.build.targets.wheel]
 packages = ["src/economic_sim"]
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/economic_sim/**", "/configs/*.yaml", "/scripts/*.py", "/scripts/start.*",
+    "/docs/**", "/tasks/*.md", "/tests/*.py", "/frontend/src/**",
+    "/frontend/package.json", "/frontend/package-lock.json", "/frontend/index.html",
+    "/frontend/tsconfig.json", "/frontend/vite.config.ts", "/*.md",
+    "/pyproject.toml", "/uv.lock", "/.python-version", "/.gitignore",
+]
+exclude = ["**/__pycache__/**", "*.pyc", "/tests/test_runner_checkpoint.py"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

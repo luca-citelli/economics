@@ -1,145 +1,127 @@
-# economics — simulatore economico agent-based
+# economics — laboratorio economico locale
 
-Motore Python e frontend **0.7.0**, 1 ottobre 2026, sulla documentazione modulare 3.2.
+Motore e frontend **0.7.0**, documentazione del modello 3.2. **D1 consegnato e verificato su Windows** il 2 novembre 2026; limiti e prove nel [report T09](docs/reports/T09.md). Il giocatore controlla la banca centrale di un’economia chiusa: persone, imprese e banche scambiano beni, lavoro, credito, bond e nuove quote. Prezzi, salari e rendimenti derivano dalle scelte e dagli scambi del motore.
 
-L'utente interpreta la banca centrale; mercati e agenti formano prezzi, salari e rendimenti. Webapp locale: motore Python indipendente, FastAPI, React/TypeScript/Vite.
+## Installazione per l’uso
 
-## Stato del progetto
+Target iniziale: **Windows**, Python **3.11** (verificato 3.11.9), **uv** (verificato 0.7.5) e un browser moderno. macOS/Linux hanno istruzioni equivalenti, ma lo stato delle prove è nel [report T09](docs/reports/T09.md). La baseline da 1.000 persone ha raggiunto 6,69 GB di memoria nel benchmark T08: prevedere memoria libera adeguata.
 
-**T08 completato:** webapp T07 e simulatore integrato sono disponibili. T08 aggiunge metriche di distribuzione, credito, base monetaria e CPI/PIL documentate, profilo calibrato, scenari multi-seed e benchmark di scala. I gate 1.000 persone/260 settimane e 10.000/52 sono descritti nel [report T08](docs/reports/T08.md). T09 e D1 restano aperti.
-
-Il profilo incrementale T05 non è calibrato: nella prova di 260 settimane attività e occupazione collassano. `configs/t08-calibrated.yaml` supera il gate 1.000/260 al seed 42, con soddisfazione primaria minima 0,934 e invarianti; gli esiti dipendono da scala e seed. Il target indicativo di una settimana al secondo non è raggiunto e la pubblicazione degli snapshot può causare latenza di secondi. Risultati e limiti nel [report T08](docs/reports/T08.md).
-
-## Installazione e uso
-
-Servono Python **3.11.9**, `uv` (verificato **0.7.5**) e, per compilare la UI, Node **24.14.0** con npm **11.9.0** (versioni verificate su Windows). Il progetto accetta Python 3.11 e fissa l'interprete in `.python-version`; `uv.lock` e `frontend/package-lock.json` bloccano le dipendenze. Eseguire dalla radice del repository, in PowerShell su Windows oppure in una shell su macOS/Linux:
+Estrarre l’archivio sorgente `economic_sim-0.7.0.tar.gz` in una cartella scrivibile. Aprire il terminale nella cartella estratta, quella con `pyproject.toml`, `configs/` e `scripts/`:
 
 ```sh
-uv --native-tls sync --locked
-uv run --locked economic-sim validate configs/base.yaml
-uv run --locked economic-sim init configs/base.yaml --output runs/week0.json
-uv run --locked economic-sim validate configs/t02.yaml
-uv run --locked economic-sim run configs/t02.yaml --steps 52 --csv runs/t02-52.csv --output runs/t02-52.json
-uv run --locked economic-sim validate configs/t03.yaml
-uv run --locked economic-sim run configs/t03.yaml --steps 52 --csv runs/t03-52.csv --output runs/t03-52.json
-uv run --locked economic-sim validate configs/t04.yaml
-uv run --locked economic-sim run configs/t04.yaml --steps 53 --csv runs/t04-53.csv --output runs/t04-53.json
-uv run --locked economic-sim validate configs/t05.yaml
-uv run --locked economic-sim run configs/t05.yaml --steps 52 --csv runs/t05-52.csv --output runs/t05-52.json
-uv run --locked economic-sim run configs/t05-investment.yaml --steps 52 --csv runs/t05-investment.csv --output runs/t05-investment.json
-uv run --locked economic-sim run configs/t05-crisis.yaml --steps 52 --csv runs/t05-crisis.csv --output runs/t05-crisis.json
-uv run --locked economic-sim run configs/t05-bank-crisis.yaml --steps 52 --csv runs/t05-bank-crisis.csv --output runs/t05-bank-crisis.json
-uv run --locked pytest -q
-uv run --locked economic-sim serve --port 8000
+uv sync --locked --no-dev --no-editable
 ```
 
-Per riprodurre un run calibrato e gli studi T08 con l'ambiente già installato,
-in PowerShell:
+Il comando crea `.venv` e installa il package con le dipendenze fissate in `uv.lock`. L’installazione iniziale richiede Internet o una cache completa. Se il sistema usa certificati aziendali, utilizzare `uv --native-tls sync --locked --no-dev --no-editable`, mantenendo la verifica TLS.
+
+La consegna contiene già la UI compilata. **Node/npm non servono per l’uso**. La wheel contiene codice e asset; gli scenari, gli script e il lockfile sono nell’archivio sorgente, da conservare insieme alla `.venv`.
+
+Windows, PowerShell:
+
+```powershell
+.\scripts\start.ps1
+# Porta alternativa:
+.\scripts\start.ps1 -Port 8123
+```
+
+macOS/Linux, shell POSIX:
+
+```sh
+sh scripts/start.sh
+# Porta alternativa:
+sh scripts/start.sh --port 8123
+```
+
+Gli script funzionano anche richiamati con il loro percorso da un’altra directory. Controllano Python, dipendenze, scenario e asset, poi avviano in primo piano un solo backend con un solo worker su `127.0.0.1`. Aprire [http://127.0.0.1:8000/](http://127.0.0.1:8000/) o la porta scelta. **Dopo l’installazione, l’uso non richiede Internet**, account, cloud, API key o servizi LLM. Gli script non eseguono installazioni o aggiornamenti.
+
+Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. La simulazione in memoria non sopravvive al riavvio del processo.
+
+## Prima partita, salvataggi ed export
+
+1. Scegliere **Baseline calibrata T08**, seed 42, 1.000 persone e 3 banche. La partita parte alla settimana 0, in pausa. Gli scenari T05 sono diagnostici e non calibrati come baseline.
+2. Usare +1, +N oppure Avvia. Ogni step è una settimana; 52 settimane sono un anno del modello. Velocità e massima velocità cambiano il ritmo, senza saltare settimane. La velocità richiesta non è garantita.
+3. Nel pannello BC inserire i tassi annuali in frazione (`0.03` = 3%), modificare la bozza e premere Applica. Il server comunica la prima settimana disponibile; il pannello distingue politica pendente e attiva.
+4. Premere Pausa e attendere `PAUSED`. Nella sezione Eventi e file salvare il checkpoint, per esempio `partita`: il file è `runs/partita.json` nella cartella estratta. Conservare una copia dei propri salvataggi.
+5. Dopo il riavvio caricare lo stesso checkpoint dalla schermata iniziale. Il caricamento crea un nuovo run in pausa, conservando stato economico, RNG, storico e comandi pendenti.
+6. Esporta CSV completo scarica tutte le settimane concluse, anche quando il grafico salta aggiornamenti.
+
+Una sola simulazione è attiva per processo. Due schede condividono il run; chiudere tutti i client richiede pausa al confine successivo. Creare o caricare un run sostituisce quello in memoria, senza cancellare i checkpoint.
+
+I checkpoint supportati hanno **checkpoint v1, engine 0.7.0, layout 2**. Versioni e checksum sono controllati; un file incompatibile viene rifiutato, senza migrazioni silenziose. `init` e `run --output` producono diagnostica JSON, **non checkpoint ricaricabili**. Celle CSV vuote e `null` indicano valori non disponibili, non zero.
+
+## Strumenti e limiti del modello
+
+Il tasso sulle riserve remunera le riserve bancarie; il rifinanziamento concede liquidità contro collateral con cap e haircut. La facility d’emergenza resta distinta dal capitale delle banche: prestare liquidità non risolve automaticamente l’insolvenza. Gli acquisti BC partecipano alle aste **primarie**, con budget e limiti di prezzo; soltanto le assegnazioni eseguite cambiano i bilanci. Sono regole di un laboratorio stilizzato, non una replica normativa della BCE.
+
+Fiscalità e shock reali appartengono agli scenari, separati dagli strumenti BC. Il D1 mantiene popolazione e imprese costanti; demografia, nuove imprese, mercati secondari, confronti affiancati e ricapitalizzazione pubblica sono estensioni D2/D3. Nessun controllo nominale rappresenta queste funzioni come disponibili.
+
+La baseline T08 a seed 42 completa 260 settimane con invarianti e soddisfazione primaria minima 0,934. Non è una garanzia per ogni seed, scala o orizzonte. La contabilità coerente non costituisce validazione empirica. T05 e diversi candidati collassano economicamente; gli stress bancari sono prove contabili, non previsioni.
+
+T08 misura 625,65 s per 1.000 persone/260 settimane, mediana 2,398 s/step, p95 3,198 s e picco 6,69 GB. Il target indicativo di una settimana/s non è raggiunto; la pubblicazione dello snapshot può introdurre latenza di secondi. Il benchmark 10.000/52 richiede 13,73 GB, mediana 22,70 s/step: non è un preset interattivo. Nessuna promessa per 100.000 persone. Dettagli e comandi riproducibili nel [report T08](docs/reports/T08.md).
+
+## CLI e API
+
+Dalla radice, in PowerShell, con l’ambiente installato:
 
 ```powershell
 .venv/Scripts/python.exe -m economic_sim.cli validate configs/t08-calibrated.yaml
-.venv/Scripts/python.exe -m economic_sim.cli run configs/t08-calibrated.yaml --steps 260 --csv runs/t08-calibrated-260.csv --output runs/t08-calibrated-260.json
-.venv/Scripts/python.exe scripts/t08_study.py --config configs/t08-scenarios.yaml --scenario energy --seeds 11 23 37 42 59 --population 100 --companies 2 --weeks 78 --output runs/t08-scenarios
-.venv/Scripts/python.exe scripts/t08_kernels.py
+.venv/Scripts/python.exe -m economic_sim.cli init configs/t08-calibrated.yaml --output runs/week0.json
+.venv/Scripts/python.exe -m economic_sim.cli run configs/t08-calibrated.yaml --steps 260 --csv runs/base-260.csv --output runs/base-260.json
+.venv/Scripts/python.exe -m economic_sim.cli serve --project-dir . --port 8000
 ```
 
-Gli altri scenari, l'audit CSV, il profilo per fase e i benchmark sono nel
-[report T08](docs/reports/T08.md); formule e mancanti nel
-[dizionario delle metriche](docs/technical/t08_metric_dictionary.md).
+Su macOS/Linux sostituire `.venv/Scripts/python.exe` con `.venv/bin/python`. La CLI `run` è sincrona e autonoma; pausa e salvataggio/ripresa interattivi passano dal runner API/UI. `validate` controlla scenario/catalogo; gli errori di configurazione danno exit code 2. `TERMINATED` indica una crisi economica prevista; `ERROR` indica un errore software con rollback e diagnosi.
 
-Per compilare o aggiornare il frontend prima di `serve`:
+`serve --project-dir PATH` sceglie la directory che contiene `configs/` e `runs/`; il default è la directory corrente. Gli asset vengono dal package installato. Non avviare più worker sullo stesso servizio. I contratti HTTP, i comandi idempotenti e le restrizioni sui percorsi sono nei [contratti API](docs/technical/t06_contracts.md). La documentazione interattiva è disponibile su `/docs` del server locale.
+
+## Sviluppo e build
+
+Per modificare i sorgenti usare l’installazione di sviluppo dalla radice:
 
 ```sh
-cd frontend
-npm ci
+uv sync --locked
+```
+
+Per ricompilare la UI servono Node **24.14.0** e npm **11.9.0** (versioni verificate). Da `frontend/`:
+
+```sh
+npm ci --no-audit --no-fund
 npm run build
-cd ..
-uv run --locked economic-sim serve --port 8000
 ```
 
-Aprire [http://127.0.0.1:8000/](http://127.0.0.1:8000/) nel browser. Il dev server si avvia con `cd frontend && npm run dev` e usa il proxy `/api` verso FastAPI sulla porta 8000; avviare anche il backend in un altro terminale. Dopo la build, l'uso locale non richiede Internet. La wheel 0.7.0 include gli asset compilati; la prova di installazione pulita resta T09.
+La build scrive in `src/economic_sim/web/`. Per lo sviluppo interattivo, da `frontend/` usare `npm run dev` e avviare il backend in un secondo terminale sulla porta 8000; Vite usa un proxy locale per `/api` e WebSocket.
 
-`sync` crea `.venv` e installa package e dipendenze di sviluppo, inclusa la libreria WebSocket necessaria a Uvicorn. Su questa macchina `--native-tls` è necessario per usare i certificati di sistema, senza disabilitare la verifica TLS. L'installazione iniziale richiede rete o cache già disponibile; simulatore e UI compilata non usano la rete esterna. I comandi sono stati eseguiti su Windows; macOS/Linux non sono ancora stati collaudati.
-
-`validate` controlla scenario e catalogo; `init` costruisce lo stato reale, verifica le invarianti e salva il riepilogo con aggregati, bilanci, scritture, proprietà e inventari. Gli importi JSON sono stringhe a sei decimali. Senza `--output` il JSON va su stdout; la diagnosi va su stderr. Errori di configurazione restituiscono exit code 2. `runs/` è esclusa da Git. Questo export **non è un checkpoint ricaricabile**.
-
-`run` esegue N settimane sincrone dei profili `real_economy`, `monetary_economy`, `fiscal_economy` e `complete_economy`, verifica le invarianti e scrive il CSV completo. `--output` aggiunge snapshot finale, diagnosi delle imprese, aste azionarie, liquidazioni, mercati fisici e cronologia degli eventi settimanali. Le celle CSV vuote e i `null` JSON indicano metriche non osservate, ad esempio prezzi senza scambi. Un default sovrano o una crisi bancaria irrisolta conclude il run con stato `TERMINATED` ed evento dedicato; un errore software conserva stato `ERROR`. La CLI `run` è autonoma e sincrona; pausa, velocità e import si controllano tramite API.
-
-### Provare l'API locale
-
-Avviare `uv run --locked economic-sim serve --port 8000` in un terminale. Il server ascolta soltanto `127.0.0.1`, con un processo e un worker. In un secondo terminale PowerShell:
-
-```powershell
-$run = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/runs' -ContentType 'application/json' -Body '{"schema_version":1,"config_path":"configs/t05-crisis.yaml"}'
-$id = $run.run_id
-Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/runs/$id/commands" -ContentType 'application/json' -Body '{"schema_version":1,"command_id":"step-1","type":"step"}'
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/runs/$id/snapshot"
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/runs/$id/metrics?from_week=1"
-Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/runs/$id/checkpoints" -ContentType 'application/json' -Body '{"schema_version":1,"path":"runs/manual.json"}'
-Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/runs/import' -ContentType 'application/json' -Body '{"schema_version":1,"path":"runs/manual.json"}'
-```
-
-Attendere che `snapshot.status` torni `PAUSED` prima di salvare; la conferma del comando indica accettazione, non completamento dello step. `GET .../export/metrics.csv` esporta tutte le settimane chiuse. La UI permette di creare un run con override validati per seed, popolazione e banche. Politiche future comprendono tassi, accesso all'emergenza, cap/haircut delle facilities e budget periodico degli acquisti; la UI separa bozza, pendente e attivo. Schema di base in [contratti T06](docs/technical/t06_contracts.md), estensioni in [report T07](docs/reports/T07.md). Su macOS/Linux gli stessi endpoint funzionano con qualsiasi client HTTP; la riga di avvio è identica. L'avvio su queste piattaforme non è ancora stato verificato.
-
-Gli scenari T05 da 100 persone esercitano rispettivamente la raccolta di quote, i default su prestiti e una crisi bancaria da remunerazione delle riserve estremamente negativa. Quest'ultimo è uno stress contabile stilizzato, non una previsione o un tasso consigliato. I parametri sono nei file YAML e i risultati nelle colonne CSV/eventi JSON.
-
-Altri comandi verificati:
+Dalla radice, verifiche e creazione della consegna:
 
 ```sh
-uv run --locked ruff check src tests
-uv run --locked ruff format --check src tests
-uv --native-tls build
+uv run --locked pytest -q
+uv run --locked ruff check src tests scripts
+uv run --locked ruff format --check src tests scripts
+uv build
 ```
 
-La build produce wheel e archivio sorgente in `dist/`. L'installazione della wheel in un secondo ambiente è stata verificata per T01. La build 0.6.0 è documentata nel [report T06](docs/reports/T06.md).
+Wheel e archivio sorgente sono in `dist/`. Dopo modifiche a codice o asset, una `.venv` d’uso non editable deve essere reinstallata con `uv sync --locked --no-dev --no-editable --reinstall-package economic-sim`. Gli archivi escludono cache, dipendenze frontend e run personali.
 
-API Python disponibile:
+Nota sul checkout locale: il file utente non tracciato `tests/test_runner_checkpoint.py` usa una precedente API sperimentale, non fa parte della consegna ed è preservato. In questo checkout il comando della suite è `uv run --locked pytest -q --ignore=tests/test_runner_checkpoint.py`; nell’archivio pulito non serve l’esclusione.
 
-```python
-from economic_sim import Simulation
-from economic_sim.config import load_config
+Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili con gli script e i comandi del [report T08](docs/reports/T08.md). Il [dizionario metriche v2](docs/technical/t08_metric_dictionary.md) definisce unità, formule e mancanti.
 
-simulation = Simulation.from_config(load_config("configs/t02.yaml"))
-metrics = simulation.step()
-print(metrics["employed"], metrics["primary_satisfaction"])
-simulation.export_csv("runs/week1.csv")
-simulation.validate()
-```
+## Risoluzione dei problemi
 
-Il profilo T02 ha 1.000 persone, 33 imprese (9 estrattive) e 3 banche. Fiscalità, interessi e spesa sono zero; credito dinamico, Tesoro, aste finanziarie, crisi e dividendi sono no-op espliciti. Il bond ereditato T01 resta congelato come contropartita delle riserve, anche alla settimana 52. Il profilo T04 attiva il servizio di quel bond e ne attraversa la scadenza. Il profilo T05 abilita tutte le fasi economiche. `configs/base.yaml` conserva `initialization_only` e rifiuta `step()`.
-
-Ricette e dotazioni sono una calibrazione proposta. Apertura e controparti nei [contratti T01](docs/technical/t01_contracts.md); algoritmi, parametri, precisione e dizionario metriche nei [contratti T02](docs/technical/t02_contracts.md); formule e priorità di quote/crisi nei [contratti T05](docs/technical/t05_contracts.md).
-
-## Documenti
-
-| Percorso | Funzione |
+| Sintomo | Azione |
 |---|---|
-| [SPEC.md](SPEC.md) | Panoramica breve del progetto |
-| [docs/INDEX.md](docs/INDEX.md) | Mappa dei documenti per argomento e dei riferimenti storici |
-| `docs/model/` | Regole economiche correnti: persone, imprese, lavoro, banche, Governo e mercati |
-| `docs/technical/` | Architettura, tempo, API, configurazione, metriche, test |
-| [docs/product_scope.md](docs/product_scope.md) | Perimetro dei deliverable |
-| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Istruzioni brevi per gli strumenti |
-| [docs/CORE_RULES.md](docs/CORE_RULES.md) | Vincoli condivisi |
-| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Stato e prossimo passo |
-| [tasks/README.md](tasks/README.md) | Nove task con letture, attività e prove |
-| [DECISIONS.md](DECISIONS.md) | Decisioni e dettagli tecnici assegnati |
-| [docs/PRODUCT_DECISIONS.md](docs/PRODUCT_DECISIONS.md) | Scelte importanti e default adottati |
-| [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) | Matrice requisiti/evidenze |
-| [docs/INTEGRATION.md](docs/INTEGRATION.md) | Cosa è stato integrato e corretto |
+| `.venv` assente o dipendenza mancante | Dalla radice ripetere `uv sync --locked --no-dev --no-editable`; verificare Python 3.11 |
+| PowerShell impedisce l’esecuzione di script | Su una copia locale fidata, usare `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1` per quel solo processo; nessuna modifica permanente della policy |
+| Porta già occupata | Arrestare la propria precedente istanza oppure scegliere `-Port 8123` / `--port 8123` |
+| Scenario non trovato | Conservare `configs/` nell’archivio estratto e usare gli script o `serve --project-dir PATH` |
+| Frontend/asset mancanti | Ripristinare la consegna completa; in sviluppo compilare la UI e reinstallare il package non editable |
+| Errore TLS durante l’installazione | Usare i certificati di sistema con `--native-tls`; non disabilitare TLS |
+| Server riavviato, run non trovato | Caricare un checkpoint; lo stato non salvato era soltanto in memoria |
+| Checkpoint incompatibile o checksum errato | Usare la versione che lo ha creato o una copia integra; non modificare manualmente versioni/checksum |
+| UI lenta o memoria elevata | Consultare le misure T08, ridurre l’orizzonte o provare una popolazione inferiore; le proprietà macro non sono garantite al cambio di scala |
 
-## Lettura efficiente
+## Documentazione e stato di consegna
 
-A ogni sessione: istruzioni/regole brevi, piano, task corrente e relativi moduli. Non leggere tutta la documentazione. I documenti per argomento contengono le regole; le schede task le applicano senza mantenerne una seconda versione completa. Guida in [docs/READING_GUIDE.md](docs/READING_GUIDE.md).
+[Report T09](docs/reports/T09.md): comandi, piattaforme, prove della build installata e limiti. [Matrice D1](docs/ACCEPTANCE.md): requisiti ed evidenze. [Piano](IMPLEMENTATION_PLAN.md): stato autorevole; [decisioni](DECISIONS.md): scelte implementative.
 
-## Decisioni
-
-Non ci sono decisioni bloccanti per iniziare. Restano i default già proposti: D1 completo in nove task, BC stilizzata con acquisti primari e risoluzione bancaria semplificata. Le alternative e il momento utile per valutarle sono espliciti nel documento delle decisioni di prodotto.
-
-## Prossime milestone
-
-T09 completerà la prova di installazione pulita e la consegna. La calibrazione e i benchmark T08 sono documentati nel report; la prova T06 da 100 settimane non li sostituisce.
-
-## Efficienza richiesta
-
-Il progetto prevede già da T01 una struttura adatta a NumPy, non solo una generica promessa di ottimizzazione futura. Dati omogenei per colonne, kernel batch e contabilità separata consentono una migrazione progressiva. Dettagli, precisione e benchmark in [performance_and_vectorization.md](docs/technical/performance_and_vectorization.md).
+[SPEC.md](SPEC.md) è la panoramica; [docs/INDEX.md](docs/INDEX.md) instrada alle regole correnti. Perimetro in [product_scope.md](docs/product_scope.md), istruzioni operative in [AGENTS.md](AGENTS.md). Nessun push, pubblicazione remota o installer desktop è compreso nel D1.

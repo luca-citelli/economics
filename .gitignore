@@ -207,6 +207,7 @@ tempCodeRunnerFile.py
 .ruff_cache/
 runs/
 .uv-cache/
+frontend/node_modules/
 
 # PyPI configuration file
 .pypirc
