@@ -38,6 +38,7 @@ def main():
         "pyproject.toml",
         "uv.lock",
         ".python-version",
+        ".gitattributes",
         "README.md",
         "configs/t08-calibrated.yaml",
         "configs/products-t08.yaml",

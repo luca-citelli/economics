@@ -25,7 +25,7 @@ include = [
     "/docs/**", "/tasks/*.md", "/tests/*.py", "/frontend/src/**",
     "/frontend/package.json", "/frontend/package-lock.json", "/frontend/index.html",
     "/frontend/tsconfig.json", "/frontend/vite.config.ts", "/*.md",
-    "/pyproject.toml", "/uv.lock", "/.python-version", "/.gitignore",
+    "/pyproject.toml", "/uv.lock", "/.python-version", "/.gitignore", "/.gitattributes",
 ]
 exclude = ["**/__pycache__/**", "*.pyc", "/tests/test_runner_checkpoint.py"]
 
