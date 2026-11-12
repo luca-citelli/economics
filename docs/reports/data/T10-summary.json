@@ -1,0 +1,1323 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "engine_version": "0.7.0",
+    "python": "3.11.9",
+    "numpy": "2.2.6",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 12,
+    "seed": 42,
+    "companies_per_product": 3,
+    "cb_weekly_budget": "30000000.000000",
+    "scaling": "UI override; nominal CB budget unchanged"
+  },
+  "runs": [
+    {
+      "source": "runs\\t10-final-core-1000-w0",
+      "mode": "core",
+      "population": 1000,
+      "config_checksum": "1c878a224b27ae8796e4d37c81a4f841368b2aee1977626d8d446bc1d763a487",
+      "outcome": "COMPLETED",
+      "supervisor_outcome": "EXITED",
+      "full_invariants": "verified",
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "warmup_weeks": 0,
+      "supervisor_pid_verified": false,
+      "supervisor_peak_bytes": null,
+      "worker_peak_bytes": 1705418752,
+      "snapshot_seconds": {
+        "1": 1.8406218999880366,
+        "13": 15.729834099998698
+      },
+      "step_seconds": {
+        "samples": 13,
+        "median": 2.4318396000016946,
+        "p95": 2.7444916600128635,
+        "max": 2.7841450000123587
+      },
+      "command_to_publication_seconds": null,
+      "command_ack_seconds": null,
+      "http_read_seconds": null,
+      "observations": [
+        {
+          "week": 1,
+          "metrics": {
+            "employed": 375,
+            "unemployment_rate": 0.625,
+            "primary_satisfaction": 1.0,
+            "vacancies": 0,
+            "wages_gross": "45000.000000",
+            "income_mean": 53.906306663,
+            "household_deposits": "20036807.508671",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 15069,
+          "physical_entries": 20578,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 375,
+            "affordable": 375,
+            "matched": 375,
+            "paid": 375,
+            "applications": 25515,
+            "employed_end_week": 375
+          }
+        },
+        {
+          "week": 2,
+          "metrics": {
+            "employed": 282,
+            "unemployment_rate": 0.718,
+            "primary_satisfaction": 0.9967491409282563,
+            "vacancies": 0,
+            "wages_gross": "33472.269054",
+            "income_mean": 41.588634152,
+            "household_deposits": "20004734.560027",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 30009,
+          "physical_entries": 40942,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 282,
+            "affordable": 282,
+            "matched": 282,
+            "paid": 282,
+            "applications": 10222,
+            "employed_end_week": 282
+          }
+        },
+        {
+          "week": 3,
+          "metrics": {
+            "employed": 268,
+            "unemployment_rate": 0.732,
+            "primary_satisfaction": 0.9925551860645119,
+            "vacancies": 0,
+            "wages_gross": "30987.869693",
+            "income_mean": 39.14537696599999,
+            "household_deposits": "19971059.675142",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 44905,
+          "physical_entries": 61266,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 268,
+            "affordable": 268,
+            "matched": 268,
+            "paid": 268,
+            "applications": 7603,
+            "employed_end_week": 268
+          }
+        },
+        {
+          "week": 4,
+          "metrics": {
+            "employed": 261,
+            "unemployment_rate": 0.739,
+            "primary_satisfaction": 0.9955263127587625,
+            "vacancies": 0,
+            "wages_gross": "30140.552294",
+            "income_mean": 38.161372748000005,
+            "household_deposits": "19936742.791255",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 59782,
+          "physical_entries": 81564,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 261,
+            "affordable": 261,
+            "matched": 261,
+            "paid": 261,
+            "applications": 4460,
+            "employed_end_week": 261
+          }
+        },
+        {
+          "week": 5,
+          "metrics": {
+            "employed": 238,
+            "unemployment_rate": 0.762,
+            "primary_satisfaction": 0.9871811737659626,
+            "vacancies": 0,
+            "wages_gross": "27475.753100",
+            "income_mean": 35.569668868,
+            "household_deposits": "19900694.216427",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 74608,
+          "physical_entries": 101820,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 238,
+            "affordable": 238,
+            "matched": 238,
+            "paid": 238,
+            "applications": 0,
+            "employed_end_week": 238
+          }
+        },
+        {
+          "week": 6,
+          "metrics": {
+            "employed": 245,
+            "unemployment_rate": 0.755,
+            "primary_satisfaction": 0.9821331510781649,
+            "vacancies": 0,
+            "wages_gross": "28031.068230",
+            "income_mean": 36.040793615999995,
+            "household_deposits": "19865364.648935",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 89449,
+          "physical_entries": 122090,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 245,
+            "affordable": 245,
+            "matched": 245,
+            "paid": 245,
+            "applications": 4576,
+            "employed_end_week": 245
+          }
+        },
+        {
+          "week": 7,
+          "metrics": {
+            "employed": 259,
+            "unemployment_rate": 0.741,
+            "primary_satisfaction": 0.9870910436619503,
+            "vacancies": 0,
+            "wages_gross": "29332.275422",
+            "income_mean": 37.15314003899999,
+            "household_deposits": "19831254.423107",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 104296,
+          "physical_entries": 142348,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 259,
+            "affordable": 259,
+            "matched": 259,
+            "paid": 259,
+            "applications": 4518,
+            "employed_end_week": 259
+          }
+        },
+        {
+          "week": 8,
+          "metrics": {
+            "employed": 250,
+            "unemployment_rate": 0.75,
+            "primary_satisfaction": 0.9857348176379042,
+            "vacancies": 0,
+            "wages_gross": "28350.121964",
+            "income_mean": 36.271757783,
+            "household_deposits": "19796555.241749",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 119131,
+          "physical_entries": 162606,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 250,
+            "affordable": 250,
+            "matched": 250,
+            "paid": 250,
+            "applications": 2257,
+            "employed_end_week": 250
+          }
+        },
+        {
+          "week": 9,
+          "metrics": {
+            "employed": 255,
+            "unemployment_rate": 0.745,
+            "primary_satisfaction": 0.9834558390476953,
+            "vacancies": 0,
+            "wages_gross": "28741.760054",
+            "income_mean": 36.632021558999995,
+            "household_deposits": "19762393.807919",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 133974,
+          "physical_entries": 182867,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 255,
+            "affordable": 255,
+            "matched": 255,
+            "paid": 255,
+            "applications": 2256,
+            "employed_end_week": 255
+          }
+        },
+        {
+          "week": 10,
+          "metrics": {
+            "employed": 259,
+            "unemployment_rate": 0.741,
+            "primary_satisfaction": 0.980705301473006,
+            "vacancies": 0,
+            "wages_gross": "29028.044955",
+            "income_mean": 36.875459844,
+            "household_deposits": "19728709.525988",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 148815,
+          "physical_entries": 203123,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 259,
+            "affordable": 259,
+            "matched": 259,
+            "paid": 259,
+            "applications": 4467,
+            "employed_end_week": 259
+          }
+        },
+        {
+          "week": 11,
+          "metrics": {
+            "employed": 255,
+            "unemployment_rate": 0.745,
+            "primary_satisfaction": 0.9775034980897241,
+            "vacancies": 0,
+            "wages_gross": "28710.348736",
+            "income_mean": 36.537605297999995,
+            "household_deposits": "19694970.484368",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 163637,
+          "physical_entries": 223358,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 255,
+            "affordable": 255,
+            "matched": 255,
+            "paid": 255,
+            "applications": 746,
+            "employed_end_week": 255
+          }
+        },
+        {
+          "week": 12,
+          "metrics": {
+            "employed": 255,
+            "unemployment_rate": 0.745,
+            "primary_satisfaction": 0.9771256499948283,
+            "vacancies": 0,
+            "wages_gross": "28615.794753",
+            "income_mean": 36.477099924,
+            "household_deposits": "19661635.372835",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 178462,
+          "physical_entries": 243599,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 255,
+            "affordable": 255,
+            "matched": 255,
+            "paid": 255,
+            "applications": 3748,
+            "employed_end_week": 255
+          }
+        },
+        {
+          "week": 13,
+          "metrics": {
+            "employed": 275,
+            "unemployment_rate": 0.725,
+            "primary_satisfaction": 0.9834519238670203,
+            "vacancies": 0,
+            "wages_gross": "29866.275792",
+            "income_mean": 37.623695081,
+            "household_deposits": "19630149.774130",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 193316,
+          "physical_entries": 263850,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 275,
+            "affordable": 275,
+            "matched": 275,
+            "paid": 275,
+            "applications": 5177,
+            "employed_end_week": 275
+          }
+        }
+      ]
+    },
+    {
+      "source": "runs\\t10-final-core-2000-w0",
+      "mode": "core",
+      "population": 2000,
+      "config_checksum": "06846d4b4e73e1afe78d5e5aa29c0084c5a95d3dea3c23da161d4faad66e06a3",
+      "outcome": "COMPLETED",
+      "supervisor_outcome": "EXITED",
+      "full_invariants": "verified",
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "warmup_weeks": 0,
+      "supervisor_pid_verified": false,
+      "supervisor_peak_bytes": null,
+      "worker_peak_bytes": 3294846976,
+      "snapshot_seconds": {
+        "1": 3.749480099999346,
+        "13": 31.841830400022445
+      },
+      "step_seconds": {
+        "samples": 13,
+        "median": 5.2042118000099435,
+        "p95": 5.666041879996191,
+        "max": 5.803225699986797
+      },
+      "command_to_publication_seconds": null,
+      "command_ack_seconds": null,
+      "http_read_seconds": null,
+      "observations": [
+        {
+          "week": 1,
+          "metrics": {
+            "employed": 750,
+            "unemployment_rate": 0.625,
+            "primary_satisfaction": 1.0,
+            "vacancies": 0,
+            "wages_gross": "90000.000000",
+            "income_mean": 53.869596941,
+            "household_deposits": "39694736.724425",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 29822,
+          "physical_entries": 40644,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 750,
+            "affordable": 750,
+            "matched": 750,
+            "paid": 750,
+            "applications": 51030,
+            "employed_end_week": 750
+          }
+        },
+        {
+          "week": 2,
+          "metrics": {
+            "employed": 559,
+            "unemployment_rate": 0.7204999999999999,
+            "primary_satisfaction": 0.9964586760833984,
+            "vacancies": 0,
+            "wages_gross": "66411.398280",
+            "income_mean": 41.32339235549999,
+            "household_deposits": "39630164.309730",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 59329,
+          "physical_entries": 80944,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 559,
+            "affordable": 559,
+            "matched": 559,
+            "paid": 559,
+            "applications": 20492,
+            "employed_end_week": 559
+          }
+        },
+        {
+          "week": 3,
+          "metrics": {
+            "employed": 530,
+            "unemployment_rate": 0.735,
+            "primary_satisfaction": 0.992553182267229,
+            "vacancies": 0,
+            "wages_gross": "61334.513314",
+            "income_mean": 38.838781376,
+            "household_deposits": "39562576.845444",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 88763,
+          "physical_entries": 121184,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 530,
+            "affordable": 530,
+            "matched": 530,
+            "paid": 530,
+            "applications": 16722,
+            "employed_end_week": 530
+          }
+        },
+        {
+          "week": 4,
+          "metrics": {
+            "employed": 509,
+            "unemployment_rate": 0.7455,
+            "primary_satisfaction": 0.9893285807726536,
+            "vacancies": 0,
+            "wages_gross": "58997.402008",
+            "income_mean": 37.5956306305,
+            "household_deposits": "39493261.815878",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 118154,
+          "physical_entries": 161381,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 509,
+            "affordable": 509,
+            "matched": 509,
+            "paid": 509,
+            "applications": 4483,
+            "employed_end_week": 509
+          }
+        },
+        {
+          "week": 5,
+          "metrics": {
+            "employed": 471,
+            "unemployment_rate": 0.7645,
+            "primary_satisfaction": 0.9903691541690333,
+            "vacancies": 0,
+            "wages_gross": "54512.552944",
+            "income_mean": 35.372944711,
+            "household_deposits": "39421149.591282",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 147470,
+          "physical_entries": 201525,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 471,
+            "affordable": 471,
+            "matched": 471,
+            "paid": 471,
+            "applications": 4593,
+            "employed_end_week": 471
+          }
+        },
+        {
+          "week": 6,
+          "metrics": {
+            "employed": 479,
+            "unemployment_rate": 0.7605,
+            "primary_satisfaction": 0.9843345001630601,
+            "vacancies": 0,
+            "wages_gross": "55058.643644",
+            "income_mean": 35.610719601499994,
+            "household_deposits": "39349925.360555",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 176798,
+          "physical_entries": 241675,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 479,
+            "affordable": 479,
+            "matched": 479,
+            "paid": 479,
+            "applications": 7670,
+            "employed_end_week": 479
+          }
+        },
+        {
+          "week": 7,
+          "metrics": {
+            "employed": 505,
+            "unemployment_rate": 0.7475,
+            "primary_satisfaction": 0.9859759577107463,
+            "vacancies": 0,
+            "wages_gross": "57434.948811",
+            "income_mean": 36.6283166065,
+            "household_deposits": "39281081.624681",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 206180,
+          "physical_entries": 281866,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 505,
+            "affordable": 505,
+            "matched": 505,
+            "paid": 505,
+            "applications": 12094,
+            "employed_end_week": 505
+          }
+        },
+        {
+          "week": 8,
+          "metrics": {
+            "employed": 486,
+            "unemployment_rate": 0.757,
+            "primary_satisfaction": 0.9858991223258693,
+            "vacancies": 0,
+            "wages_gross": "55414.521354",
+            "income_mean": 35.73151938899999,
+            "household_deposits": "39211447.633732",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 235521,
+          "physical_entries": 322029,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 486,
+            "affordable": 486,
+            "matched": 486,
+            "paid": 486,
+            "applications": 4559,
+            "employed_end_week": 486
+          }
+        },
+        {
+          "week": 9,
+          "metrics": {
+            "employed": 501,
+            "unemployment_rate": 0.7495,
+            "primary_satisfaction": 0.9776638095912551,
+            "vacancies": 0,
+            "wages_gross": "56400.445345",
+            "income_mean": 36.1672338475,
+            "household_deposits": "39143136.095274",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 264853,
+          "physical_entries": 362153,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 501,
+            "affordable": 501,
+            "matched": 501,
+            "paid": 501,
+            "applications": 12152,
+            "employed_end_week": 501
+          }
+        },
+        {
+          "week": 10,
+          "metrics": {
+            "employed": 499,
+            "unemployment_rate": 0.7505,
+            "primary_satisfaction": 0.9749739148768723,
+            "vacancies": 0,
+            "wages_gross": "56071.596385",
+            "income_mean": 35.969424502,
+            "household_deposits": "39074950.757528",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 294171,
+          "physical_entries": 402261,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 499,
+            "affordable": 499,
+            "matched": 499,
+            "paid": 499,
+            "applications": 9027,
+            "employed_end_week": 499
+          }
+        },
+        {
+          "week": 11,
+          "metrics": {
+            "employed": 490,
+            "unemployment_rate": 0.755,
+            "primary_satisfaction": 0.9751050248500719,
+            "vacancies": 0,
+            "wages_gross": "55179.094097",
+            "income_mean": 35.5271946235,
+            "household_deposits": "39006574.449994",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 323450,
+          "physical_entries": 442326,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 490,
+            "affordable": 490,
+            "matched": 490,
+            "paid": 490,
+            "applications": 4536,
+            "employed_end_week": 490
+          }
+        },
+        {
+          "week": 12,
+          "metrics": {
+            "employed": 492,
+            "unemployment_rate": 0.754,
+            "primary_satisfaction": 0.9676092833844493,
+            "vacancies": 0,
+            "wages_gross": "55187.204380",
+            "income_mean": 35.580796098499995,
+            "household_deposits": "38939030.117645",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 352726,
+          "physical_entries": 482380,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 492,
+            "affordable": 492,
+            "matched": 492,
+            "paid": 492,
+            "applications": 9080,
+            "employed_end_week": 492
+          }
+        },
+        {
+          "week": 13,
+          "metrics": {
+            "employed": 544,
+            "unemployment_rate": 0.728,
+            "primary_satisfaction": 0.9758452214629656,
+            "vacancies": 0,
+            "wages_gross": "58766.674853",
+            "income_mean": 37.2577520815,
+            "household_deposits": "38875784.925416",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 382064,
+          "physical_entries": 522454,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 544,
+            "affordable": 544,
+            "matched": 544,
+            "paid": 544,
+            "applications": 13464,
+            "employed_end_week": 544
+          }
+        }
+      ]
+    },
+    {
+      "source": "runs\\t10-final-http-1000-w0",
+      "mode": "http",
+      "population": 1000,
+      "config_checksum": "1c878a224b27ae8796e4d37c81a4f841368b2aee1977626d8d446bc1d763a487",
+      "outcome": "COMPLETED",
+      "supervisor_outcome": "EXITED",
+      "full_invariants": "verified",
+      "weeks": [
+        1
+      ],
+      "warmup_weeks": 0,
+      "supervisor_pid_verified": false,
+      "supervisor_peak_bytes": null,
+      "worker_peak_bytes": 262246400,
+      "snapshot_seconds": {},
+      "step_seconds": null,
+      "command_to_publication_seconds": {
+        "samples": 1,
+        "median": 4.4550210000015795,
+        "p95": 4.4550210000015795,
+        "max": 4.4550210000015795
+      },
+      "command_ack_seconds": {
+        "samples": 1,
+        "median": 0.027281599992420524,
+        "p95": 0.027281599992420524,
+        "max": 0.027281599992420524
+      },
+      "http_read_seconds": {
+        "samples": 8,
+        "median": 0.16024425000068732,
+        "p95": 1.7578869150020169,
+        "max": 2.5599739000026602
+      },
+      "observations": [
+        {
+          "week": 1,
+          "metrics": {
+            "employed": 375,
+            "unemployment_rate": 0.625,
+            "primary_satisfaction": 1.0,
+            "vacancies": 0,
+            "wages_gross": "45000.000000",
+            "income_mean": 53.906306663,
+            "household_deposits": "20036807.508671",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 15069,
+          "physical_entries": 20578,
+          "snapshot_bytes": 1443000,
+          "labor_totals": {
+            "configured": 393,
+            "planned": 375,
+            "affordable": 375,
+            "matched": 375,
+            "paid": 375,
+            "applications": 25515,
+            "employed_end_week": 375
+          }
+        }
+      ]
+    },
+    {
+      "source": "runs\\t10-final-http-2000-w0",
+      "mode": "http",
+      "population": 2000,
+      "config_checksum": "06846d4b4e73e1afe78d5e5aa29c0084c5a95d3dea3c23da161d4faad66e06a3",
+      "outcome": "COMPLETED",
+      "supervisor_outcome": "EXITED",
+      "full_invariants": "verified",
+      "weeks": [
+        1
+      ],
+      "warmup_weeks": 0,
+      "supervisor_pid_verified": false,
+      "supervisor_peak_bytes": null,
+      "worker_peak_bytes": 435961856,
+      "snapshot_seconds": {},
+      "step_seconds": null,
+      "command_to_publication_seconds": {
+        "samples": 1,
+        "median": 10.044368600007147,
+        "p95": 10.044368600007147,
+        "max": 10.044368600007147
+      },
+      "command_ack_seconds": {
+        "samples": 1,
+        "median": 0.05173150001792237,
+        "p95": 0.05173150001792237,
+        "max": 0.05173150001792237
+      },
+      "http_read_seconds": {
+        "samples": 17,
+        "median": 0.21122199998353608,
+        "p95": 1.2351371200056713,
+        "max": 5.026341199991293
+      },
+      "observations": [
+        {
+          "week": 1,
+          "metrics": {
+            "employed": 750,
+            "unemployment_rate": 0.625,
+            "primary_satisfaction": 1.0,
+            "vacancies": 0,
+            "wages_gross": "90000.000000",
+            "income_mean": 53.869596941,
+            "household_deposits": "39694736.724425",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 29822,
+          "physical_entries": 40644,
+          "snapshot_bytes": 2860751,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 750,
+            "affordable": 750,
+            "matched": 750,
+            "paid": 750,
+            "applications": 51030,
+            "employed_end_week": 750
+          }
+        }
+      ]
+    },
+    {
+      "source": "runs\\t10-final-http-2000-w12",
+      "mode": "http",
+      "population": 2000,
+      "config_checksum": "06846d4b4e73e1afe78d5e5aa29c0084c5a95d3dea3c23da161d4faad66e06a3",
+      "outcome": "COMPLETED",
+      "supervisor_outcome": "EXITED",
+      "full_invariants": "verified",
+      "weeks": [
+        13
+      ],
+      "warmup_weeks": 12,
+      "supervisor_pid_verified": false,
+      "supervisor_peak_bytes": null,
+      "worker_peak_bytes": 4026421248,
+      "snapshot_seconds": {},
+      "step_seconds": null,
+      "command_to_publication_seconds": {
+        "samples": 1,
+        "median": 42.9077607000072,
+        "p95": 42.9077607000072,
+        "max": 42.9077607000072
+      },
+      "command_ack_seconds": {
+        "samples": 1,
+        "median": 0.1525512000080198,
+        "p95": 0.1525512000080198,
+        "max": 0.1525512000080198
+      },
+      "http_read_seconds": {
+        "samples": 4,
+        "median": 2.6700786000001244,
+        "p95": 29.987401379991194,
+        "max": 34.80274469999131
+      },
+      "observations": [
+        {
+          "week": 13,
+          "metrics": {
+            "employed": 544,
+            "unemployment_rate": 0.728,
+            "primary_satisfaction": 0.9758452214629656,
+            "vacancies": 0,
+            "wages_gross": "58766.674853",
+            "income_mean": 37.2577520815,
+            "household_deposits": "38875784.925416",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 382064,
+          "physical_entries": 522454,
+          "snapshot_bytes": 2901413,
+          "labor_totals": {
+            "configured": 786,
+            "planned": 544,
+            "affordable": 544,
+            "matched": 544,
+            "paid": 544,
+            "applications": 13464,
+            "employed_end_week": 544
+          }
+        }
+      ]
+    },
+    {
+      "source": "runs\\t10-final-core-10000-w0",
+      "mode": "core",
+      "population": 10000,
+      "config_checksum": "9b1832d51e6297e83d659a2f769fffc4d3b8301c21ad2724f221a33abd6571d2",
+      "outcome": "COMPLETED",
+      "supervisor_outcome": "EXITED",
+      "full_invariants": "verified",
+      "weeks": [
+        1
+      ],
+      "warmup_weeks": 0,
+      "supervisor_pid_verified": false,
+      "supervisor_peak_bytes": null,
+      "worker_peak_bytes": 1763512320,
+      "snapshot_seconds": {
+        "1": 20.249588300008327
+      },
+      "step_seconds": {
+        "samples": 1,
+        "median": 32.30253559999983,
+        "p95": 32.30253559999983,
+        "max": 32.30253559999983
+      },
+      "command_to_publication_seconds": null,
+      "command_ack_seconds": null,
+      "http_read_seconds": null,
+      "observations": [
+        {
+          "week": 1,
+          "metrics": {
+            "employed": 3741,
+            "unemployment_rate": 0.6259,
+            "primary_satisfaction": 1.0,
+            "vacancies": 0,
+            "wages_gross": "448920.000000",
+            "income_mean": 53.7993534758,
+            "household_deposits": "199304487.653655",
+            "business_credit": "0.000000"
+          },
+          "ledger_transactions": 147950,
+          "physical_entries": 201350,
+          "snapshot_bytes": null,
+          "labor_totals": {
+            "configured": 3930,
+            "planned": 3741,
+            "affordable": 3741,
+            "matched": 3741,
+            "paid": 3741,
+            "applications": 255402,
+            "employed_end_week": 3741
+          }
+        }
+      ]
+    }
+  ],
+  "separate_profile": {
+    "week": 2,
+    "functions": [
+      {
+        "file": "money.py",
+        "line": 13,
+        "function": "wrapped",
+        "calls": 468834,
+        "own_seconds": 0.500846,
+        "inclusive_seconds": 11.372951200000001
+      },
+      {
+        "file": "simulation.py",
+        "line": 79,
+        "function": "step",
+        "calls": 1,
+        "own_seconds": 0.0015272,
+        "inclusive_seconds": 11.3666049
+      },
+      {
+        "file": "households.py",
+        "line": 24,
+        "function": "consume_households",
+        "calls": 1,
+        "own_seconds": 0.0880679,
+        "inclusive_seconds": 7.3972591
+      },
+      {
+        "file": "goods.py",
+        "line": 40,
+        "function": "clear_market",
+        "calls": 11,
+        "own_seconds": 0.2280898,
+        "inclusive_seconds": 5.5978079
+      },
+      {
+        "file": "settlement.py",
+        "line": 102,
+        "function": "purchase",
+        "calls": 13388,
+        "own_seconds": 0.2519172,
+        "inclusive_seconds": 4.015853900000001
+      },
+      {
+        "file": "money.py",
+        "line": 23,
+        "function": "money",
+        "calls": 799870,
+        "own_seconds": 2.0133754,
+        "inclusive_seconds": 2.9338683000000003
+      },
+      {
+        "file": "ledger.py",
+        "line": 107,
+        "function": "post",
+        "calls": 29507,
+        "own_seconds": 0.85297,
+        "inclusive_seconds": 2.6364900000000002
+      },
+      {
+        "file": "ledger.py",
+        "line": 152,
+        "function": "balance_sheets",
+        "calls": 41,
+        "own_seconds": 1.2389057,
+        "inclusive_seconds": 2.4020770000000002
+      },
+      {
+        "file": "equity.py",
+        "line": 282,
+        "function": "run",
+        "calls": 1,
+        "own_seconds": 0.00011190000000000001,
+        "inclusive_seconds": 1.9689066000000002
+      },
+      {
+        "file": "equity.py",
+        "line": 47,
+        "function": "offer_for",
+        "calls": 33,
+        "own_seconds": 0.005295500000000001,
+        "inclusive_seconds": 1.9686770000000002
+      },
+      {
+        "file": "inventory.py",
+        "line": 56,
+        "function": "consume",
+        "calls": 14396,
+        "own_seconds": 0.027460400000000003,
+        "inclusive_seconds": 1.0989295000000001
+      },
+      {
+        "file": "inventory.py",
+        "line": 31,
+        "function": "post",
+        "calls": 13447,
+        "own_seconds": 0.1084928,
+        "inclusive_seconds": 0.9792767000000001
+      },
+      {
+        "file": "ledger.py",
+        "line": 214,
+        "function": "change",
+        "calls": 186944,
+        "own_seconds": 0.19025830000000002,
+        "inclusive_seconds": 0.9295411
+      },
+      {
+        "file": "main.py",
+        "line": 243,
+        "function": "__init__",
+        "calls": 27570,
+        "own_seconds": 0.0142521,
+        "inclusive_seconds": 0.8766463000000001
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+        "calls": 27570,
+        "own_seconds": 0.16550990000000002,
+        "inclusive_seconds": 0.8623942
+      },
+      {
+        "file": "settlement.py",
+        "line": 44,
+        "function": "_payment_lines",
+        "calls": 13408,
+        "own_seconds": 0.0506952,
+        "inclusive_seconds": 0.8482936000000001
+      },
+      {
+        "file": "settlement.py",
+        "line": 41,
+        "function": "_delta",
+        "calls": 103116,
+        "own_seconds": 0.0705429,
+        "inclusive_seconds": 0.7570769
+      },
+      {
+        "file": "enum.py",
+        "line": 193,
+        "function": "__get__",
+        "calls": 1482054,
+        "own_seconds": 0.5353397000000001,
+        "inclusive_seconds": 0.6626795000000001
+      },
+      {
+        "file": "ledger.py",
+        "line": 154,
+        "function": "<lambda>",
+        "calls": 83558,
+        "own_seconds": 0.0429377,
+        "inclusive_seconds": 0.6396411000000001
+      },
+      {
+        "file": "ledger.py",
+        "line": 154,
+        "function": "<dictcomp>",
+        "calls": 83558,
+        "own_seconds": 0.158497,
+        "inclusive_seconds": 0.5680850000000001
+      },
+      {
+        "file": "labor.py",
+        "line": 25,
+        "function": "match_and_pay",
+        "calls": 1,
+        "own_seconds": 0.07391740000000001,
+        "inclusive_seconds": 0.5009817000000001
+      },
+      {
+        "file": "simulation.py",
+        "line": 76,
+        "function": "validate",
+        "calls": 1,
+        "own_seconds": 3.4e-06,
+        "inclusive_seconds": 0.42415620000000004
+      },
+      {
+        "file": "validation.py",
+        "line": 14,
+        "function": "validate_state",
+        "calls": 1,
+        "own_seconds": 0.0765677,
+        "inclusive_seconds": 0.4238325
+      },
+      {
+        "file": "config.py",
+        "line": 51,
+        "function": "strict_literals",
+        "calls": 27570,
+        "own_seconds": 0.1328052,
+        "inclusive_seconds": 0.3518275
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method decimal.localcontext>",
+        "calls": 1268704,
+        "own_seconds": 0.33884830000000005,
+        "inclusive_seconds": 0.33884830000000005
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.sum>",
+        "calls": 76524,
+        "own_seconds": 0.0397208,
+        "inclusive_seconds": 0.3263147
+      },
+      {
+        "file": "goods.py",
+        "line": 13,
+        "function": "affordable_quantity",
+        "calls": 33891,
+        "own_seconds": 0.12575550000000002,
+        "inclusive_seconds": 0.3227221
+      },
+      {
+        "file": "settlement.py",
+        "line": 60,
+        "function": "_reserve_transfer_lines",
+        "calls": 9024,
+        "own_seconds": 0.0195659,
+        "inclusive_seconds": 0.3201566
+      },
+      {
+        "file": "physical.py",
+        "line": 71,
+        "function": "prepare",
+        "calls": 26838,
+        "own_seconds": 0.256872,
+        "inclusive_seconds": 0.30741060000000003
+      },
+      {
+        "file": "weekly.py",
+        "line": 101,
+        "function": "collect",
+        "calls": 1,
+        "own_seconds": 0.0044709,
+        "inclusive_seconds": 0.302707
+      },
+      {
+        "file": "ledger.py",
+        "line": 21,
+        "function": "sign",
+        "calls": 1503326,
+        "own_seconds": 0.27041930000000003,
+        "inclusive_seconds": 0.27041930000000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method '__exit__' of 'decimal.ContextManager' objects>",
+        "calls": 1268704,
+        "own_seconds": 0.26344090000000003,
+        "inclusive_seconds": 0.26344090000000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'quantize' of 'decimal.Decimal' objects>",
+        "calls": 799903,
+        "own_seconds": 0.2461056,
+        "inclusive_seconds": 0.2461056
+      },
+      {
+        "file": "equity.py",
+        "line": 289,
+        "function": "distribute",
+        "calls": 1,
+        "own_seconds": 0.0009227,
+        "inclusive_seconds": 0.22206630000000002
+      },
+      {
+        "file": "ledger.py",
+        "line": 169,
+        "function": "validate",
+        "calls": 1,
+        "own_seconds": 0.0228105,
+        "inclusive_seconds": 0.2161481
+      },
+      {
+        "file": "treasury.py",
+        "line": 591,
+        "function": "profit_snapshot",
+        "calls": 4,
+        "own_seconds": 6.170000000000001e-05,
+        "inclusive_seconds": 0.21272970000000002
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 2453289,
+        "own_seconds": 0.21272660000000002,
+        "inclusive_seconds": 0.21272660000000002
+      },
+      {
+        "file": "treasury.py",
+        "line": 606,
+        "function": "<dictcomp>",
+        "calls": 4,
+        "own_seconds": 0.00028660000000000003,
+        "inclusive_seconds": 0.21266800000000002
+      },
+      {
+        "file": "treasury.py",
+        "line": 608,
+        "function": "<genexpr>",
+        "calls": 995,
+        "own_seconds": 0.20894040000000003,
+        "inclusive_seconds": 0.2119471
+      },
+      {
+        "file": "finance.py",
+        "line": 443,
+        "function": "service",
+        "calls": 1,
+        "own_seconds": 0.014171900000000001,
+        "inclusive_seconds": 0.19856970000000002
+      }
+    ]
+  },
+  "limits": "Supervisor launcher memory from original runs is excluded; worker PeakWorkingSet retained. No additional browser verification."
+}

@@ -4,12 +4,12 @@ Aggiornamento: 2 novembre 2026. **T09 completato e D1 consegnato su Windows**: i
 
 ## Ripresa rapida
 
-- Task corrente: nessuno; **T09 chiuso, D1 consegnato**. [Report T09](docs/reports/T09.md); T08 resta la fonte per calibrazione e benchmark.
-- Ultimo risultato: 146 test passati, Ruff e build riusciti; sdist/wheel puliti, due installazioni isolate su Windows, browser sulla baseline 1.000 persone, checkpoint/ripresa e CSV coerenti.
+- Task corrente: **T10 DONE**, 13 novembre 2026: [report](docs/reports/T10.md), [piano prestazioni e calibrazione T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md). Ulteriori prove interrotte su richiesta dell'utente per contenere i crediti.
+- Ultimo risultato: diagnostica esterna al core, misure 1.000/2.000/10.000 e imbuto lavoro; 38 test pertinenti passati. Nessuna accelerazione o nuova calibrazione ancora implementata. D1 storico resta consegnato.
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: `t08-calibrated.yaml`, identico al candidato misurato, completa 1.000/260 con invarianti e soddisfazione primaria minima 0,934; il profilo T05 e i candidati precedenti sono documentati come collassati.
 - Stato scala: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. Il target indicativo 1 settimana/s e la reattività della pubblicazione non sono raggiunti a scala D1; limiti nel report.
-- Prossimo passo: manutenzione prestazionale e collaudi macOS/Linux su incarico; nessun avvio automatico di D2/D3. Non presentare 10.000 persone come preset interattivo.
+- Prossimo passo: T11 su incarico, usando le misure già raccolte senza ripetere la diagnosi. Non presentare 10.000/100.000 persone come preset interattivi verificati.
 
 ## Stato delle milestone
 
@@ -26,6 +26,19 @@ Aggiornamento: 2 novembre 2026. **T09 completato e D1 consegnato su Windows**: i
 | T09 | [Consegna](tasks/T09.md) | T08 | DONE | [Report](docs/reports/T09.md): 146 test, installazione pulita Windows, build installata, riavvio/ripresa deterministica e download CSV verificati; checkpoint `445fe4d` |
 
 Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15. Non sono task aggiuntivi.
+
+## Manutenzione autorizzata e sviluppi pianificati
+
+| ID | Task | Stato | Evidenza |
+|---|---|---|---|
+| T10 | [Misure e lavoro](tasks/T10.md) | DONE | [Report](docs/reports/T10.md): 38 test, misure core/HTTP, diagnosi occupazione; browser aggiuntivo annullato su richiesta |
+| T11 | Checksum e contratto checkpoint | NOT_STARTED | Piano T10–T17 |
+| T12 | Pubblicazione e interfaccia | NOT_STARTED | Piano T10–T17 |
+| T13 | Aggregati contabili | NOT_STARTED | Piano T10–T17 |
+| T14 | Mercati e conversioni | NOT_STARTED | Piano T10–T17 |
+| T15 | Archivio storico e memoria | NOT_STARTED | Piano T10–T17 |
+| T16 | Calibrazione dell'occupazione | NOT_STARTED | Piano T10–T17 |
+| T17 | Verifica integrata e scala | NOT_STARTED | Piano T10–T17 |
 
 ## Regole di avanzamento
 

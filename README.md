@@ -120,6 +120,28 @@ Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili c
 | Checkpoint incompatibile o checksum errato | Usare la versione che lo ha creato o una copia integra; non modificare manualmente versioni/checksum |
 | UI lenta o memoria elevata | Consultare le misure T08, ridurre l’orizzonte o provare una popolazione inferiore; le proprietà macro non sono garantite al cambio di scala |
 
+## Diagnostica prestazioni e lavoro (T10)
+
+Il [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md) copre prestazioni,
+calibrazione e scala verso 10.000/100.000 persone. T10 misura la baseline attuale;
+le ottimizzazioni e la nuova calibrazione sono milestone successive.
+Il [report T10](docs/reports/T10.md) conserva le misure già raccolte e le priorità;
+non occorre ripetere i benchmark per iniziare T11.
+
+Dalla radice, con le dipendenze di sviluppo installate:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.t10_diagnostics --population 2000 --weeks 13 --snapshot-weeks 1 13 --max-seconds 240 --max-memory-gib 4 --output runs/t10-core-example
+.venv/Scripts/python.exe -m scripts.t10_diagnostics --population 2000 --mode http --warmup 12 --weeks 1 --max-seconds 240 --max-memory-gib 4 --output runs/t10-http-example
+.venv/Scripts/python.exe -m pytest -q tests/test_diagnostics_t10.py
+```
+
+Usare una directory di output nuova per ciascuna prova. I file includono scenario
+effettivo, misure, imbuto del lavoro e supervisione. I limiti fermano solo la sonda;
+report parziali restano consultabili. La prova HTTP richiede accesso al loopback locale.
+Il [contratto diagnostico](docs/technical/t10_diagnostics.md) definisce unità,
+overhead, scala, mancanti e distinzione tra tempi annidati e ciclo completo.
+
 ## Documentazione e stato di consegna
 
 [Report T09](docs/reports/T09.md): comandi, piattaforme, prove della build installata e limiti. [Matrice D1](docs/ACCEPTANCE.md): requisiti ed evidenze. [Piano](IMPLEMENTATION_PLAN.md): stato autorevole; [decisioni](DECISIONS.md): scelte implementative.
