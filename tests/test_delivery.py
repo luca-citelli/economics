@@ -1,3 +1,4 @@
+import json
 import shutil
 from pathlib import Path
 
@@ -5,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from economic_sim.api import create_app
 from economic_sim.cli import main
+from economic_sim.config import DEFAULT_SCENARIO
 from economic_sim.money import money
 
 
@@ -18,7 +20,7 @@ def test_installed_app_uses_explicit_project_directory_and_confines_files(tmp_pa
         assert response.status_code == 200
         snapshot = response.json()
         runner = app.state.service.current(snapshot["run_id"])
-        assert runner.sim.config.real_economy.wage_floor == money("346.666667")
+        assert runner.sim.config.real_economy.wage_floor == money("164.666667")
         assert snapshot["week"] == 0 and snapshot["status"] == "PAUSED"
         assert snapshot["step_unit"] == "month"
         assert client.get("/").status_code == 200
@@ -54,7 +56,7 @@ def test_serve_passes_resolved_project_to_single_local_worker(tmp_path, monkeypa
 
     project = tmp_path / "data"
     (project / "configs").mkdir(parents=True)
-    (project / "configs/t08-calibrated.yaml").touch()
+    (project / "configs/t16-calibrated.yaml").touch()
     calls = []
     monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: calls.append((app, kwargs)))
     assert main(["serve", "--project-dir", str(project), "--port", "8123"]) == 0
@@ -72,3 +74,38 @@ def test_application_factories_have_independent_services(tmp_path):
     assert first.state.service is not second.state.service
     assert first.state.project_dir != second.state.project_dir
     assert first.state.project_dir == Path(tmp_path / "first").resolve()
+
+
+def test_t16_cli_and_api_open_the_same_scaled_scenario(tmp_path):
+    output = tmp_path / "init.json"
+    assert (
+        main(
+            [
+                "init",
+                DEFAULT_SCENARIO,
+                "--population",
+                "2000",
+                "--banks",
+                "4",
+                "--seed",
+                "23",
+                "--output",
+                str(output),
+            ]
+        )
+        == 0
+    )
+    summary = json.loads(output.read_text(encoding="utf-8"))
+    with TestClient(create_app()) as client:
+        response = client.post(
+            "/api/runs",
+            json={
+                "schema_version": 1,
+                "initial_population": 2000,
+                "initial_banks": 4,
+                "seed": 23,
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["checksum"] == summary["snapshot"]["checksum"]
+        assert response.json()["step_unit"] == "month"

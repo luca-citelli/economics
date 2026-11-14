@@ -155,3 +155,8 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
 
 - **D063 — Archivio locale temporaneo.** SQLite integrato in Python conserva i blocchi e gli indici su disco. Il worker inserisce tutti i record del periodo in un'unica transazione dopo la preparazione della vista. Gli offset pubblicati delimitano i prefissi dei lettori concorrenti. Cache condivisa fino a 32 blocchi e 4 MiB di JSON, con gestione separata del singolo record indivisibile. [Contratto T15](docs/technical/t15_archive.md)
 - **D064 — Checkpoint v3 in un file.** Un'intestazione, righe di blocchi ordinate e un checksum finale permettono di scrivere e leggere un singolo file in modo progressivo. Il checksum economico v2 identifica gli stessi dati del motore 0.9.0. I v2 storici restano importabili e la conversione esplicita v1 continua a produrre v2. L'export HTTP invia il CSV a segmenti dallo stesso confine. [Contratto T15](docs/technical/t15_archive.md)
+
+## Decisioni T16 — 14 novembre 2026
+
+- **D065 — Baseline mensile T16.** Catalogo e scenario separati dai profili storici. Lavoro per unità, capacità, fabbisogni intermedi e finali, prezzi iniziali, parametri di risposta e dotazioni sono calibrati congiuntamente. La fascia 5–15% guida la selezione sul primo anno. Le traiettorie più lunghe, comprese le deviazioni, sono evidenza economica. [Report T16](docs/reports/T16.md)
+- **D066 — Scala condivisa e lingua dei periodi.** CLI e API usano gli stessi override nel loader e le stesse funzioni di apertura. Il budget BC resta nominale. La UI usa la cadenza dello snapshot anche nelle colonne temporali e nella descrizione delle scritture. I nomi dei campi dell'API v1 e i dati dei checkpoint conservano la forma storica. [Contratti](docs/technical/api_contracts.md)

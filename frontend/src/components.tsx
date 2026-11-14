@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { api, ApiError, timeLabel, type Agent, type MarketDetail, type Metrics, type Snapshot, type StepUnit, type Value } from './api'
+import { api, ApiError, timeLabel, type Agent, type MarketDetail, type Metrics, type Transaction, type Snapshot, type StepUnit, type Value } from './api'
 
 
 const products: Record<string, string> = {
@@ -130,6 +130,26 @@ export function Markets({ snap }: { snap: Snapshot }) {
   </section><section className="panel"><span className="eyebrow">LAVORO E ASTE</span><h3>Altri prezzi</h3><dl><dt>Salario nuovi contratti</dt><dd>{um(snap.metrics.new_contract_wage_mean)}</dd><dt>Salario occupati</dt><dd>{um(snap.metrics.employed_wage_mean)}</dd><dt>Posti vacanti</dt><dd>{number(snap.metrics.vacancies, 0)}</dd><dt>Prezzo asta bond</dt><dd>{um(snap.metrics.bond_auction_price)}</dd><dt>Rendimento asta bond</dt><dd>{percent(snap.metrics.bond_auction_yield)}</dd><dt>Quote emesse</dt><dd>{number(snap.metrics.equity_shares_issued)}</dd></dl></section></div>
 }
 
+function agentColumns(columns: Agent['columns'], stepUnit: StepUnit) {
+  const unit = timeLabel[stepUnit].plural
+  const labels: Record<string, string> = {
+    age_weeks: `Età (${unit})`,
+    unemployment_weeks: `Disoccupazione (${unit})`,
+    deprivation_weeks: `Privazione (${unit})`,
+  }
+  return Object.fromEntries(Object.entries(columns).map(([key, value]) => [labels[key] ?? key, value]))
+}
+
+function transactionDetails(tx: Transaction, stepUnit: StepUnit) {
+  const { week, reason, ...details } = tx
+  const period = timeLabel[stepUnit].name
+  return {
+    [period]: week,
+    ...details,
+    reason: reason === 'Stock ereditati di settimana 0' ? `Stock ereditati · ${period} 0` : reason,
+  }
+}
+
 export function AgentPanel({ runId }: { runId: string }) {
   const [id, setId] = useState('1')
   const [agent, setAgent] = useState<Agent | null>(null)
@@ -154,6 +174,6 @@ export function AgentPanel({ runId }: { runId: string }) {
     return () => controller.abort()
   }, [runId, query])
   return <section className="panel"><span className="eyebrow">DETTAGLIO AGENTI</span><h2>Persone, imprese e banche</h2><p>Inserisci un ID stabile. Bilanci e scritture provengono dal ledger pubblicato.</p><div className="actions"><label>ID agente <input type="number" min="0" value={id} onChange={event => setId(event.target.value)}/></label><button onClick={load}>Cerca</button></div>{error && <p role="alert" className="warning">{error}</p>}
-    {agent && <><div className="agent-head"><strong>#{agent.agent_id} · {({ person: 'Persona', firm: 'Impresa', bank: 'Banca' } as Record<string, string>)[agent.kind] || agent.kind}</strong><span>{timeLabel[agent.step_unit].name} {agent.week}</span></div><div className="metric-row"><MetricCard title="Depositi" value={um(agent.deposit)} note="Saldo contabile"/><MetricCard title="Riserve" value={um(agent.reserves)} note="Per le banche"/></div><details><summary>Colonne e bilancio</summary><pre>{JSON.stringify({ columns: agent.columns, balance_sheet: agent.balance_sheet }, null, 2)}</pre></details><h3>Transazioni recenti</h3><p>{agent.total_transactions} transazioni · {agent.total_transactions ? agent.offset + 1 : 0}–{Math.min(agent.offset + agent.limit, agent.total_transactions)}</p><div className="transactions">{agent.transactions.map((tx, index) => <details key={index}><summary>Scrittura {agent.offset + index + 1}</summary><pre>{JSON.stringify(tx, null, 2)}</pre></details>)}</div><div className="actions"><button disabled={agent.offset === 0} onClick={() => setQuery({ id: agent.agent_id, offset: Math.max(0, agent.offset - 20) })}>Precedenti</button><button disabled={agent.offset + agent.limit >= agent.total_transactions} onClick={() => setQuery({ id: agent.agent_id, offset: agent.offset + 20 })}>Successive</button></div></>}
+    {agent && <><div className="agent-head"><strong>#{agent.agent_id} · {({ person: 'Persona', firm: 'Impresa', bank: 'Banca' } as Record<string, string>)[agent.kind] || agent.kind}</strong><span>{timeLabel[agent.step_unit].name} {agent.week}</span></div><div className="metric-row"><MetricCard title="Depositi" value={um(agent.deposit)} note="Saldo contabile"/><MetricCard title="Riserve" value={um(agent.reserves)} note="Per le banche"/></div><details><summary>Colonne e bilancio</summary><pre>{JSON.stringify({ columns: agentColumns(agent.columns, agent.step_unit), balance_sheet: agent.balance_sheet }, null, 2)}</pre></details><h3>Transazioni recenti</h3><p>{agent.total_transactions} transazioni · {agent.total_transactions ? agent.offset + 1 : 0}–{Math.min(agent.offset + agent.limit, agent.total_transactions)}</p><div className="transactions">{agent.transactions.map((tx, index) => <details key={index}><summary>Scrittura {agent.offset + index + 1}</summary><pre>{JSON.stringify(transactionDetails(tx, agent.step_unit), null, 2)}</pre></details>)}</div><div className="actions"><button disabled={agent.offset === 0} onClick={() => setQuery({ id: agent.agent_id, offset: Math.max(0, agent.offset - 20) })}>Precedenti</button><button disabled={agent.offset + agent.limit >= agent.total_transactions} onClick={() => setQuery({ id: agent.agent_id, offset: agent.offset + 20 })}>Successive</button></div></>}
   </section>
 }

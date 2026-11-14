@@ -72,6 +72,15 @@ la base di origine. Le regole di conversione sono nel
 Gli scenari di apertura T01 sono in `configs/base.yaml` e
 `configs/products.yaml`, descritti nei [contratti T01](t01_contracts.md).
 
+`configs/t16-calibrated.yaml` e `configs/products-t16.yaml` definiscono la
+baseline mensile T16. CLI e API applicano gli override di popolazione, banche
+e seed nello stesso loader. Capacità, organici, scorte e circolante per impresa
+seguono il fattore `(popolazione / 1000) × (3 / imprese per prodotto)`.
+Il budget nominale degli acquisti BC è quello dello scenario per periodo.
+La validazione include l'arrotondamento per impresa dei posti di apertura,
+che può rendere non valide alcune popolazioni piccole.
+[Parametri ed evidenze](../reports/T16.md)
+
 ### Parametri tecnici numerici
 
 T01 documenta dtype/shape/unità e versione del layout. T06/T08 espongono eventuale dimensione del batch e limiti dei buffer come impostazioni tecniche: cambiarli non deve modificare il modello. Non trasformare il batch size in durata dello step. Riferimento: [performance_and_vectorization.md](performance_and_vectorization.md).

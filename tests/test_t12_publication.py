@@ -19,7 +19,12 @@ def test_http_responsive_and_consistent_during_publication(monkeypatch):
     app = create_app()
     with TestClient(app) as client, ThreadPoolExecutor(max_workers=1) as callers:
         created = client.post(
-            "/api/runs", json={"schema_version": 1, "initial_population": 120}
+            "/api/runs",
+            json={
+                "schema_version": 1,
+                "config_path": "configs/t08-calibrated.yaml",
+                "initial_population": 120,
+            },
         ).json()
         run_id = created["run_id"]
         base = f"/api/runs/{run_id}"
@@ -159,7 +164,12 @@ def test_fast_runner_observes_last_websocket_disconnect(connected):
     app = create_app()
     with TestClient(app) as client:
         snapshot = client.post(
-            "/api/runs", json={"schema_version": 1, "initial_population": 120}
+            "/api/runs",
+            json={
+                "schema_version": 1,
+                "config_path": "configs/t08-calibrated.yaml",
+                "initial_population": 120,
+            },
         ).json()
         run_id = snapshot["run_id"]
         runner = app.state.service.current(run_id)

@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnec
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import Field, ValidationError, model_validator
 
-from economic_sim.config import Config, StrictModel, load_config
+from economic_sim.config import DEFAULT_SCENARIO, StrictModel, load_config
 from economic_sim.contracts import PolicyPatch
 from economic_sim.history import CHECKSUM_VERSION
 from economic_sim.runner import Command, Conflict, RunService
@@ -21,7 +21,7 @@ WEB = Path(__file__).resolve().parent / "web"
 
 class CreateRun(StrictModel):
     schema_version: Literal[1]
-    config_path: str = "configs/t08-calibrated.yaml"
+    config_path: str = DEFAULT_SCENARIO
     seed: Annotated[int, Field(ge=0, lt=2**63)] | None = None
     initial_population: Annotated[int, Field(ge=1, le=1_000_000)] | None = None
     initial_banks: Annotated[int, Field(ge=2, le=1000)] | None = None
@@ -110,12 +110,13 @@ def create_app(project_dir: str | Path | None = None):
     @app.post("/api/runs")
     def create_run(body: CreateRun):
         try:
-            config = load_config(_safe_path(body.config_path, CONFIGS, ".yaml"), step_unit="month")
-            changes = body.model_dump(exclude_none=True, exclude={"schema_version", "config_path"})
-            if changes:
-                data = config.model_dump()
-                data["simulation"].update(changes)
-                config = Config.model_validate(data)
+            config = load_config(
+                _safe_path(body.config_path, CONFIGS, ".yaml"),
+                step_unit="month",
+                initial_population=body.initial_population,
+                initial_banks=body.initial_banks,
+                seed=body.seed,
+            )
             return service.create(config).snapshot()
         except (OSError, yaml.YAMLError, ValidationError) as exc:
             raise HTTPException(400, detail=f"Scenario non valido: {exc}") from exc

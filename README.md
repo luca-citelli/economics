@@ -42,7 +42,7 @@ Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. Per ripren
 
 ## Prima partita, salvataggi ed export
 
-1. Scegliere **Baseline mensile (da T08)**, seed 42, 1.000 persone e 3 banche. La partita parte dal mese 0, in pausa.
+1. Scegliere **Baseline mensile T16**, seed 42, 1.000 persone e 3 banche. La partita parte dal mese 0, in pausa.
 2. Usare +1, +N oppure Avvia. Ogni step esegue un ciclo economico mensile. Dodici mesi formano un anno del modello. La velocità effettiva include la pubblicazione dei risultati.
 3. Nel pannello BC inserire i tassi annuali in frazione (`0.03` = 3%), modificare la bozza e premere Applica. Il server comunica il mese assegnato e il pannello mostra separatamente la politica pendente e quella attiva.
 4. Premere Pausa e attendere `PAUSED`. Nella sezione Eventi e file salvare il checkpoint, per esempio `partita`: il file è `runs/partita.json` nella cartella estratta. Conservare una copia dei propri salvataggi.
@@ -74,26 +74,29 @@ Il tasso sulle riserve remunera le riserve bancarie; il rifinanziamento concede 
 
 Fiscalità e shock reali appartengono agli scenari, separati dagli strumenti BC. Il D1 mantiene popolazione e imprese costanti; demografia, nuove imprese, mercati secondari, confronti affiancati e ricapitalizzazione pubblica sono estensioni D2/D3. Nessun controllo nominale rappresenta queste funzioni come disponibili.
 
-La baseline mensile di T12 è una conversione della configurazione T08. Il run
-con seed 42 e 1.000 persone completa 12 mesi con invarianti contabili e
-soddisfazione primaria minima del 67,7%. Le prove di calibrazione a cinque anni,
-su più seed e scale, sono pianificate per T16–T17. Le misure settimanali restano
-documentate nel [report T08](docs/reports/T08.md).
+La baseline T16 calibra congiuntamente lavoro, domanda, prezzi e filiera.
+La disoccupazione, la copertura dei bisogni e le insolvenze dipendono dagli
+scambi. La UI mostra mesi per le nuove partite e settimane quando si apre
+un salvataggio settimanale. [Report T16](docs/reports/T16.md)
 
 ## CLI e API
 
 Dalla radice, in PowerShell, con l’ambiente installato:
 
 ```powershell
-.venv/Scripts/python.exe -m economic_sim.cli validate configs/t08-calibrated.yaml
-.venv/Scripts/python.exe -m economic_sim.cli init configs/t08-calibrated.yaml --output runs/month0.json
-.venv/Scripts/python.exe -m economic_sim.cli run configs/t08-calibrated.yaml --steps 12 --csv runs/base-12m.csv --output runs/base-12m.json
+.venv/Scripts/python.exe -m economic_sim.cli validate configs/t16-calibrated.yaml
+.venv/Scripts/python.exe -m economic_sim.cli init configs/t16-calibrated.yaml --output runs/month0.json
+.venv/Scripts/python.exe -m economic_sim.cli run configs/t16-calibrated.yaml --population 2000 --banks 3 --seed 42 --steps 12 --csv runs/base-12m.csv --output runs/base-12m.json
 .venv/Scripts/python.exe -m economic_sim.cli serve --project-dir . --port 8000
 ```
 
 Su macOS/Linux sostituire `.venv/Scripts/python.exe` con `.venv/bin/python`.
 La CLI `run` è sincrona. Usare `--step-unit week` per riprodurre i run
-settimanali di T08. `validate` controlla scenario/catalogo e restituisce
+settimanali di T08 con il relativo YAML. Gli override `--population`,
+`--banks` e `--seed` seguono gli stessi controlli della schermata iniziale.
+T16 è studiato a 1.000 e 2.000 persone. Per popolazioni piccole il numero
+di posti d'apertura arrotondati può superare la forza lavoro.
+`validate` controlla scenario/catalogo e restituisce
 exit code 2 per una configurazione invalida. `TERMINATED` indica una crisi
 economica prevista. `ERROR` indica un errore software con rollback e diagnosi.
 

@@ -1,0 +1,268 @@
+# T16: filiera calibrata con lo scenario t16-calibrated.yaml.
+schema_version: 1
+products:
+- id: 1
+  name: food
+  label: Cibo
+  unit: porzione
+  kind: final
+  need_group: primary
+  need_mean: 10.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 0.1
+    materials: 0.1
+  depreciation: 0.15
+  opening_price: '3.116'
+  opening_unit_cost: '3.304348'
+  initial_output: 975.0
+  initial_inputs:
+    wholesale_energy: 975.0
+    materials: 975.0
+  initial_capital: 60.0
+  productivity: 37.793814432989684
+  capacity_per_capital: 87.75
+  initial_workers: 97
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 2
+  name: household_energy
+  label: Energia domestica
+  unit: kWh domestico
+  kind: final
+  need_group: primary
+  need_mean: 5.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 1.38
+  depreciation: 1.0
+  opening_price: '4.51'
+  opening_unit_cost: '4.782609'
+  initial_output: 512.5
+  initial_inputs:
+    wholesale_energy: 7072.499999999999
+  initial_capital: 60.0
+  productivity: 32.66101694915254
+  capacity_per_capital: 46.125
+  initial_workers: 59
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 3
+  name: mobility
+  label: Mobilità
+  unit: tragitto
+  kind: final
+  need_group: primary
+  need_mean: 3.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 0.3
+    materials: 0.05
+  depreciation: 1.0
+  opening_price: '6.56'
+  opening_unit_cost: '6.956522'
+  initial_output: 320.0
+  initial_inputs:
+    wholesale_energy: 960.0
+    materials: 160.0
+  initial_capital: 60.0
+  productivity: 26.737777777777776
+  capacity_per_capital: 28.8
+  initial_workers: 45
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 4
+  name: clothing
+  label: Abbigliamento
+  unit: capo
+  kind: final
+  need_group: secondary
+  need_mean: 0.4
+  need_std: 0.2
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 0.5
+    materials: 2.0
+  depreciation: 0.01
+  opening_price: '17'
+  opening_unit_cost: '14.782609'
+  initial_output: 37.5
+  initial_inputs:
+    wholesale_energy: 312.5
+    materials: 1250.0
+  initial_capital: 60.0
+  productivity: 10.416666666666666
+  capacity_per_capital: 5.625
+  initial_workers: 24
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 5
+  name: entertainment
+  label: Intrattenimento
+  unit: sessione
+  kind: final
+  need_group: secondary
+  need_mean: 1.0
+  need_std: 0.4
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 0.2
+  depreciation: 1.0
+  opening_price: '9'
+  opening_unit_cost: '7.826087'
+  initial_output: 70.5
+  initial_inputs:
+    wholesale_energy: 235.0
+  initial_capital: 60.0
+  productivity: 22.38095238095238
+  capacity_per_capital: 10.575
+  initial_workers: 21
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 6
+  name: travel
+  label: Viaggi
+  unit: pernottamento
+  kind: final
+  need_group: secondary
+  need_mean: 0.2
+  need_std: 0.1
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 2.0
+    materials: 0.2
+  depreciation: 1.0
+  opening_price: '22'
+  opening_unit_cost: '19.130435'
+  initial_output: 21.0
+  initial_inputs:
+    wholesale_energy: 700.0
+    materials: 70.0
+  initial_capital: 60.0
+  productivity: 8.235294117647058
+  capacity_per_capital: 3.15
+  initial_workers: 17
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 7
+  name: luxury
+  label: Lusso
+  unit: unità lusso
+  kind: final
+  need_group: luxury
+  need_mean: 0.0
+  need_std: 0.0
+  unlimited_need: true
+  recipe:
+    wholesale_energy: 2.0
+    materials: 1.0
+    metals: 0.5
+  depreciation: 0.001
+  opening_price: '40'
+  opening_unit_cost: '34.782609'
+  initial_output: 4.5
+  initial_inputs:
+    wholesale_energy: 150.0
+    materials: 75.0
+    metals: 37.5
+  initial_capital: 60.0
+  productivity: 5.0
+  capacity_per_capital: 0.675
+  initial_workers: 6
+  natural_reserve: 0.0
+  quality: 1.0
+- id: 8
+  name: wholesale_energy
+  label: Energia all’ingrosso
+  unit: kWh ingrosso
+  kind: resource
+  need_group: none
+  need_mean: 0.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe: {}
+  depreciation: 0.05
+  opening_price: '1.15'
+  opening_unit_cost: '1.0'
+  initial_output: 3152.5
+  initial_inputs: {}
+  initial_capital: 60.0
+  productivity: 146.96969696969697
+  capacity_per_capital: 109.125
+  initial_workers: 33
+  natural_reserve: 10000000.0
+  quality: 1.0
+- id: 9
+  name: materials
+  label: Materiali
+  unit: kg materiale
+  kind: resource
+  need_group: none
+  need_mean: 0.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 0.2
+  depreciation: 0.0
+  opening_price: '1.9'
+  opening_unit_cost: '1.652174'
+  initial_output: 806.0
+  initial_inputs:
+    wholesale_energy: 620.0
+  initial_capital: 60.0
+  productivity: 77.5
+  capacity_per_capital: 27.9
+  initial_workers: 16
+  natural_reserve: 1000000.0
+  quality: 1.0
+- id: 10
+  name: metals
+  label: Metalli
+  unit: kg metallo
+  kind: resource
+  need_group: none
+  need_mean: 0.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 2.0
+  depreciation: 0.0
+  opening_price: '7'
+  opening_unit_cost: '6.086957'
+  initial_output: 52.0
+  initial_inputs:
+    wholesale_energy: 400.0
+  initial_capital: 60.0
+  productivity: 20.0
+  capacity_per_capital: 1.8
+  initial_workers: 4
+  natural_reserve: 100000.0
+  quality: 1.0
+- id: 11
+  name: capital
+  label: Bene capitale
+  unit: unità capitale
+  kind: capital
+  need_group: none
+  need_mean: 0.0
+  need_std: 0.0
+  unlimited_need: false
+  recipe:
+    wholesale_energy: 3.0
+    materials: 5.0
+  depreciation: 0.001
+  opening_price: '10'
+  opening_unit_cost: '8.695652'
+  initial_output: 6.0
+  initial_inputs:
+    wholesale_energy: 300.0
+    materials: 500.0
+  initial_capital: 60.0
+  productivity: 10.0
+  capacity_per_capital: 0.9
+  initial_workers: 4
+  natural_reserve: 0.0
+  quality: 1.0

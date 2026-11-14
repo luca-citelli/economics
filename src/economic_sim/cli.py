@@ -7,7 +7,7 @@ import yaml
 
 from economic_sim import Simulation
 from economic_sim.checkpoint import migrate_checkpoint
-from economic_sim.config import load_config
+from economic_sim.config import DEFAULT_SCENARIO, load_config
 from economic_sim.serialization import canonical_value
 
 
@@ -30,6 +30,9 @@ def main(argv=None):
     run.add_argument("--csv", type=Path, required=True)
     run.add_argument("--output", type=Path, help="Metriche finali, checksum e fasi JSON")
     for action in (validate, init, run):
+        action.add_argument("--population", type=int, help="Numero di persone")
+        action.add_argument("--banks", type=int, help="Numero di banche")
+        action.add_argument("--seed", type=int, help="Seed della simulazione")
         action.add_argument(
             "--step-unit",
             choices=("month", "week"),
@@ -51,8 +54,8 @@ def main(argv=None):
             from economic_sim.api import WEB, create_app
 
             project_dir = args.project_dir.resolve()
-            if not (project_dir / "configs/t08-calibrated.yaml").is_file():
-                raise ValueError("Scenario T08 mancante: indicare --project-dir con configs/")
+            if not (project_dir / DEFAULT_SCENARIO).is_file():
+                raise ValueError("Scenario T16 mancante: indicare --project-dir con configs/")
             if not (WEB / "index.html").is_file():
                 raise ValueError("Frontend mancante: compilare la UI e reinstallare il package")
             uvicorn.run(create_app(project_dir), host="127.0.0.1", port=args.port, workers=1)
@@ -61,7 +64,13 @@ def main(argv=None):
             fingerprint = migrate_checkpoint(args.source, args.destination)
             print(f"Checkpoint v2 scritto in {args.destination}. Checksum: {fingerprint}")
             return 0
-        config = load_config(args.config, step_unit=args.step_unit)
+        config = load_config(
+            args.config,
+            step_unit=args.step_unit,
+            initial_population=args.population,
+            initial_banks=args.banks,
+            seed=args.seed,
+        )
         if args.command == "validate":
             print(f"Configurazione valida: 11 prodotti, profilo {config.execution.profile}.")
             return 0

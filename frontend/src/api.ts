@@ -27,7 +27,8 @@ export type Snapshot = Publication & {
   central_bank_controls: { reserve_rate: number; policy_rate: number; emergency_rate: number; emergency_lending_enabled: boolean; facility_cap_share: number; ordinary_haircut: number; emergency_haircut: number; weekly_bond_purchase_budget: string };
   runner: { requested_steps_per_second: number; effective_steps_per_second: number; max_speed: boolean; remaining_steps: number; error: string | null }
 }
-export type Agent = Publication & { agent_id: number; kind: string; columns: Record<string, unknown>; deposit: string | null; reserves: string | null; balance_sheet: unknown; transactions: unknown[]; total_transactions: number; offset: number; limit: number }
+export type Transaction = { id: string; week: number; phase: string; reason: string; postings: unknown[] }
+export type Agent = Publication & { agent_id: number; kind: string; columns: Record<string, unknown>; deposit: string | null; reserves: string | null; balance_sheet: unknown; transactions: Transaction[]; total_transactions: number; offset: number; limit: number }
 export type CommandResult = { command_id: string; server_sequence: number; effective_week: number | null; status: string; parameters: Record<string, Value>; type: string }
 
 export class ApiError extends Error {

@@ -18,6 +18,7 @@ Positive = Annotated[float, Field(gt=0)]
 Nonnegative = Annotated[float, Field(ge=0)]
 Rate = Annotated[float, Field(gt=-1)]
 StepUnit = Literal["week", "month"]
+DEFAULT_SCENARIO = "configs/t16-calibrated.yaml"
 
 PRODUCTS = (
     "food",
@@ -553,13 +554,27 @@ def _monthly_parameters(scenario, catalog):
         product["depreciation"] = cumulative_fraction(product["depreciation"])
 
 
-def load_config(path: str | Path, *, step_unit: StepUnit | None = None) -> Config:
+def load_config(
+    path: str | Path,
+    *,
+    step_unit: StepUnit | None = None,
+    initial_population: int | None = None,
+    initial_banks: int | None = None,
+    seed: int | None = None,
+) -> Config:
     path = Path(path)
     scenario = ScenarioFile.model_validate(read_yaml(path))
     catalog_path = path.parent / scenario.products_file
     catalog = Catalog.model_validate(read_yaml(catalog_path)).model_dump()
     data = scenario.model_dump(exclude={"products_file"})
     simulation = data["simulation"]
+    for name, value in (
+        ("initial_population", initial_population),
+        ("initial_banks", initial_banks),
+        ("seed", seed),
+    ):
+        if value is not None:
+            simulation[name] = value
     if step_unit is not None:
         simulation["step_unit"] = step_unit
     if simulation["step_unit"] == "month":

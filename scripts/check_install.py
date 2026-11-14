@@ -49,13 +49,13 @@ def check(project_dir):
             raise ValueError(f"Asset frontend mancante: {asset}; reinstallare la build completa")
     from yaml import YAMLError
 
-    from economic_sim.config import load_config
+    from economic_sim.config import DEFAULT_SCENARIO, load_config
 
     try:
-        load_config(project_dir / "configs/t08-calibrated.yaml")
+        load_config(project_dir / DEFAULT_SCENARIO)
     except (OSError, ValueError, YAMLError) as exc:
         raise ValueError(
-            "Scenario o catalogo T08 mancante/non valido nella directory configs/"
+            "Scenario o catalogo T16 mancante/non valido nella directory configs/"
         ) from exc
 
 

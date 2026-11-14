@@ -9,7 +9,7 @@ export CSV sono eseguibili. Il runner programma politiche e gestisce checkpoint.
 Il [contratto T12](t12_publication.md) descrive l'API interattiva corrente.
 
 ```python
-config = load_config("configs/t08-calibrated.yaml")
+config = load_config("configs/t16-calibrated.yaml")
 sim = Simulation.from_config(config)
 for _ in range(config.simulation.steps_per_year):
     sim.step()

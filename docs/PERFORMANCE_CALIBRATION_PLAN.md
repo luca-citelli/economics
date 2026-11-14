@@ -28,7 +28,7 @@ Gli incarichi e le evidenze di ciascuna milestone sono riportati nel piano di im
 | [T13](../tasks/T13.md) | Aggregati contabili derivati e cache invalidate dalle scritture | T12. Identità con riduzione indipendente, pagamenti rifiutati, crisi, rollback e ripresa; meno ricostruzioni misurate. [Report](reports/T13.md) |
 | [T14](../tasks/T14.md) | Precalcolo offerte e score, riduzione delle conversioni e selezione batch dei candidati | T13. Stessi scambi, importi e RNG in scarsità, alle soglie e nei pagamenti interbancari. Misura sul core completo |
 | [T15](../tasks/T15.md) | Archivio append-only a blocchi, indici periodo/agente, cache limitate, export e checkpoint progressivi | T11–T14. Portabilità di tutti i blocchi, verifica corruzione/interruzioni e picco RAM anche all'import; nessuna perdita dello storico |
-| T16 | Nuovo scenario: domanda finale/intermedia, produttività, organici, capacità, salari/prezzi e circolante calibrati insieme; scala CLI/UI coerente | T10 e T15. Cinque seed a 1k/2k, selezione a 12 mesi e conferma a 60. Occupazione, primari, margini, scorte e insolvenze per l'intero orizzonte |
+| [T16](../tasks/T16.md) | Nuovo scenario: domanda finale/intermedia, produttività, organici, capacità, salari/prezzi e circolante calibrati insieme; scala CLI/UI coerente | T10 e T15. Cinque seed a 1k/2k, selezione a 12 mesi e conferma a 60. Occupazione, primari, margini, scorte e insolvenze per l'intero orizzonte |
 | T17 | Verifica integrata sulla nuova baseline e consegna | T16. 1k/60 e 2k/60 mesi, 10k/12 mesi. 100k dopo il gate risorse. Replay su due anni (24 = 10 + 14 mesi), build, installazione, browser e confronto con la baseline |
 
 T10 è concluso: [risultati](reports/T10.md). Su richiesta del 13 novembre di contenere
