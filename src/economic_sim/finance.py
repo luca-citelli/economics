@@ -276,15 +276,15 @@ class Finance:
             return self._reject(request_id, borrower, amount, "zero_income")
         if float(debt + amount) / income_f > cfg.max_debt_to_income:
             return self._reject(request_id, borrower, amount, "debt_to_income")
-        sheets = sim.ledger.balance_sheets()
         offers = []
         rejected_reasons = []
         for bank in candidates:
             bank_row = sim.banks.id_to_row[bank]
             if not sim.banks.column("active")[bank_row]:
                 continue
-            assets = sheets[bank]["assets"]
-            equity = sheets[bank]["equity"]
+            sheet = sim.ledger.balance_sheet(bank)
+            assets = sheet["assets"]
+            equity = sheet["equity"]
             if sim.config.execution.profile == "complete_economy":
                 own_shares = sim.crisis.own_share_value(bank)
                 assets -= own_shares
@@ -403,7 +403,7 @@ class Finance:
             available = sim.ledger.available(collateral)
             capacity = money(available * Decimal(str(1 - haircut)))
             cap = money(
-                sim.ledger.balance_sheets()[bank_id]["assets"]
+                sim.ledger.balance_sheet(bank_id)["assets"]
                 * Decimal(str(self.policy.facility_cap_share))
             )
             granted = min(amount, capacity, cap)

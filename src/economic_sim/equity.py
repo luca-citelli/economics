@@ -55,7 +55,7 @@ class EquityMarket:
         max_shares = _shares(issue.total_shares * Decimal(str(cfg.max_new_share_fraction)))
         if not max_shares:
             return None
-        equity = sim.ledger.balance_sheets()[issuer]["equity"]
+        equity = sim.ledger.balance_sheet(issuer)["equity"]
         book_price = max(
             sim.config.real_economy.price_floor,
             money(max(ZERO, equity) / issue.total_shares * Decimal(str(cfg.book_price_fraction))),
@@ -315,7 +315,7 @@ class EquityMarket:
                 bank = issuer
                 if bank in sim.crisis.resolved_this_week:
                     continue
-                sheet = sim.ledger.balance_sheets()[bank]
+                sheet = sim.ledger.balance_sheet(bank)
                 own_shares = sim.crisis.own_share_value(bank)
                 required = money(
                     (sheet["assets"] - own_shares) * Decimal(str(sim.config.banks.min_equity_ratio))

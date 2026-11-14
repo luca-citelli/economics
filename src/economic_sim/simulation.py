@@ -365,7 +365,7 @@ class Simulation:
                 (self.ledger.balance(a.asset) for a in self.reserves.values()), ZERO
             ),
             "treasury_balance": self.ledger.balance(f"{self.government.id}:treasury"),
-            "central_bank_liabilities": self.ledger.balance_sheets()[self.central_bank.id][
+            "central_bank_liabilities": self.ledger.balance_sheet(self.central_bank.id)[
                 "liabilities"
             ],
             "private_credit": sum(
@@ -508,7 +508,6 @@ class Simulation:
 
     def firm_diagnostics(self):
         """Vista finale per diagnosticare vincoli di cassa, lavoro e input nel run CLI."""
-        sheets = self.ledger.balance_sheets()
         rows = []
         for row, firm_id in enumerate(self.firms.ids):
             firm = int(firm_id)
@@ -518,7 +517,7 @@ class Simulation:
                     "id": firm,
                     "product": self.products[pid - 1].name,
                     "deposit": self.ledger.balance(self.deposits[firm].asset),
-                    "equity": sheets[firm]["equity"],
+                    "equity": self.ledger.balance_sheet(firm)["equity"],
                     "offered_price": float(self.firms.column("offered_price")[row]),
                     "offered_wage": float(self.firms.column("offered_wage")[row]),
                     "observed_unit_cost": float(self.firms.column("observed_unit_cost")[row]),

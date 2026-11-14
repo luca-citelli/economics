@@ -32,7 +32,6 @@ def validate_state(sim, *, full=True):
                 f"Layout errato: {name}",
             )
             require(np.isfinite(column).all(), f"Colonna non finita: {name}")
-    require(set(ledger.balance_sheets()) == entity_ids, "Conti/entità orfani")
     require(
         set(sim.deposits) == set(sim.people.ids) | set(sim.firms.ids), "Depositi mancanti o orfani"
     )
@@ -45,11 +44,14 @@ def validate_state(sim, *, full=True):
 
     # Ogni strumento finanziario ha una coppia identificabile, mai solo un totale globale.
     mirrors = defaultdict(list)
+    account_entities = set()
     for account in ledger.accounts.values():
         require(account.entity_id in entity_ids, "Entità contabile inesistente")
+        account_entities.add(account.entity_id)
         if account.purpose in {"deposit", "reserve", "treasury", "loan", "bond"}:
             require(account.instrument_id is not None, "Strumento finanziario senza ID")
             mirrors[account.purpose, account.instrument_id].append(account)
+    require(account_entities == entity_ids, "Conti/entità orfani")
     for key, pair in mirrors.items():
         assets = [a for a in pair if a.kind == AccountKind.ASSET]
         liabilities = [a for a in pair if a.kind == AccountKind.LIABILITY]

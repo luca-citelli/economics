@@ -5,9 +5,8 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from economic_sim.accounting.ledger import Transaction, balance_sheet
+from economic_sim.accounting.ledger import Transaction
 from economic_sim.agents.state import readonly_copy
-from economic_sim.money import ZERO, money_context
 from economic_sim.serialization import canonical_value
 
 
@@ -37,9 +36,9 @@ class Publication:
     snapshot: dict
     markets: dict
     tables: tuple
-    accounts: dict
-    deposits: object
-    reserves: object
+    balance_sheets: dict
+    deposits: dict
+    reserves: dict
     transactions: dict[int, TransactionBlock]
     journal_offset: int
     policy: object
@@ -78,10 +77,7 @@ class Publication:
             for kind, table in (("person", sim.people), ("firm", sim.firms), ("bank", sim.banks))
         )
         ledger = sim.ledger
-        accounts = defaultdict(list)
         account_map = ledger.accounts
-        for account_id, account in account_map.items():
-            accounts[account.entity_id].append((account, ledger._balances[account_id]))
         transactions = previous.transactions.copy() if previous else {}
         start = previous.journal_offset if previous else 0
         journal = ledger._journal
@@ -97,9 +93,9 @@ class Publication:
             snapshot,
             markets,
             tables,
-            {entity: tuple(rows) for entity, rows in accounts.items()},
-            sim.deposits,
-            sim.reserves,
+            ledger.balance_sheets(),
+            {entity: ledger.balance(dep.asset) for entity, dep in sim.deposits.items()},
+            {entity: ledger.balance(res.asset) for entity, res in sim.reserves.items()},
             transactions,
             len(journal),
             sim.finance.policy,
@@ -120,7 +116,6 @@ class Publication:
             ),
         }
 
-    @money_context
     def agent(self, agent_id, offset, limit):
         for table in self.tables:
             rows = table[1]
@@ -130,24 +125,15 @@ class Publication:
         else:
             raise KeyError(agent_id)
         kind, _, columns = table
-        deposit, reserve = self.deposits.get(agent_id), self.reserves.get(agent_id)
-        asset = deposit or reserve
-        amount = None
-        totals = defaultdict(lambda: ZERO)
-        for account, signed in self.accounts[agent_id]:
-            balance = signed * account.kind.sign
-            totals[account.kind.value] += balance
-            if asset and account.id == asset.asset:
-                amount = balance
         block = self.transactions.get(agent_id)
         return canonical_value(
             {
                 "agent_id": agent_id,
                 "kind": kind,
                 "columns": {name: column[row] for name, column in columns.items()},
-                "deposit": amount if deposit else None,
-                "reserves": amount if reserve else None,
-                "balance_sheet": balance_sheet(totals),
+                "deposit": self.deposits.get(agent_id),
+                "reserves": self.reserves.get(agent_id),
+                "balance_sheet": self.balance_sheets[agent_id],
                 "transactions": block.page(offset, limit) if block else (),
                 "total_transactions": block.count if block else 0,
                 "offset": offset,

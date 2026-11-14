@@ -3,10 +3,12 @@ from decimal import Decimal, localcontext
 
 import pytest
 
+from economic_sim.accounting import ledger as ledger_module
 from economic_sim.accounting.ledger import (
     Account,
     AccountingError,
     AccountKind,
+    Ledger,
     Posting,
     Transaction,
 )
@@ -78,19 +80,23 @@ def test_transfer_and_reserve_counterparts(sim, same_bank):
 def test_failed_payment_and_failed_bank_settlement_are_atomic(sim):
     payer, payee = parties(sim)
     before = sim.economic_checksum()
+    sheets = sim.ledger.balance_sheets()
     with pytest.raises(SettlementError) as failure:
         sim.settlement.transfer("no_funds", payer, payee, money(1_000_000))
     assert failure.value.code == "insufficient_customer_funds"
     assert before == sim.economic_checksum()
+    assert sim.ledger.balance_sheets() == sheets
     # Erogazione reale: deposito cresce, riserve invariate, nessun saldo fittizio.
     bank = sim.deposits[payer].bank_id
     available_reserves = sim.ledger.balance(sim.reserves[bank].asset)
     sim.settlement.originate_loan("large", payer, bank, available_reserves + money(1), 0.03)
     before = sim.economic_checksum()
+    sheets = sim.ledger.balance_sheets()
     with pytest.raises(SettlementError) as failure:
         sim.settlement.transfer("no_reserves", payer, payee, available_reserves + money(1))
     assert failure.value.code == "bank_settlement_failure"
     assert before == sim.economic_checksum()
+    assert sim.ledger.balance_sheets() == sheets
     sim.validate()
 
 
@@ -219,3 +225,60 @@ def test_public_journal_is_not_aliased_to_caller_list(sim):
     postings.append(Posting(aid, money(1)))
     assert len(sim.ledger.journal[-1].postings) == 1
     sim.validate()
+
+
+def test_derived_views_follow_committed_balances_and_reject_partial_posts(monkeypatch):
+    ledger = Ledger()
+    cash = Account("cash", 1, AccountKind.ASSET, "cash", nonnegative=True)
+    capital = Account("capital", 1, AccountKind.EQUITY, "capital")
+    idle = Account("idle", 2, AccountKind.ASSET, "cash")
+    ledger.post(
+        Transaction(
+            "opening",
+            0,
+            "test",
+            "Apertura",
+            (Posting("cash", money(10)), Posting("capital", money(-10))),
+        ),
+        new_accounts=(cash, capital, idle),
+    )
+    before = ledger.balance_sheets()
+    assert before[2] == dict.fromkeys(before[1], ZERO)
+    sheet_rebuilds = []
+    build_sheet = ledger_module.balance_sheet
+
+    def observed_build(totals):
+        sheet_rebuilds.append(totals)
+        return build_sheet(totals)
+
+    monkeypatch.setattr(ledger_module, "balance_sheet", observed_build)
+    ledger.reserve("hold", "cash", money(9))
+    assert ledger.available("cash") == money(1)
+    assert ledger.balance_sheets() == before
+    expense = Account("expense", 1, AccountKind.EXPENSE, "fee")
+    tx = Transaction(
+        "fee", 1, "test", "Spesa", (Posting("cash", money(-2)), Posting("expense", money(2)))
+    )
+    with pytest.raises(AccountingError, match="Saldo disponibile negativo"):
+        ledger.post(tx, new_accounts=(expense,))
+    assert ledger.balance_sheets() == before
+    assert expense.id not in ledger.accounts
+    assert ledger.purpose_balance(1, "fee") == ZERO
+    assert sheet_rebuilds == []
+    ledger.release("hold")
+    ledger.post(tx, new_accounts=(expense,))
+    assert ledger.balance_sheet(1) == {
+        "assets": money(8),
+        "liabilities": ZERO,
+        "equity": money(8),
+        "difference": ZERO,
+    }
+    assert ledger.balance_sheet(2) == before[2]
+    assert len(sheet_rebuilds) == 1
+    assert ledger.purpose_balance(1, "fee") == money(2)
+    assert ledger.net_income(1) == money(-2)
+    assert ledger.net_income(1, excluded_purposes={"fee"}) == ZERO
+    before[1]["equity"] = ZERO
+    ledger.balance_sheet(1)["assets"] = ZERO
+    assert ledger.balance_sheet(1)["equity"] == ledger.balance_sheet(1)["assets"] == money(8)
+    ledger.validate()

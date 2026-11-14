@@ -92,6 +92,7 @@ class StepTransaction:
             holds,
             held_totals,
         )
+        ledger.rebuild_aggregates()
         stocks, holds, offset = self.physical
         for entry in physical._journal[offset:]:
             physical._transaction_ids.discard(entry.transaction_id)

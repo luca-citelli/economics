@@ -104,7 +104,7 @@ class Crisis:
         sim = self.sim
         if bank in self.resolved_this_week:
             return False
-        sheet = sim.ledger.balance_sheets()[bank]
+        sheet = sim.ledger.balance_sheet(bank)
         issue_id = f"shares:{bank}"
         own_shares = self.own_share_value(bank)
         equity = sheet["equity"] - own_shares
@@ -242,7 +242,7 @@ class Crisis:
         self.resolved_banks.add(bank)
         self.resolved_this_week.add(bank)
         sim.events.append(f"bank_resolved:{bank}:converted={haircut}:new_equity={target}")
-        if sim.ledger.balance_sheets()[bank]["equity"] != target:
+        if sim.ledger.balance_sheet(bank)["equity"] != target:
             raise ValueError("Patrimonio della banca non riconciliato dopo conversione")
         remaining_deposits = sum(
             (
@@ -851,20 +851,19 @@ class Crisis:
         # Le perdite possono propagarsi da crediti a banche e da depositi a imprese.
         for _ in range(len(sim.banks.ids) + len(sim.firms.ids) + 1):
             changed = False
-            sheets = sim.ledger.balance_sheets()
-            for bank in map(int, sim.banks.ids):
+            bank_equities = {
+                bank: sim.ledger.balance_sheet(bank)["equity"] for bank in map(int, sim.banks.ids)
+            }
+            for bank, equity in bank_equities.items():
                 own_shares = self.own_share_value(bank)
-                if (
-                    sheets[bank]["equity"] - own_shares < ZERO
-                    and bank not in self.resolved_this_week
-                ):
+                if equity - own_shares < ZERO and bank not in self.resolved_this_week:
                     if not self.resolve_bank(bank):
                         return
                     changed = True
             for firm in sorted(self.loss_exposed_firms):
                 if (
                     firm not in self.liquidations
-                    and sim.ledger.balance_sheets()[firm]["equity"] < ZERO
+                    and sim.ledger.balance_sheet(firm)["equity"] < ZERO
                 ):
                     self.start_liquidation(firm)
                     changed = True

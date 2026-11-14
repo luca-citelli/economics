@@ -50,12 +50,18 @@ class Transaction:
 
 
 def balance_sheet(totals):
-    equity = totals["equity"] + totals["income"] - totals["expense"]
+    assets = totals.get(AccountKind.ASSET, ZERO)
+    liabilities = totals.get(AccountKind.LIABILITY, ZERO)
+    equity = (
+        totals.get(AccountKind.EQUITY, ZERO)
+        + totals.get(AccountKind.INCOME, ZERO)
+        - totals.get(AccountKind.EXPENSE, ZERO)
+    )
     return {
-        "assets": totals["asset"],
-        "liabilities": totals["liability"],
+        "assets": assets,
+        "liabilities": liabilities,
         "equity": equity,
-        "difference": totals["asset"] - totals["liability"] - equity,
+        "difference": assets - liabilities - equity,
     }
 
 
@@ -69,6 +75,9 @@ class Ledger:
         self._transaction_ids: set[str] = set()
         self._holds: dict[str, tuple[str, Decimal]] = {}
         self._held_totals: dict[str, Decimal] = {}
+        self._kind_totals: dict[int, dict[AccountKind, Decimal]] = {}
+        self._accounts_by_purpose: dict[tuple[int, str], list[str]] = {}
+        self._sheet_cache: dict[int, dict[str, Decimal]] = {}
 
     @property
     def accounts(self):
@@ -147,25 +156,93 @@ class Ledger:
         if any(v != ZERO for v in entity_sums.values()):
             raise AccountingError("Scrittura non bilanciata per entità")
         pending = {}
+        kind_updates = {}
         for account_id in additions.keys() | deltas.keys():
             a = additions.get(account_id) or self._accounts[account_id]
-            candidate = money(self._balances.get(account_id, ZERO) + deltas[account_id])
+            previous = self._balances.get(account_id, ZERO)
+            candidate = money(previous + deltas[account_id])
             held = self._held_totals.get(account_id, ZERO)
-            if a.nonnegative and candidate * a.kind.sign < held:
+            sign = a.kind.sign
+            if a.nonnegative and candidate * sign < held:
                 raise AccountingError(f"Saldo disponibile negativo: {account_id}")
             pending[account_id] = candidate
+            if candidate != previous or account_id in additions:
+                key = (a.entity_id, a.kind)
+                total = kind_updates.get(key)
+                if total is None:
+                    total = self._kind_totals.get(a.entity_id, {}).get(a.kind, ZERO)
+                kind_updates[key] = total + (candidate - previous) * sign
+
+        purposes = self._index_purposes(new_accounts) if new_accounts else {}
         self._accounts.update(additions)
         self._balances.update(pending)
+        for (entity, kind), total in kind_updates.items():
+            self._kind_totals.setdefault(entity, {})[kind] = total
+            self._sheet_cache.pop(entity, None)
+        for key, account_ids in purposes.items():
+            self._accounts_by_purpose.setdefault(key, []).extend(account_ids)
         self._journal.append(tx)
         self._transaction_ids.add(tx.id)
 
+    def _reduce_balances(self):
+        totals = defaultdict(dict)
+        for aid, account in self._accounts.items():
+            row = totals[account.entity_id]
+            row[account.kind] = (
+                row.get(account.kind, ZERO) + self._balances[aid] * account.kind.sign
+            )
+        return dict(totals)
+
+    @staticmethod
+    def _index_purposes(accounts):
+        index = defaultdict(list)
+        for account in accounts:
+            index[account.entity_id, account.purpose].append(account.id)
+        return dict(index)
+
+    @money_context
+    def rebuild_aggregates(self):
+        """Ricostruisce le viste dopo il ripristino dei conti e dei saldi."""
+        self._kind_totals = self._reduce_balances()
+        self._accounts_by_purpose = self._index_purposes(self._accounts.values())
+        self._sheet_cache.clear()
+
+    def _cached_sheet(self, entity_id):
+        row = self._sheet_cache.get(entity_id)
+        if row is None:
+            totals = self._kind_totals[entity_id]
+            row = balance_sheet(totals)
+            self._sheet_cache[entity_id] = row
+        return row
+
+    @money_context
+    def balance_sheet(self, entity_id: int) -> dict[str, Decimal]:
+        return self._cached_sheet(entity_id).copy()
+
     @money_context
     def balance_sheets(self) -> dict[int, dict[str, Decimal]]:
-        totals = defaultdict(lambda: {kind.value: ZERO for kind in AccountKind})
-        for aid, account in self._accounts.items():
-            # Il contesto monetario è già attivo per l'intera riduzione.
-            totals[account.entity_id][account.kind.value] += self._balances[aid] * account.kind.sign
-        return {entity: balance_sheet(row) for entity, row in sorted(totals.items())}
+        return {entity: self._cached_sheet(entity).copy() for entity in sorted(self._kind_totals)}
+
+    @money_context
+    def purpose_balance(self, entity_id: int, purpose: str) -> Decimal:
+        return sum(
+            (
+                self._balances[aid] * self._accounts[aid].kind.sign
+                for aid in self._accounts_by_purpose.get((entity_id, purpose), ())
+            ),
+            ZERO,
+        )
+
+    @money_context
+    def net_income(self, entity_id: int, *, excluded_purposes=()) -> Decimal:
+        totals = self._kind_totals.get(entity_id, {})
+        profit = totals.get(AccountKind.INCOME, ZERO) - totals.get(AccountKind.EXPENSE, ZERO)
+        for purpose in excluded_purposes:
+            for aid in self._accounts_by_purpose.get((entity_id, purpose), ()):
+                if self._accounts[aid].kind in (AccountKind.INCOME, AccountKind.EXPENSE):
+                    # Dare con segno equivale al contributo opposto a quello al profitto.
+                    profit += self._balances[aid]
+        return profit
 
     @money_context
     def validate(self, *, full=True):
@@ -174,15 +251,27 @@ class Ledger:
             expected_holds[account_id] += amount
         if dict(expected_holds) != self._held_totals:
             raise AccountingError("Indice dei fondi vincolati incoerente")
-        if any(b["difference"] != ZERO for b in self.balance_sheets().values()):
-            raise AccountingError("Invariante attività = passività + patrimonio violata")
+        entity_sums = defaultdict(lambda: ZERO)
         for aid, account in self._accounts.items():
-            if money(self._balances[aid]) != self._balances[aid]:
+            signed = self._balances[aid]
+            entity_sums[account.entity_id] += signed
+            if money(signed) != signed:
                 raise AccountingError("Saldo non quantizzato")
             if account.nonnegative and self.available(aid) < ZERO:
                 raise AccountingError(f"Saldo negativo: {aid}")
+        if any(entity_sums.values()):
+            raise AccountingError("Invariante attività = passività + patrimonio violata")
         if not full:
             return
+        if (
+            self._kind_totals != self._reduce_balances()
+            or self._accounts_by_purpose != self._index_purposes(self._accounts.values())
+            or any(
+                row != balance_sheet(self._kind_totals[entity])
+                for entity, row in self._sheet_cache.items()
+            )
+        ):
+            raise AccountingError("Aggregati contabili incoerenti")
         reconstructed = dict.fromkeys(self._accounts, ZERO)
         seen = set()
         for tx in self._journal:

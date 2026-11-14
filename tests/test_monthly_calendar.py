@@ -57,6 +57,8 @@ def test_monthly_year_boundary_and_checkpoint_replay(tmp_path):
     resumed, _ = load_checkpoint(path)
     assert resumed.config == sim.config
     assert resumed.economic_checksum() == sim.economic_checksum()
+    assert resumed.ledger.balance_sheets() == sim.ledger.balance_sheets()
+    assert resumed.treasury.profit_snapshot() == sim.treasury.profit_snapshot()
     first, second = sim.step(), resumed.step()
     assert first == second
     assert first["week"] == sim.week == 12 and first["step_unit"] == "month"

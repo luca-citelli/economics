@@ -72,20 +72,11 @@ def credit_flows_from_ledger(sim, journal_start):
 @money_context
 def firm_accounts(sim):
     inventory = revenue = cogs = profit = ZERO
-    for account in sim.ledger.accounts.values():
-        if account.entity_id not in sim.firms.id_to_row:
-            continue
-        value = sim.ledger.balance(account.id)
-        if account.purpose == "inventory":
-            inventory += value
-        if account.purpose == "sales":
-            revenue += value
-        if account.purpose == "cost_of_sales":
-            cogs += value
-        if account.kind.value == "income":
-            profit += value
-        elif account.kind.value == "expense":
-            profit -= value
+    for firm in sim.firms.id_to_row:
+        inventory += sim.ledger.purpose_balance(firm, "inventory")
+        revenue += sim.ledger.purpose_balance(firm, "sales")
+        cogs += sim.ledger.purpose_balance(firm, "cost_of_sales")
+        profit += sim.ledger.net_income(firm)
     return inventory, revenue, cogs, profit
 
 

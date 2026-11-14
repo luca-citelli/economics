@@ -604,18 +604,9 @@ class Treasury:
                 "in_kind_recovery",
             }
             if sim.config.execution.profile == "complete_economy"
-            else set()
+            else ()
         )
         return {
-            entity: sum(
-                (
-                    sim.ledger.balance(a.id) * (1 if a.kind == AccountKind.INCOME else -1)
-                    for a in sim.ledger.accounts.values()
-                    if a.entity_id == entity
-                    and a.kind in (AccountKind.INCOME, AccountKind.EXPENSE)
-                    and a.purpose not in excluded
-                ),
-                ZERO,
-            )
+            entity: sim.ledger.net_income(entity, excluded_purposes=excluded)
             for entity in [*map(int, sim.firms.ids), *map(int, sim.banks.ids)]
         }

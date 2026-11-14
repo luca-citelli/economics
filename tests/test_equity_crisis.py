@@ -97,6 +97,7 @@ def test_bank_resolution_numeric_case_and_no_reserve_creation(complete_sim):
     sim = complete_sim
     bank = int(sim.banks.ids[0])
     _bank_loss(sim, bank, money(-20))
+    old_capital = sim.ledger.balance(sim.share_issues[f"shares:{bank}"].capital_account)
     opening_profit = sim.treasury.profit_snapshot()
     before = sim.monetary_metrics()["bank_reserves"]
     deposits = {
@@ -106,6 +107,8 @@ def test_bank_resolution_numeric_case_and_no_reserve_creation(complete_sim):
     }
     assert sim.crisis.resolve_bank(bank, money(10))
     assert sim.ledger.balance_sheets()[bank]["equity"] == money(10)
+    assert sim.treasury.profit_snapshot()[bank] == opening_profit[bank]
+    assert sim.ledger.net_income(bank) == opening_profit[bank] + old_capital + money(20)
     assert sim.crisis.flows["deposit_haircuts"] == money(20)
     assert sum(
         (deposits[owner] - sim.ledger.balance(sim.deposits[owner].asset) for owner in deposits),
@@ -347,8 +350,11 @@ def test_scenario_equity_proceeds_buy_capital_effective_next_week():
 def test_crisis_phase_error_restores_equity_and_crisis_state(complete_sim, monkeypatch):
     sim = complete_sim
     before = sim.economic_checksum()
+    sheets = sim.ledger.balance_sheets()
+    profits = sim.treasury.profit_snapshot()
 
     def fail():
+        assert sim.ledger.balance_sheets() != sheets
         raise RuntimeError("errore costruito nella crisi")
 
     monkeypatch.setattr(sim.crisis, "run", fail)
@@ -356,4 +362,6 @@ def test_crisis_phase_error_restores_equity_and_crisis_state(complete_sim, monke
         sim.step()
     assert sim.status == "ERROR"
     assert sim.economic_checksum() == before
+    assert sim.ledger.balance_sheets() == sheets
+    assert sim.treasury.profit_snapshot() == profits
     sim.validate()

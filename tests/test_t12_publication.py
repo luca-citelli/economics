@@ -56,6 +56,7 @@ def test_http_responsive_and_consistent_during_publication(monkeypatch):
         send("speed", "speed", max_speed=True)
         send("first", "step")
         assert published(1)["status"] == "PAUSED"
+        previous_agent = runner.agent(agent_id, limit=2)
         send("batch", "batch", steps=5)
 
         def read_and_pause():
@@ -79,6 +80,8 @@ def test_http_responsive_and_consistent_during_publication(monkeypatch):
             assert "trades" not in food
             assert market["market"]["offers"] == []
             assert all(row["week"] <= 1 for row in agent["transactions"])
+            assert agent["balance_sheet"] == previous_agent["balance_sheet"]
+            assert agent["deposit"] == previous_agent["deposit"]
             late = send("policy", "policy", submitted_at="test", patch={"policy_rate": 0.03})
             assert late["effective_week"] == 3
             assert send("pause", "pause")["status"] == "PAUSING"
@@ -123,7 +126,10 @@ def test_http_responsive_and_consistent_during_publication(monkeypatch):
         sheets = runner.sim.ledger.balance_sheets()
         assert agent["balance_sheet"] == canonical_value(sheets[agent_id])
         agent["columns"]["needs"].clear()
-        assert runner.agent(agent_id)["columns"]["needs"]
+        agent["balance_sheet"].clear()
+        reread = runner.agent(agent_id)
+        assert reread["columns"]["needs"]
+        assert reread["balance_sheet"] == canonical_value(sheets[agent_id])
 
 
 def test_publication_failure_rolls_back_economy_and_history(monkeypatch):
