@@ -7,12 +7,21 @@ import numpy as np
 
 from economic_sim import __version__
 from economic_sim.accounting.inventory import InventoryAccounting
+from economic_sim.accounting.ledger import decode_transaction
+from economic_sim.accounting.physical import PhysicalEntry
 from economic_sim.accounting.settlement import Settlement
 from economic_sim.accounting.step_transaction import StepTransaction
 from economic_sim.agents.firms import plan
 from economic_sim.agents.households import consume_households
 from economic_sim.agents.production import operating_close, produce
 from economic_sim.agents.state import LAYOUT_VERSION, AgentView, readonly_copy
+from economic_sim.archive import (
+    ArchiveStream,
+    HistoryArchive,
+    decode_credit,
+    decode_events,
+    decode_metrics,
+)
 from economic_sim.config import PHASES, Config
 from economic_sim.contracts import Snapshot
 from economic_sim.crisis import Crisis
@@ -40,6 +49,15 @@ class Simulation:
 
     @classmethod
     def from_config(cls, config: Config):
+        sim = cls._initialize(config)
+        validate_state(sim)
+        sim._history_fingerprints = sim._fingerprint_history()
+        sim._attach_archive(HistoryArchive())
+        sim._commit_history()
+        return sim
+
+    @classmethod
+    def _initialize(cls, config):
         # Rivalida anche oggetti costruiti con model_copy(update=...) senza validazione.
         config = Config.model_validate(config.model_dump())
         state = initialize(config)
@@ -76,9 +94,36 @@ class Simulation:
         sim.event_history = []
         sim.phase_trace = []
         initialize_metrics(sim)
-        validate_state(sim)
-        sim._history_fingerprints = sim._fingerprint_history()
         return sim
+
+    def _attach_archive(self, archive, counts=None):
+        streams = (
+            (self.ledger, "_journal", "ledger", decode_transaction),
+            (self.physical, "_journal", "physical", lambda row: PhysicalEntry(**row)),
+            (self.finance, "_credit_history", "credit_requests", decode_credit),
+            (self, "history", "metrics", decode_metrics),
+            (self, "event_history", "events", decode_events),
+            (self, "cpi_history", "cpi", float),
+        )
+        self._archive = archive
+        for owner, attribute, name, decoder in streams:
+            options = (
+                {"pending": getattr(owner, attribute)}
+                if counts is None
+                else {"sealed": counts[name]}
+            )
+            setattr(owner, attribute, ArchiveStream(archive, name, decoder, **options))
+        if counts is not None:
+            self._clear_history_indexes()
+
+    def _clear_history_indexes(self):
+        self.ledger._transaction_ids.clear()
+        self.physical._transaction_ids.clear()
+        self.finance._processed_requests.clear()
+
+    def _commit_history(self):
+        self._archive.commit(self._history_streams(), self.ledger.accounts)
+        self._clear_history_indexes()
 
     def validate(self, *, full=True):
         validate_state(self, full=full)
@@ -215,6 +260,7 @@ class Simulation:
             result = metrics.copy()
             if prepare_commit is not None:
                 prepare_commit()
+            self._commit_history()
             return result
         except Exception as exc:
             undo.rollback()
@@ -344,12 +390,14 @@ class Simulation:
         state = self._current_state()
         state["schema_version"] = 1
         del state["orders"], state["product_input_order"]
-        state["ledger"]["journal"] = canonical_value(self.ledger._journal)
-        state["physical"]["journal"] = canonical_value(self.physical._journal)
-        state["processed_credit_requests"] = canonical_value(dict(self.finance.processed_requests))
-        state["history"] = canonical_value(self.history)
-        state["event_history"] = canonical_value(self.event_history)
-        state["cpi_history"] = canonical_value(self.cpi_history)
+        state["ledger"]["journal"] = [canonical_value(row) for row in self.ledger._journal]
+        state["physical"]["journal"] = [canonical_value(row) for row in self.physical._journal]
+        state["processed_credit_requests"] = {
+            row.request_id: canonical_value(row) for row in self.finance._credit_history
+        }
+        state["history"] = [canonical_value(row) for row in self.history]
+        state["event_history"] = [canonical_value(row) for row in self.event_history]
+        state["cpi_history"] = list(self.cpi_history)
         return state
 
     def economic_checksum(self):
@@ -497,7 +545,7 @@ class Simulation:
                 "resolved_banks": sorted(self.crisis.resolved_banks),
                 "physical": self.physical.to_dict(),
                 "phase_trace": self.phase_trace,
-                "event_history": self.event_history,
+                "event_history": list(self.event_history),
                 "limitations": [
                     "Profilo: " + self.config.execution.profile,
                     "Crisi e distribuzioni disponibili solo nel profilo complete_economy",

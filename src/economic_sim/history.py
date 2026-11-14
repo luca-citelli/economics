@@ -24,10 +24,20 @@ def extend_fingerprint(name, records, prefix=None, *, encode=canonical_json):
         raise ValueError(f"Registro {name} più corto del prefisso confermato")
     if prefix.count == count:
         return prefix
-    digest = prefix.digest
-    for offset in range(prefix.count, count):
-        encoded = encode(records[offset]).encode("utf-8")
+    rows = (
+        records.iter_range(prefix.count, count)
+        if hasattr(records, "iter_range")
+        else (records[offset] for offset in range(prefix.count, count))
+    )
+    return advance_fingerprint(prefix, rows, encode=encode)
+
+
+def advance_fingerprint(prefix, rows, *, encode=encode_json):
+    count, digest = prefix.count, prefix.digest
+    for row in rows:
+        encoded = encode(row).encode("utf-8")
         digest = sha256(digest + len(encoded).to_bytes(8, "big") + encoded).digest()
+        count += 1
     return Fingerprint(count, digest)
 
 

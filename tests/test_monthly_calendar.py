@@ -80,7 +80,7 @@ def test_monthly_year_boundary_and_checkpoint_replay(tmp_path):
 def test_previous_v2_checkpoint_keeps_weekly_time(real_sim, tmp_path):
     real_sim.step()
     path = tmp_path / "weekly-v2.json"
-    save_checkpoint(real_sim, path)
+    save_checkpoint(real_sim, path, version=2)
     data = json.loads(path.read_text(encoding="utf-8"))
     data["engine_version"] = data["state"]["engine_version"] = "0.8.0"
     manifest = {key: data["archive"][key] for key in ("version", "streams")}

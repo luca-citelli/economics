@@ -7,7 +7,7 @@ derivano dalle scelte e dagli scambi del motore. [Report T12](docs/reports/T12.m
 
 ## Installazione per l’uso
 
-Target iniziale: **Windows**, Python **3.11** (verificato 3.11.9), **uv** (verificato 0.7.5) e un browser moderno. macOS/Linux hanno istruzioni equivalenti, ma lo stato delle prove è nel [report T09](docs/reports/T09.md). La baseline da 1.000 persone ha raggiunto 6,69 GB di memoria nel benchmark T08: prevedere memoria libera adeguata.
+Target iniziale: **Windows**, Python **3.11** (verificato 3.11.9), **uv** (verificato 0.7.5) e un browser moderno. macOS/Linux hanno istruzioni equivalenti e lo stato delle prove è nel [report T09](docs/reports/T09.md). Da T15 lo storico del run occupa spazio nella directory temporanea di sistema. [Misure di memoria](docs/reports/T15.md)
 
 Aprire il terminale nella radice del progetto o nella cartella estratta
 dall’archivio sorgente, quella con `pyproject.toml`, `configs/` e `scripts/`.
@@ -38,7 +38,7 @@ sh scripts/start.sh --port 8123
 
 Gli script funzionano anche richiamati con il loro percorso da un’altra directory. Controllano Python, dipendenze, scenario e asset, poi avviano in primo piano un solo backend con un solo worker su `127.0.0.1`. Aprire [http://127.0.0.1:8000/](http://127.0.0.1:8000/) o la porta scelta. **Dopo l’installazione, l’uso non richiede Internet**, account, cloud, API key o servizi LLM. Gli script non eseguono installazioni o aggiornamenti.
 
-Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. La simulazione in memoria non sopravvive al riavvio del processo.
+Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. Per riprendere dopo il riavvio, caricare il checkpoint.
 
 ## Prima partita, salvataggi ed export
 
@@ -51,9 +51,11 @@ Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. La simulaz
 
 Una sola simulazione è attiva per processo. Due schede condividono il run; chiudere tutti i client richiede pausa al confine successivo. Creare o caricare un run sostituisce quello in memoria, senza cancellare i checkpoint.
 
-I salvataggi correnti usano **checkpoint v2, motore 0.9.0, layout 2**.
-I checkpoint v2 settimanali del motore 0.8.0 si aprono direttamente e
-continuano a settimane. L'interfaccia mostra l'unità del salvataggio.
+I salvataggi correnti usano **checkpoint v3, motore 0.9.0, layout 2**.
+Il singolo file contiene anche tutti i blocchi dello storico. Puoi copiarlo
+in `runs/` su un’altra installazione compatibile. I checkpoint v2 si aprono
+direttamente con la cadenza originale, anche se settimanale. Un nuovo
+salvataggio li scrive in formato v3, leggibile a partire da T15.
 Per convertire un salvataggio v1 del motore 0.7.0 in PowerShell, dalla radice del progetto:
 
 ```powershell
@@ -64,7 +66,7 @@ La conversione verifica il file di origine e richiede un nuovo nome. Caricare
 `partita-v2` dalla schermata iniziale. Diagnostica JSON e salvataggi hanno scopi
 distinti: `init` e `run --output` esportano diagnostica, mentre **Salva** crea
 un checkpoint ricaricabile. I campi senza valore sono vuoti nel CSV e `null`
-nel JSON. [Contratto dei salvataggi](docs/technical/t11_checkpoint.md)
+nel JSON. [Contratto dei salvataggi](docs/technical/t15_archive.md)
 
 ## Strumenti e limiti del modello
 
@@ -142,9 +144,9 @@ Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili c
 | Scenario non trovato | Conservare `configs/` nell’archivio estratto e usare gli script o `serve --project-dir PATH` |
 | Frontend/asset mancanti | Ripristinare la consegna completa; in sviluppo compilare la UI e reinstallare il package non editable |
 | Errore TLS durante l’installazione | Usare i certificati di sistema con `--native-tls`; non disabilitare TLS |
-| Server riavviato, run non trovato | Caricare un checkpoint; lo stato non salvato era soltanto in memoria |
+| Server riavviato, run non trovato | Caricare l'ultimo checkpoint salvato |
 | Checkpoint incompatibile o checksum errato | Usare la versione che lo ha creato o una copia integra; non modificare manualmente versioni/checksum |
-| UI lenta o memoria elevata | Consultare le misure T08, ridurre l’orizzonte o provare una popolazione inferiore; le proprietà macro non sono garantite al cambio di scala |
+| UI lenta o memoria elevata | Consultare le [misure T15](docs/reports/T15.md) e provare una popolazione inferiore |
 
 ## Diagnostica prestazioni e lavoro (T10)
 

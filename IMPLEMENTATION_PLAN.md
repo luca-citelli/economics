@@ -4,12 +4,12 @@ Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le p
 
 ## Ripresa rapida
 
-- Task corrente **T14 DONE**. Motore 0.9.0 con precalcolo di prezzi e score e selezione batch delle candidature. [Report](docs/reports/T14.md), [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
-- Ultimo risultato: 180 test. A 2.000 persone, mediana core da 3,878 a 3,079 s rispetto a T13, checksum identici da 0 a 6 mesi e stato economico completo coincidente al mese 6. Le misure HTTP di T12 sono nel [report T12](docs/reports/T12.md).
+- Task corrente **T15 DONE**. Archivio temporaneo su disco, checkpoint portabile v3, export progressivo. [Report T15](docs/reports/T15.md), [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
+- A 2.000 persone su sei mesi, checksum coincidenti con T14 e picco di salvataggio da 1.200 a 226 MiB. Mediana core da 2,83 a 4,53 s nella stessa sonda. Le misure HTTP di T12 sono nel [report T12](docs/reports/T12.md).
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: la baseline mensile da T08 completa 1.000/12 mesi con invarianti e soddisfazione primaria minima 0,677. La prova storica T08 aveva raggiunto 1.000/260 settimane. La calibrazione mensile su più seed è pianificata per T16.
 - Stato scala della baseline T08: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. La verifica end-to-end del target di reattività e della scala sulla nuova versione è prevista nelle milestone successive.
-- Prossimo passo su incarico: T15, archivio storico e memoria.
+- Prossimo passo su incarico: T16, calibrazione dell'occupazione.
 
 ## Stato delle milestone
 
@@ -36,7 +36,7 @@ Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15.
 | T12 | [Pubblicazione, interfaccia e step mensili](tasks/T12.md) | DONE | Letture e comandi durante pubblicazione, browser a due schede, replay, CSV e latenza misurata. Checkpoint `9f5a1b7`. [Report](docs/reports/T12.md) |
 | T13 | [Aggregati contabili](tasks/T13.md) | DONE | Riduzione indipendente, pagamenti rifiutati, crisi, rollback, ripresa e confronto con T12. Checkpoint `c1d0166`. [Report](docs/reports/T13.md) |
 | T14 | [Mercati e conversioni](tasks/T14.md) | DONE | Scambi, importi e RNG equivalenti a T13, mediana core inferiore del 20,6% nel campione a 2.000 persone. [Report](docs/reports/T14.md) |
-| T15 | Archivio storico e memoria | NOT_STARTED | Piano T10–T17 |
+| T15 | [Archivio storico e memoria](tasks/T15.md) | DONE | Blocchi e indici persistiti, export e checkpoint v3 progressivi. Portabilità, rollback, corruzione e picchi RAM misurati. [Report](docs/reports/T15.md) |
 | T16 | Calibrazione dell'occupazione | NOT_STARTED | Piano T10–T17 |
 | T17 | Verifica integrata e scala | NOT_STARTED | Piano T10–T17 |
 

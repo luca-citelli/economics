@@ -41,6 +41,7 @@ I numeri § sono gli identificatori storici delle regole 3.1, conservati nei doc
 - [Piano prestazioni, calibrazione e scala T10–T17](PERFORMANCE_CALIBRATION_PLAN.md).
 - [Contratto T11: checkpoint e archivio logico](technical/t11_checkpoint.md).
 - [Contratto T12: pubblicazione e cadenza mensile](technical/t12_publication.md).
+- [Contratto T15: archivio a blocchi e checkpoint v3](technical/t15_archive.md).
 - [Piano](../IMPLEMENTATION_PLAN.md), [task](../tasks/README.md), [accettazione](ACCEPTANCE.md), [prompt](../PROMPTS.md).
 - [Guida alla lettura](READING_GUIDE.md), [struttura repository](technical/repository_layout.md).
 - [Archivio storico](archive/README.md): non normativo, non necessario all'implementazione ordinaria.

@@ -4,6 +4,7 @@ from types import MappingProxyType
 import numpy as np
 
 from economic_sim.agents.state import readonly_copy
+from economic_sim.archive import ArchiveStream
 
 PHYSICAL_ATOL = 1e-9
 PHYSICAL_RTOL = 1e-12
@@ -73,7 +74,10 @@ class PhysicalRegister:
         if not entries or len({e.transaction_id for e in entries}) != 1:
             raise ValueError("Una transazione fisica deve avere un ID comune")
         tx_id = entries[0].transaction_id
-        if not tx_id or tx_id in self._transaction_ids:
+        journal = self._journal
+        if not tx_id or tx_id in self._transaction_ids or (
+            isinstance(journal, ArchiveStream) and journal.has_id(tx_id)
+        ):
             raise ValueError("Transazione fisica duplicata")
         pending = {}
         for e in entries:

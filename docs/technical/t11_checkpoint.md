@@ -1,5 +1,9 @@
 # Checkpoint v2 e registri storici
 
+Il [contratto T15](t15_archive.md) specifica l'archivio fisico corrente
+e il checkpoint v3. Il manifesto logico e le impronte qui descritti
+valgono per entrambi i formati.
+
 Il [contratto T12](t12_publication.md#checkpoint) specifica la cadenza mensile,
 la lettura dei v2 settimanali e la versione corrente del motore.
 
@@ -54,13 +58,12 @@ di record, compreso l'indice delle richieste. A confine, lo snapshot usa
 i conteggi e le impronte salvati senza serializzare i record già confermati.
 `validate(full=True)` riconcilia anche i registri dall'inizio.
 
-T15 potrà suddividere ogni sequenza in blocchi contigui identificati da nome,
+Il formato a blocchi suddivide ogni sequenza in blocchi contigui identificati da nome,
 offset iniziale e numero di record. L'impronta a fine blocco è quella della
 sequenza prefissata allo stesso offset finale. La suddivisione o la dimensione
 dei blocchi lascia identico il manifesto per gli stessi record ordinati. I
 punti di inizio/fine di ciascun blocco devono concatenarsi senza lacune,
-sovrapposizioni o inversioni. Layout fisico, indici, cache e lettura progressiva
-sono previsti in T15.
+sovrapposizioni o inversioni. [Layout fisico e indici](t15_archive.md)
 
 ## File, verifica e migrazione
 

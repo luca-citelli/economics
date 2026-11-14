@@ -2,6 +2,10 @@
 
 import json
 import os
+import sqlite3
+from contextlib import ExitStack
+from decimal import InvalidOperation
+from hashlib import sha256
 from pathlib import Path
 from types import MappingProxyType
 from uuid import uuid4
@@ -9,15 +13,14 @@ from uuid import uuid4
 import numpy as np
 
 from economic_sim import __version__
-from economic_sim.accounting.ledger import Account, AccountKind, Posting, Transaction
-from economic_sim.accounting.physical import PhysicalEntry
+from economic_sim.accounting.ledger import Account, AccountKind
 from economic_sim.accounting.settlement import DepositAccount, ReserveAccount
 from economic_sim.agents.state import LAYOUT_VERSION, BankState, FirmState, HouseholdState
+from economic_sim.archive import HistoryArchive, pack_blocks
 from economic_sim.config import Config
 from economic_sim.contracts import (
     Bond,
     CentralBankLoan,
-    CreditDecision,
     Loan,
     MarketResult,
     ShareHolding,
@@ -28,15 +31,19 @@ from economic_sim.history import (
     ARCHIVE_VERSION,
     CHECKSUM_VERSION,
     STREAMS,
+    advance_fingerprint,
+    archive_manifest,
+    extend_fingerprint,
     records_manifest,
     state_checksum,
 )
 from economic_sim.markets.labor import Employment
 from economic_sim.money import money, money_context
-from economic_sim.serialization import canonical_value, json_checksum
-from economic_sim.validation import validate_state
+from economic_sim.serialization import canonical_value, encode_json, json_checksum
 
-CHECKPOINT_VERSION = 2
+CHECKPOINT_VERSION = 3
+JSON_CHECKPOINT_VERSION = 2
+CHECKPOINT_PREFIX = f'{{"checkpoint_version":{CHECKPOINT_VERSION},'.encode("ascii")
 LEGACY_ENGINE_VERSION = "0.7.0"
 PREVIOUS_ENGINE_VERSION = "0.8.0"
 
@@ -45,46 +52,63 @@ def _decode(model, value):
     return model.model_validate_json(json.dumps(value, ensure_ascii=False, allow_nan=False))
 
 
-def save_checkpoint(sim, path, *, commands=(), server_sequence=0, policies=(), orders=()):
+def save_checkpoint(
+    sim,
+    path,
+    *,
+    commands=(),
+    server_sequence=0,
+    policies=(),
+    orders=(),
+    version=CHECKPOINT_VERSION,
+):
     runtime = {
         "commands": list(commands),
         "server_sequence": server_sequence,
         "policies": list(policies),
         "orders": list(orders),
     }
-    return _save(sim, path, runtime, replace=True)
+    return _save(sim, path, runtime, replace=True, version=version)
 
 
-def _save(sim, path, runtime, *, replace):
+def _save(sim, path, runtime, *, replace, version=CHECKPOINT_VERSION):
     if sim.status != "PAUSED":
         raise ValueError("Il checkpoint richiede una pausa a confine di step")
     state = sim._current_state()
     manifest = sim._archive_manifest()
-    records = canonical_value(sim._history_streams())
-    if records_manifest(records) != manifest:
-        raise ValueError("Impronte o conteggi dei registri storici incoerenti")
+    if type(version) is not int or version not in (CHECKPOINT_VERSION, JSON_CHECKPOINT_VERSION):
+        raise ValueError("Versione checkpoint incompatibile")
     payload = {
-        "checkpoint_version": CHECKPOINT_VERSION,
+        "checkpoint_version": version,
         "checksum_version": CHECKSUM_VERSION,
         "engine_version": __version__,
         "layout_version": LAYOUT_VERSION,
         "economic_checksum": state_checksum(state, manifest),
         "state": state,
-        "archive": {
-            **manifest,
-            "records": records,
-        },
+        "archive": manifest,
         # Il log conserva l'idempotenza dopo la ripresa; resta fuori dal checksum economico.
         "runtime": canonical_value({**runtime, "config": sim.config.runtime}),
     }
-    payload["checksum"] = json_checksum(payload)
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(f".{target.name}.{uuid4().hex}.tmp")
     try:
         with temporary.open("x", encoding="utf-8", newline="\n") as stream:
-            json.dump(payload, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-            stream.write("\n")
+            if version == CHECKPOINT_VERSION:
+                _write_blocks(stream, payload, sim._history_streams())
+            else:
+                records = {
+                    name: [canonical_value(row) for row in rows]
+                    for name, rows in sim._history_streams().items()
+                }
+                if records_manifest(records) != manifest:
+                    raise ValueError("Impronte o conteggi dei registri storici incoerenti")
+                payload["archive"] = {**manifest, "records": records}
+                payload["checksum"] = json_checksum(payload)
+                json.dump(
+                    payload, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+                )
+                stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         if replace:
@@ -100,6 +124,32 @@ def _save(sim, path, runtime, *, replace):
     return payload["economic_checksum"]
 
 
+def _write_blocks(stream, header, streams):
+    digest = sha256()
+
+    def write(line):
+        digest.update((line + "\n").encode("utf-8"))
+        stream.write(line + "\n")
+
+    write(json.dumps(header, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+    marks = {}
+    for name in STREAMS:
+        rows = streams[name]
+        mark = extend_fingerprint(name, ())
+        for block, payload in rows.blocks():
+            start = mark.count
+            mark = advance_fingerprint(mark, block)
+            # L'ordine dei campi nelle righe conserva quello dell'export CSV.
+            metadata = encode_json(
+                {"stream": name, "start": start, "end": mark.count, "digest": mark.digest.hex()}
+            )
+            write(metadata[:-1] + ',"records":' + payload + "}")
+        marks[name] = mark
+    if archive_manifest(marks) != header["archive"]:
+        raise ValueError("Impronte o conteggi dei registri storici incoerenti")
+    stream.write(encode_json({"checksum": digest.hexdigest()}) + "\n")
+
+
 def _unique_members(pairs):
     data = {}
     for key, value in pairs:
@@ -109,13 +159,101 @@ def _unique_members(pairs):
     return data
 
 
+def _read_blocks(stream, first, cleanup):
+    def decode(line):
+        if not line.endswith(b"\n"):
+            raise ValueError("Checkpoint interrotto")
+        return json.loads(line.decode("utf-8"), object_pairs_hook=_unique_members)
+
+    header = decode(first)
+    if (
+        type(header["checkpoint_version"]) is not int
+        or header["checkpoint_version"] != CHECKPOINT_VERSION
+    ):
+        raise ValueError("Versione checkpoint incompatibile")
+    if (
+        header["engine_version"] != __version__
+        or type(header["layout_version"]) is not int
+        or header["layout_version"] != LAYOUT_VERSION
+    ):
+        raise ValueError("Versione motore/layout incompatibile")
+    if (
+        type(header["checksum_version"]) is not int
+        or header["checksum_version"] != CHECKSUM_VERSION
+    ):
+        raise ValueError("Versione checksum incompatibile")
+    manifest, state, runtime = header["archive"], header["state"], header["runtime"]
+    if state_checksum(state, manifest) != header["economic_checksum"]:
+        raise ValueError("Checksum economico del checkpoint non valido")
+    # Il file non può scrivere nella destinazione del run corrente. Si ricostruisce
+    # un nuovo archivio privato, rilasciato anche se la verifica fallisce.
+    archive = HistoryArchive()
+    cleanup.callback(archive.close)
+    marks = {name: extend_fingerprint(name, ()) for name in STREAMS}
+    digest = sha256(first)
+    previous_stream = -1
+    with archive.writer:
+        for line in stream:
+            block = decode(line)
+            if "checksum" in block:
+                if block != {"checksum": digest.hexdigest()} or stream.read(1):
+                    raise ValueError("Checksum checkpoint non valido")
+                break
+            digest.update(line)
+            name = block["stream"]
+            if name not in marks:
+                raise ValueError("Registro storico sconosciuto nel checkpoint")
+            position = STREAMS.index(name)
+            mark, rows = marks[name], block["records"]
+            if (
+                position < previous_stream
+                or type(block["start"]) is not int
+                or type(block["end"]) is not int
+                or block["start"] != mark.count
+                or not isinstance(rows, list)
+                or not rows
+                or block["end"] != mark.count + len(rows)
+            ):
+                raise ValueError("Ordine o intervallo dei blocchi non valido")
+            if name in {"metrics", "events"} and any(
+                type(row["week"]) is not int or row["week"] != period
+                for period, row in enumerate(rows, mark.count + 1)
+            ):
+                raise ValueError(f"Sequenza dei periodi non valida nel registro {name}")
+            end = advance_fingerprint(mark, rows)
+            if end.digest.hex() != block["digest"]:
+                raise ValueError(f"Checksum del blocco non valido nel registro {name}")
+            payload = json.dumps(rows, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            archive.add_block(name, mark.count, payload, len(rows))
+            marks[name] = end
+            previous_stream = position
+        else:
+            raise ValueError("Checkpoint interrotto: checksum finale mancante")
+        if archive_manifest(marks) != manifest:
+            raise ValueError("Impronte o conteggi dei registri storici non validi")
+        if any(marks[name].count != state["week"] for name in ("metrics", "events")):
+            raise ValueError("Numero di periodi non valido nei registri storici")
+    sim = _restore_state(
+        state,
+        None,
+        _config_from_state(state, runtime),
+        state["orders"],
+        archive=archive,
+        marks=marks,
+        cleanup=cleanup,
+    )
+    if sim.economic_checksum() != header["economic_checksum"]:
+        raise ValueError("Ripristino economico non identico al checkpoint")
+    return sim, {key: value for key, value in runtime.items() if key != "config"}
+
+
 def _read(path, *, version, engines):
     data = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_members)
     if not isinstance(data, dict):
         raise ValueError("Checkpoint JSON non valido")
     checkpoint_version = data.get("checkpoint_version")
     if (
-        version == CHECKPOINT_VERSION
+        version == JSON_CHECKPOINT_VERSION
         and type(checkpoint_version) is int
         and checkpoint_version == 1
     ):
@@ -158,13 +296,29 @@ def _config_from_state(state, runtime):
 
 def load_checkpoint(path):
     try:
-        return _load(path)
-    except (AttributeError, IndexError, KeyError, TypeError) as exc:
+        with Path(path).open("rb") as stream:
+            # I v1/v2 possono avere una sola riga grande. Il prefisso distingue il formato
+            # prima di leggere per intero l'intestazione v3.
+            if stream.read(len(CHECKPOINT_PREFIX)) == CHECKPOINT_PREFIX:
+                stream.seek(0)
+                with ExitStack() as cleanup:
+                    loaded = _read_blocks(stream, stream.readline(), cleanup)
+                    cleanup.pop_all()
+                    return loaded
+        with ExitStack() as cleanup:
+            loaded = _load(path, cleanup)
+            cleanup.pop_all()
+            return loaded
+    except (
+        AttributeError, IndexError, KeyError, TypeError, InvalidOperation, sqlite3.Error
+    ) as exc:
         raise ValueError(f"Struttura del checkpoint non valida: {exc}") from exc
 
 
-def _load(path):
-    data = _read(path, version=CHECKPOINT_VERSION, engines=(__version__, PREVIOUS_ENGINE_VERSION))
+def _load(path, cleanup):
+    data = _read(
+        path, version=JSON_CHECKPOINT_VERSION, engines=(__version__, PREVIOUS_ENGINE_VERSION)
+    )
     checksum_version = data.get("checksum_version")
     if type(checksum_version) is not int or checksum_version != CHECKSUM_VERSION:
         raise ValueError("Versione checksum incompatibile")
@@ -192,7 +346,9 @@ def _load(path):
         ):
             raise ValueError(f"Sequenza dei periodi non valida nel registro {name}")
     runtime = data["runtime"]
-    sim = _restore_state(state, records, _config_from_state(state, runtime), state["orders"])
+    sim = _restore_state(
+        state, records, _config_from_state(state, runtime), state["orders"], cleanup=cleanup
+    )
     restored = sim._current_state()
     restored["engine_version"] = data["engine_version"]
     if state_checksum(restored, sim._archive_manifest()) != data["economic_checksum"]:
@@ -208,10 +364,10 @@ def _ordered(mapping, order):
 
 
 @money_context
-def _restore_state(state, records, config, order):
+def _restore_state(state, records, config, order, *, cleanup, archive=None, marks=None):
     from economic_sim.simulation import Simulation
 
-    sim = Simulation.from_config(Config.model_validate(config))
+    sim = Simulation._initialize(Config.model_validate(config))
     sim.week = state["week"]
     sim.state_version = sim.week
     for name, cls in (("people", HouseholdState), ("firms", FirmState), ("banks", BankState)):
@@ -234,17 +390,6 @@ def _restore_state(state, records, config, order):
         row["id"]: money(row["balance"]) * ledger._accounts[row["id"]].kind.sign
         for row in state["ledger"]["accounts"]
     }
-    ledger._journal = [
-        Transaction(
-            row["id"],
-            row["week"],
-            row["phase"],
-            row["reason"],
-            tuple(Posting(p["account_id"], money(p["debit"])) for p in row["postings"]),
-        )
-        for row in records["ledger"]
-    ]
-    ledger._transaction_ids = {tx.id for tx in ledger._journal}
     ledger._holds = {k: (v[0], money(v[1])) for k, v in state["ledger"]["holds"].items()}
     ledger.rebuild_held_totals()
     ledger.rebuild_aggregates()
@@ -257,8 +402,6 @@ def _restore_state(state, records, config, order):
     physical._stocks = {
         k: np.array(v, dtype=np.float64) for k, v in state["physical"]["stocks"].items()
     }
-    physical._journal = [PhysicalEntry(**entry) for entry in records["physical"]]
-    physical._transaction_ids = {entry.transaction_id for entry in physical._journal}
     physical._holds = {k: tuple(v) for k, v in state["physical"]["holds"].items()}
     sim.rng.restore(state["rng"])
     sim.deposits = MappingProxyType(
@@ -294,8 +437,6 @@ def _restore_state(state, records, config, order):
     sim.finance.pending_policy = {
         int(k): PolicyState(**v) for k, v in state["pending_policy"].items()
     }
-    for row in records["credit_requests"]:
-        sim.finance._record_decision(_decode(CreditDecision, row))
     sim.finance.rejections = {k: int(v) for k, v in state["credit_rejections"].items()}
     sim.finance.flows = {k: money(v) for k, v in state["finance_flows"].items()}
     treasury = state["treasury_state"]
@@ -339,16 +480,27 @@ def _restore_state(state, records, config, order):
     }
     sim.cpi_prices = np.array(state["cpi_prices"], dtype=np.float64)
     sim.cpi_ages = np.array(state["cpi_ages"], dtype=np.int64)
-    sim.cpi_history = records["cpi"]
-    sim.history = records["metrics"]
+    if archive is None:
+        archive = HistoryArchive()
+        cleanup.callback(archive.close)
+        marks = {}
+        with archive.writer:
+            for name in STREAMS:
+                mark = extend_fingerprint(name, ())
+                for rows, payload in pack_blocks(records[name]):
+                    archive.add_block(name, mark.count, payload, len(rows))
+                    mark = advance_fingerprint(mark, rows)
+                marks[name] = mark
+    counts = {name: mark.count for name, mark in marks.items()}
+    archive.index_import(counts, ledger.accounts)
+    sim._attach_archive(archive, counts)
     sim.weekly_metrics = sim.history[-1].copy() if sim.history else {}
-    sim.event_history = records["events"]
     sim.events = list(sim.event_history[-1]["events"]) if sim.event_history else []
     sim.market_results = [_decode(MarketResult, row) for row in state["market_results"]]
     sim.phase_trace = list(state["phase_trace"])
     sim.status = "PAUSED"
-    validate_state(sim)
-    sim._history_fingerprints = sim._fingerprint_history()
+    sim._history_fingerprints = marks
+    sim.validate()
     return sim
 
 
@@ -357,12 +509,13 @@ def migrate_checkpoint(source, destination):
     if os.path.lexists(destination):
         raise FileExistsError(f"La destinazione esiste già: {destination}")
     try:
-        return _migrate(source, destination)
+        with ExitStack() as cleanup:
+            return _migrate(source, destination, cleanup)
     except (AttributeError, IndexError, KeyError, TypeError) as exc:
         raise ValueError(f"Struttura del checkpoint v1 non valida: {exc}") from exc
 
 
-def _migrate(source, destination):
+def _migrate(source, destination, cleanup):
     data = _read(source, version=1, engines=(LEGACY_ENGINE_VERSION,))
     state = data["state"]
     if json_checksum(state) != data["economic_checksum"]:
@@ -377,9 +530,9 @@ def _migrate(source, destination):
         "events": state["event_history"],
         "cpi": state["cpi_history"],
     }
-    sim = _restore_state(state, records, data["config_ordered"], order)
+    sim = _restore_state(state, records, data["config_ordered"], order, cleanup=cleanup)
     restored = sim.economic_state()
     restored["engine_version"] = LEGACY_ENGINE_VERSION
     if json_checksum(restored) != data["economic_checksum"]:
         raise ValueError("Ripristino economico non identico al checkpoint v1")
-    return _save(sim, destination, data["runtime"], replace=False)
+    return _save(sim, destination, data["runtime"], replace=False, version=JSON_CHECKPOINT_VERSION)

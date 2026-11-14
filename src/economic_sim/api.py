@@ -1,13 +1,14 @@
 """API locale v1: un solo RunService nel processo Uvicorn."""
 
 import asyncio
+import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import Field, ValidationError, model_validator
 
 from economic_sim.config import Config, StrictModel, load_config
@@ -178,7 +179,10 @@ def create_app(project_dir: str | Path | None = None):
     @app.post("/api/runs/{run_id}/checkpoints")
     def checkpoint(run_id: str, body: SaveRun):
         path = _safe_path(body.path, RUNS, ".json")
-        checksum = _runner(run_id).checkpoint(path)
+        try:
+            checksum = _runner(run_id).checkpoint(path)
+        except (OSError, sqlite3.Error) as exc:
+            raise HTTPException(500, detail=f"Salvataggio non riuscito: {exc}") from exc
         return {
             "schema_version": 1,
             "path": str(path.relative_to(ROOT)),
@@ -194,9 +198,9 @@ def create_app(project_dir: str | Path | None = None):
         except (OSError, KeyError, TypeError, ValidationError) as exc:
             raise HTTPException(400, detail=f"Checkpoint non valido: {exc}") from exc
 
-    @app.get("/api/runs/{run_id}/export/metrics.csv", response_class=PlainTextResponse)
+    @app.get("/api/runs/{run_id}/export/metrics.csv", response_class=StreamingResponse)
     def export_csv(run_id: str):
-        return PlainTextResponse(_runner(run_id).csv(), media_type="text/csv; charset=utf-8")
+        return StreamingResponse(_runner(run_id).csv_chunks(), media_type="text/csv; charset=utf-8")
 
     @app.websocket("/api/runs/{run_id}/events")
     async def events(socket: WebSocket, run_id: str):

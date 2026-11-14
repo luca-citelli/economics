@@ -4,6 +4,7 @@ from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
 
+from economic_sim.archive import ArchiveStream
 from economic_sim.money import ZERO, money, money_context
 
 
@@ -47,6 +48,13 @@ class Transaction:
     phase: str
     reason: str
     postings: tuple[Posting, ...]
+
+
+def decode_transaction(row):
+    return Transaction(
+        row["id"], row["week"], row["phase"], row["reason"],
+        tuple(Posting(p["account_id"], Decimal(p["debit"])) for p in row["postings"]),
+    )
 
 
 def balance_sheet(totals):
@@ -129,7 +137,7 @@ class Ledger:
         tx = replace(transaction, postings=tuple(transaction.postings))
         if (
             not tx.id
-            or tx.id in self._transaction_ids
+            or self._has_transaction(tx.id)
             or type(tx.week) is not int
             or tx.week < 0
             or not tx.phase
@@ -183,6 +191,11 @@ class Ledger:
             self._accounts_by_purpose.setdefault(key, []).extend(account_ids)
         self._journal.append(tx)
         self._transaction_ids.add(tx.id)
+
+    def _has_transaction(self, tx_id):
+        if tx_id in self._transaction_ids:
+            return True
+        return isinstance(self._journal, ArchiveStream) and self._journal.has_id(tx_id)
 
     def _reduce_balances(self):
         totals = defaultdict(dict)
@@ -273,11 +286,17 @@ class Ledger:
         ):
             raise AccountingError("Aggregati contabili incoerenti")
         reconstructed = dict.fromkeys(self._accounts, ZERO)
+        journal = self._journal
+        sealed = getattr(journal, "sealed", 0)
         seen = set()
-        for tx in self._journal:
-            if tx.id in seen:
+        for offset, tx in enumerate(journal):
+            if offset < sealed:
+                duplicate = journal.archive.id_offset("ledger", tx.id) != offset
+            else:
+                duplicate = tx.id in seen or (sealed and journal.has_id(tx.id))
+                seen.add(tx.id)
+            if duplicate:
                 raise AccountingError("Journal con ID duplicati")
-            seen.add(tx.id)
             entity_sums = defaultdict(lambda: ZERO)
             for line in tx.postings:
                 reconstructed[line.account_id] += line.debit

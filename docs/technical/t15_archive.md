@@ -1,0 +1,56 @@
+# T15 — Archivio a blocchi e checkpoint v3
+
+Il motore 0.9.0 conserva il layout 2, il checksum economico 2 e il manifesto
+logico [T11](t11_checkpoint.md). La modifica riguarda il formato fisico del
+salvataggio e la persistenza dello storico del run.
+
+## Archivio del run
+
+Ogni run usa un database SQLite temporaneo nella directory temporanea di
+sistema, con connessioni distinte per il worker e i lettori e modalità WAL.
+Le sei sequenze mantengono gli offset originali. Una transazione SQLite
+conferma tutte le aggiunte e i relativi indici dopo validazione e preparazione
+della vista. Al fallimento si annullano sia la transazione sia lo step,
+compresi saldi, scorte, RNG e impronte. La pubblicazione contiene gli offset
+visibili al suo confine, che valgono anche per letture iniziate prima dello
+step seguente. L'archivio è temporaneo e la ripresa avviene dal checkpoint.
+
+I blocchi scritti dal motore contengono fino a 512 record e 512 KiB di JSON.
+Un record indivisibile, come la scrittura di apertura, può superare il
+limite in un blocco singolo. La cache decodificata conserva fino a 32 blocchi
+e usa un budget di 4 MiB misurato sul JSON dei blocchi. I record più grandi
+del budget passano direttamente al lettore. Il peso effettivo degli oggetti
+Python è maggiore del JSON. Restano in memoria la coda del periodo in corso,
+lo stato operativo e le viste richieste.
+
+Gli indici persistono offset per ID, periodi di metriche/eventi ed entità
+coinvolte nelle transazioni contabili. Una transazione appare una volta per
+entità, dalla più recente nella pagina agente. Il CSV legge due volte lo
+stesso prefisso confermato, prima per le intestazioni e poi per le righe,
+e l'HTTP lo invia a segmenti. Le viste diagnostiche Python esplicitamente
+complete possono ancora materializzare tutti i record.
+
+## Checkpoint portabile
+
+Il file `.json` v3 contiene un oggetto JSON UTF-8 per riga, terminato da LF.
+
+1. Intestazione con `checkpoint_version` (primo campo, valore 3),
+   `checksum_version`, `engine_version`, `layout_version`, `economic_checksum`,
+   `state`, manifesto `archive` e `runtime`.
+2. Blocchi nell'ordine T11. Ogni riga contiene `stream`, `start` (inclusivo),
+   `end` (esclusivo), `digest` della catena logica a `end` e `records`.
+   Le sequenze vuote compaiono nel manifesto. Un cambio di raggruppamento
+   conserva conteggi, digest logici e checksum economico.
+3. Riga `{"checksum":"…"}` con SHA-256 dei byte delle righe precedenti, inclusi
+   i terminatori. Il file termina subito dopo questa riga.
+
+Il salvataggio verifica le impronte mentre copia i blocchi, sincronizza un
+temporaneo nella directory di destinazione e lo pubblica con sostituzione
+atomica. L'import verifica offset, ordine, conteggi, impronte, checksum e
+riconciliazione contabile/fisica. Ricostruisce per blocchi un nuovo archivio
+privato e i suoi indici prima di sostituire il run attivo.
+
+Il loader apre anche i v2 mensili di 0.9.0 e settimanali di 0.8.0 conservando
+la cadenza. Il percorso v2 storico e la conversione v1 → v2 usano il vecchio
+JSON monolitico. Un successivo salvataggio ordinario crea un v3 progressivo.
+La versione minima del programma per aprire v3 è la revisione che include T15.

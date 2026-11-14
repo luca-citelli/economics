@@ -4,7 +4,8 @@
 
 Il worker prepara la proiezione economica del periodo dopo la validazione del core
 e prima che lo step restituisca il controllo. Il lock del runner scambia la vista,
-accoda una riga di metriche e una di eventi e aggiorna i metadati del runner.
+e aggiorna i metadati del runner. Gli offset della vista delimitano metriche,
+eventi e transazioni nel [registro T15](t15_archive.md).
 Una lettura acquisisce la vista già pubblicata e prepara la risposta fuori dal
 lock. Le colonne della vista hanno buffer in sola lettura. Da T13, il dettaglio
 dell'agente usa il bilancio derivato e i saldi di deposito o riserva catturati al
@@ -83,8 +84,8 @@ macroeconomiche mensili si applica il piano T16–T17.
 
 ## Checkpoint
 
-Lo schema fisico v2 e il layout 2 restano validi. Il motore 0.9.0 ricarica
-i v2 settimanali del motore 0.8.0 dopo aver verificato il contenuto con la
-versione originale. Al successivo salvataggio il motore scrive la versione
-0.9.0 e la stessa cadenza economica. Per v1 di 0.7.0 resta disponibile la
-conversione esplicita descritta nel [contratto T11](t11_checkpoint.md).
+Il motore 0.9.0 ricarica i v2 settimanali del motore 0.8.0 dopo aver
+verificato il contenuto con la versione originale. Il salvataggio
+scrive la stessa cadenza economica nel [formato T15](t15_archive.md).
+Per v1 di 0.7.0 resta disponibile la conversione esplicita descritta nel
+[contratto T11](t11_checkpoint.md).

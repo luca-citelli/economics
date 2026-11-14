@@ -23,7 +23,8 @@ sim.export_csv("runs/example/metrics.csv")
 metriche, mercati, eventi, `checksum` e `checksum_version`. La risposta
 del salvataggio HTTP espone `checksum_version` accanto a
 `economic_checksum`. Il [contratto T11](t11_checkpoint.md) definisce
-stato, registri storici e conversione esplicita v1.
+stato, registri storici e conversione esplicita v1. Il [contratto T15](t15_archive.md)
+descrive il formato v3 e l'export progressivo.
 
 ### 13.2 API HTTP
 

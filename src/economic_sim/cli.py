@@ -85,7 +85,7 @@ def main(argv=None):
                 "liquidations": sim.crisis.liquidations,
                 "resolved_banks": sorted(sim.crisis.resolved_banks),
                 "market_ids": [market.market_id for market in sim.market_results],
-                "event_history": canonical_value(sim.event_history),
+                "event_history": [canonical_value(row) for row in sim.event_history],
             }
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)

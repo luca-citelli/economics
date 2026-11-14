@@ -2,12 +2,12 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
-from types import MappingProxyType
 
 import numpy as np
 
 from economic_sim.accounting.ledger import Account, AccountKind, Transaction, change
 from economic_sim.accounting.settlement import SettlementError
+from economic_sim.archive import DecisionHistory
 from economic_sim.contracts import CentralBankLoan, CreditDecision
 from economic_sim.money import ZERO, money, money_context
 from economic_sim.time_units import WEEKS_PER_YEAR
@@ -82,10 +82,10 @@ class Finance:
 
     @property
     def processed_requests(self):
-        return MappingProxyType(self._processed_requests)
+        return DecisionHistory(self._credit_history, self._processed_requests)
 
     def _record_decision(self, decision):
-        if decision.request_id in self._processed_requests:
+        if decision.request_id in self.processed_requests:
             raise ValueError("ID di richiesta di credito duplicato")
         self._processed_requests[decision.request_id] = decision
         self._credit_history.append(decision)
@@ -244,8 +244,8 @@ class Finance:
         collateral_value=ZERO,
     ):
         amount, annual_income = money(amount), money(annual_income)
-        if request_id in self._processed_requests:
-            prior = self._processed_requests[request_id]
+        prior = self.processed_requests.get(request_id)
+        if prior is not None:
             return prior.model_copy(update={"status": "duplicate", "reason": "duplicate_request"})
         if amount <= ZERO:
             raise ValueError("Importo richiesto non positivo")

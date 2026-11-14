@@ -24,7 +24,7 @@ La scelta è una valutazione di progetto, non un benchmark universale fra framew
 - **Application service:** possiede la simulazione attiva, serializza comandi, esegue step, salva checkpoint e pubblica snapshot.
 - **Backend FastAPI:** REST per comandi/letture e WebSocket per notificare settimane concluse, eventi e stato del runner.
 - **Frontend React + TypeScript + Vite:** componenti per tempo, strumenti monetari, grafici, tabelle e dettaglio agenti. Libreria grafici proposta: Recharts.
-- **Persistenza D1:** file JSON versionati per checkpoint e comandi, CSV per metriche. SQLite è un'opzione successiva; nessun database server obbligatorio.
+- **Persistenza D1:** storico del run su SQLite temporaneo, checkpoint portabile a blocchi JSON con i comandi, CSV per metriche. [Archivio T15](t15_archive.md)
 - **Calcolo:** un solo worker proprietario dello stato economico e una coda di comandi. Può essere un thread dedicato nel D1; il ciclo CPU non deve bloccare direttamente l'event loop HTTP. Passare a un processo separato solo se misure concrete lo richiedono.
 
 Un solo processo backend e un solo worker economico nel D1: avviare più worker Uvicorn indipendenti creerebbe stati divergenti e DEVE essere escluso dalla configurazione di lancio.

@@ -1,8 +1,6 @@
 """Un worker seriale per il motore; letture da uno snapshot pubblicato."""
 
 import copy
-import csv
-import io
 import threading
 import time
 from collections import deque
@@ -11,6 +9,7 @@ from dataclasses import asdict, dataclass
 from economic_sim.checkpoint import load_checkpoint, save_checkpoint
 from economic_sim.contracts import PolicyPatch
 from economic_sim.finance import PolicyState
+from economic_sim.metrics.weekly import metrics_csv_chunks
 from economic_sim.money import money
 from economic_sim.publication import Publication
 from economic_sim.serialization import canonical_value
@@ -58,9 +57,9 @@ class Runner:
         self._policies = list(runtime.get("policies", []))
         self._orders = list(runtime.get("orders", []))
         self._published_pending = sim.finance.pending_policy.copy()
+        sim._history_fingerprints = sim._fingerprint_history(sim._history_fingerprints)
+        sim._commit_history()
         self._publication = Publication.prepare(sim)
-        self._history = canonical_value(sim.history)
-        self._event_history = canonical_value(sim.event_history)
         self._runtime = self._runtime_view()
         self._worker = threading.Thread(target=self._loop, name="economic-sim-worker", daemon=True)
         self._worker.start()
@@ -121,43 +120,41 @@ class Runner:
             parts = self._snapshot_parts_locked()
         return self._render_snapshot(*parts)
 
-    def _history_range(self, rows, from_week, to_week):
+    def _history_range(self, name, from_week, to_week):
         with self._condition:
-            stop = len(rows)
             publication = self._publication
-        start = 0
-        if stop:
-            first_period = rows[0]["week"]
-            start = max(0, from_week - first_period)
-            if to_week is not None:
-                stop = min(stop, max(0, to_week - first_period + 1))
-        # Il prefisso confermato e le righe sono di sola lettura e crescono solo in coda.
-        return copy.deepcopy(rows[start:stop]), publication
+        archive = publication.archive
+        stop = publication.history_offsets[name]
+        week = publication.snapshot["week"]
+        last = week if to_week is None else min(week, to_week)
+        start, stop = (
+            archive.period_range(name, from_week, last, stop) if from_week <= last else (0, 0)
+        )
+        return archive.rows(name, start, stop), publication
 
     def history_page(self, from_week, to_week, *, events=False):
         if to_week is not None and to_week < from_week:
             raise ValueError("to_week precede from_week")
         rows, publication = self._history_range(
-            self._event_history if events else self._history, from_week, to_week
+            "events" if events else "metrics", from_week, to_week
         )
-        return {**self._version(publication), "rows": rows}
+        return {**self._version(publication), "rows": copy.deepcopy(list(rows))}
 
     def metrics(self, from_week=1, to_week=None):
-        return self._history_range(self._history, from_week, to_week)[0]
+        return copy.deepcopy(list(self._history_range("metrics", from_week, to_week)[0]))
 
     def event_history(self, from_week=1, to_week=None):
-        return self._history_range(self._event_history, from_week, to_week)[0]
+        return copy.deepcopy(list(self._history_range("events", from_week, to_week)[0]))
 
     def csv(self):
-        rows = self.metrics()
-        stream = io.StringIO()
-        if rows:
-            writer = csv.DictWriter(
-                stream, fieldnames=list(dict.fromkeys(k for row in rows for k in row))
-            )
-            writer.writeheader()
-            writer.writerows(rows)
-        return stream.getvalue()
+        return "".join(self.csv_chunks())
+
+    def csv_chunks(self):
+        with self._condition:
+            publication = self._publication
+        archive = publication.archive
+        stop = publication.history_offsets["metrics"]
+        return metrics_csv_chunks(lambda: archive.rows("metrics", 0, stop))
 
     def _detail_publication(self, state_version):
         with self._condition:
@@ -381,8 +378,6 @@ class Runner:
             nonlocal prepared
             prepared = (
                 Publication.prepare(self.sim, previous),
-                canonical_value(self.sim.history[-1]),
-                canonical_value(self.sim.event_history[-1]),
                 self.sim.finance.pending_policy.copy(),
             )
 
@@ -404,7 +399,7 @@ class Runner:
                 started = time.perf_counter()
 
             try:
-                publication, metrics, events, pending = self._prepare_step(
+                publication, pending = self._prepare_step(
                     policies, orders, previous
                 )
                 period = publication.snapshot["week"]
@@ -423,8 +418,6 @@ class Runner:
                 else:
                     self._publication = publication
                     self._published_pending = pending
-                    self._history.append(metrics)
-                    self._event_history.append(events)
                     self._policies = [
                         row for row in self._policies if row["effective_week"] > period
                     ]

@@ -94,7 +94,7 @@ def verify_replay(sim, directory):
             print(f"Contenuto economico uguale a 0.7.0 a t={sim.week}", flush=True)
         if sim.week == 40:
             path = directory / "replay-v2.json"
-            assert save_checkpoint(sim, path) == sim.economic_checksum()
+            assert save_checkpoint(sim, path, version=2) == sim.economic_checksum()
             resumed, _ = load_checkpoint(path)
             assert resumed.economic_checksum() == sim.economic_checksum()
             check_migrated(resumed, directory / "replay-v1-convertito.json")

@@ -3,7 +3,7 @@
 Contratto introdotto in **0.6.0**. Le rotte HTTP rimangono **v1**. Le convenzioni
 settimanali e di pubblicazione di questa pagina descrivono la versione T06.
 Per il comportamento corrente si applicano i [contratti T12](t12_publication.md)
-e, per il formato dei checkpoint, [T11](t11_checkpoint.md).
+e, per il formato dei checkpoint, [T15](t15_archive.md).
 Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue
 `Simulation.step()` in un thread seriale. Il core è indipendente da FastAPI e
 dall'orologio. Il comando `economic-sim serve --project-dir . --port 8000`

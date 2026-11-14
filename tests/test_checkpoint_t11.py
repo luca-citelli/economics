@@ -128,7 +128,7 @@ def checkpoint_data(tmp_path_factory):
     sim.step()
     sim.step()
     path = tmp_path_factory.mktemp("t11") / "v2.json"
-    save_checkpoint(sim, path)
+    save_checkpoint(sim, path, version=2)
     return path.read_text(encoding="utf-8")
 
 
@@ -179,7 +179,12 @@ def test_save_rejects_changed_confirmed_records_without_replacing_file(real_sim,
     path = tmp_path / "saved.json"
     save_checkpoint(real_sim, path)
     original = path.read_bytes()
-    real_sim.event_history[0]["events"] = ()
+    archive = real_sim._archive
+    with archive.writer:
+        archive.writer.execute(
+            "UPDATE blocks SET records=? WHERE stream='events' AND start=0",
+            (json.dumps([{"week": 1, "events": []}]),),
+        )
     with pytest.raises(ValueError, match="registri storici"):
         save_checkpoint(real_sim, path)
     assert path.read_bytes() == original
@@ -191,7 +196,7 @@ def test_config_order_survives_sorted_json(real_sim, tmp_path):
     recipes = {p.id: list(p.recipe) for p in sim.products}
     assert list(capital.recipe) != sorted(capital.recipe)
     path = tmp_path / "sorted.json"
-    save_checkpoint(sim, path)
+    save_checkpoint(sim, path, version=2)
     data = json.loads(path.read_text(encoding="utf-8"))
     path.write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
     restored, _ = load_checkpoint(path)

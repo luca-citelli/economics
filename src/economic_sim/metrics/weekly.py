@@ -1,6 +1,7 @@
 """Metriche di periodo derivate da scambi, stato fisico e ledger autorevole."""
 
 import csv
+import io
 from collections import defaultdict
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def household_income_from_ledger(sim, journal_start):
     by_source = defaultdict(lambda: ZERO)
     taxes = defaultdict(lambda: ZERO)
     purposes = {"wage_income", "deposit_interest", "dividends"}
-    for tx in sim.ledger._journal[journal_start:]:
+    for tx in sim.ledger._journal.iter_range(journal_start, len(sim.ledger._journal)):
         for posting in tx.postings:
             account = sim.ledger.accounts[posting.account_id]
             if account.entity_id not in sim.people.id_to_row:
@@ -50,7 +51,7 @@ def household_income_from_ledger(sim, journal_start):
 @money_context
 def credit_flows_from_ledger(sim, journal_start):
     granted = repaid = ZERO
-    for tx in sim.ledger._journal[journal_start:]:
+    for tx in sim.ledger._journal.iter_range(journal_start, len(sim.ledger._journal)):
         if tx.phase != "credit" or tx.reason not in {"Erogazione", "Rimborso capitale"}:
             continue
         amount = sum(
@@ -366,7 +367,21 @@ def export_csv(sim, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as target:
-        fieldnames = list(dict.fromkeys(key for row in sim.history for key in row))
-        writer = csv.DictWriter(target, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(sim.history)
+        target.writelines(metrics_csv_chunks(lambda: iter(sim.history)))
+
+
+def metrics_csv_chunks(rows):
+    fields = list(dict.fromkeys(key for row in rows() for key in row))
+    if not fields:
+        return
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=fields)
+    writer.writeheader()
+    for row in rows():
+        writer.writerow(row)
+        if stream.tell() >= 64 * 1024:
+            yield stream.getvalue()
+            stream.seek(0)
+            stream.truncate()
+    if stream.tell():
+        yield stream.getvalue()
