@@ -4,14 +4,14 @@ Documento normativo corrente (revisione 3.2). Riferimenti storici: §7.1. I nume
 
 ### 7.1 Persone
 
-Attributi minimi: ID, età in settimane, stato lavorativo, banca/conto, contratti di prestito, quote/titoli posseduti, propensioni a risparmio/rischio/qualità in [0,1], salario di riserva, redditi attesi, bisogni e soddisfazione.
+Attributi minimi: ID, età in periodi del modello, stato lavorativo, banca/conto, contratti di prestito, quote/titoli posseduti, propensioni a risparmio/rischio/qualità in [0,1], salario di riserva, redditi attesi, bisogni e soddisfazione.
 
 Nel D1 tutti sono adulti, vivi e appartenenti alla forza lavoro, con al massimo un impiego. L'eventuale proprietario può anche essere dipendente: il possesso di quote non è di per sé lavoro. L'età è registrata ma la demografia è disattivata. Privazione e stress economico sono misurati anche senza mortalità.
 
-Bisogni fisici settimanali:
+Bisogni fisici per periodo:
 
 - Primari uguali per tutti: cibo 10, energia domestica 5, mobilità 3 come valori iniziali proposti.
-- Secondari individuali: abbigliamento, intrattenimento, viaggi, estratti all'inizializzazione da normali troncate inferiormente a zero; non ricampionare ogni settimana senza un meccanismo esplicito.
+- Secondari individuali: abbigliamento, intrattenimento, viaggi, estratti all'inizializzazione da normali troncate inferiormente a zero; non ricampionare a ogni step senza un meccanismo esplicito.
 - Lusso senza limite di bisogno, ma con budget finito e utilità marginale decrescente. «Illimitato» non autorizza quantità infinita negli ordini.
 
 Regola D1 del budget, applicata dopo redditi e obbligazioni dovute:

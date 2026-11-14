@@ -38,6 +38,7 @@ from economic_sim.validation import validate_state
 
 CHECKPOINT_VERSION = 2
 LEGACY_ENGINE_VERSION = "0.7.0"
+PREVIOUS_ENGINE_VERSION = "0.8.0"
 
 
 def _decode(model, value):
@@ -108,7 +109,7 @@ def _unique_members(pairs):
     return data
 
 
-def _read(path, *, version, engine):
+def _read(path, *, version, engines):
     data = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_members)
     if not isinstance(data, dict):
         raise ValueError("Checkpoint JSON non valido")
@@ -124,7 +125,7 @@ def _read(path, *, version, engine):
     if type(checkpoint_version) is not int or checkpoint_version != version:
         raise ValueError("Versione checkpoint incompatibile")
     if (
-        data.get("engine_version") != engine
+        data.get("engine_version") not in engines
         or type(data.get("layout_version")) is not int
         or data["layout_version"] != LAYOUT_VERSION
     ):
@@ -163,11 +164,16 @@ def load_checkpoint(path):
 
 
 def _load(path):
-    data = _read(path, version=CHECKPOINT_VERSION, engine=__version__)
+    data = _read(path, version=CHECKPOINT_VERSION, engines=(__version__, PREVIOUS_ENGINE_VERSION))
     checksum_version = data.get("checksum_version")
     if type(checksum_version) is not int or checksum_version != CHECKSUM_VERSION:
         raise ValueError("Versione checksum incompatibile")
     state = data["state"]
+    if (
+        data["engine_version"] == PREVIOUS_ENGINE_VERSION
+        and state["config"]["simulation"]["step_unit"] != "week"
+    ):
+        raise ValueError("Il motore 0.8.0 salva soltanto checkpoint settimanali")
     archive = data["archive"]
     if type(archive["version"]) is not int or archive["version"] != ARCHIVE_VERSION:
         raise ValueError("Versione archivio incompatibile")
@@ -179,9 +185,17 @@ def _load(path):
         raise ValueError("Registri storici del checkpoint non validi")
     if records_manifest(records) != manifest:
         raise ValueError("Impronte o conteggi dei registri storici non validi")
+    for name in ("metrics", "events"):
+        rows = records[name]
+        if len(rows) != state["week"] or any(
+            row["week"] != period for period, row in enumerate(rows, start=1)
+        ):
+            raise ValueError(f"Sequenza dei periodi non valida nel registro {name}")
     runtime = data["runtime"]
     sim = _restore_state(state, records, _config_from_state(state, runtime), state["orders"])
-    if sim.economic_checksum() != data["economic_checksum"]:
+    restored = sim._current_state()
+    restored["engine_version"] = data["engine_version"]
+    if state_checksum(restored, sim._archive_manifest()) != data["economic_checksum"]:
         raise ValueError("Ripristino economico non identico al checkpoint")
     return sim, {k: v for k, v in runtime.items() if k != "config"}
 
@@ -348,7 +362,7 @@ def migrate_checkpoint(source, destination):
 
 
 def _migrate(source, destination):
-    data = _read(source, version=1, engine=LEGACY_ENGINE_VERSION)
+    data = _read(source, version=1, engines=(LEGACY_ENGINE_VERSION,))
     state = data["state"]
     if json_checksum(state) != data["economic_checksum"]:
         raise ValueError("Checksum economico del checkpoint v1 non valido")

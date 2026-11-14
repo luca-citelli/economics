@@ -6,7 +6,7 @@
 
 Una webapp locale in cui l'utente interpreta la banca centrale di un'economia chiusa: un Governo autonomo, una BC, una valuta, molte persone, imprese e banche. Il motore Python è indipendente; FastAPI lo collega al frontend React/TypeScript/Vite.
 
-Ogni step è una settimana. L'utente controlla pausa, +1, +N e velocità automatica; le decisioni monetarie si applicano a confini di step dichiarati. Prezzi, salari, credito e rendimenti derivano da mercati espliciti e transazioni contabili/fisiche coerenti.
+Ogni step di una nuova partita è un mese del modello. L'utente controlla pausa, +1, +N e velocità automatica; le decisioni monetarie si applicano a confini di step dichiarati. Prezzi, salari, credito e rendimenti derivano da mercati espliciti e transazioni contabili/fisiche coerenti.
 
 ## Dove trovare i requisiti
 

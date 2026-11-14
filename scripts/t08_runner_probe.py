@@ -16,7 +16,7 @@ def main():
     parser.add_argument("--config", default="configs/t08-base.yaml")
     parser.add_argument("--output", default="runs/t08-runner-probe.json")
     args = parser.parse_args()
-    runner = Runner(Simulation.from_config(load_config(args.config)))
+    runner = Runner(Simulation.from_config(load_config(args.config, step_unit="week")))
     latencies = []
     runner.command(Command(command_id="t08-probe", type="step"))
     started = time.perf_counter()

@@ -45,7 +45,7 @@ def main():
     if args.warmup < 0:
         parser.error("--warmup non negativo")
     start = time.perf_counter()
-    sim = Simulation.from_config(load_config(args.config))
+    sim = Simulation.from_config(load_config(args.config, step_unit="week"))
     initialize_seconds = time.perf_counter() - start
     warmup_seconds = [measured(sim.step) for _ in range(args.warmup)]
     profiler = cProfile.Profile()

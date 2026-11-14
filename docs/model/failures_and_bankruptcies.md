@@ -10,7 +10,7 @@ Tre situazioni distinte:
 - **Banca illiquida ma solvente:** tentativo di rifinanziamento garantito; nessuna perdita cancellata.
 - **Banca insolvente:** patrimonio negativo dopo perdite; un prestito BC aggiunge attività e passività per lo stesso importo e non risolve il deficit patrimoniale. Patrimonio positivo ma sotto il requisito indica sottocapitalizzazione: blocco del nuovo credito e dei dividendi, non insolvenza automatica.
 
-Default di imprese/persone dopo `arrears_grace_weeks` consecutive di obbligazioni non pagate; default immediato se un trigger patrimoniale esplicito lo prevede. Arretrati e interessi sospesi sono registrati, senza creazione di depositi fittizi. Le imprese in crisi non assumono né distribuiscono dividendi.
+Default di imprese/persone dopo `arrears_grace_weeks` periodi consecutivi di obbligazioni non pagate; default immediato se un trigger patrimoniale esplicito lo prevede. Arretrati e interessi sospesi sono registrati, senza creazione di depositi fittizi. Le imprese in crisi non assumono né distribuiscono dividendi.
 
 Liquidazione D1: prima cassa disponibile, poi inventari/capitale messi sul rispettivo mercato con sconto. Solo vendite eseguite generano recuperi; realizzi non avvenuti entro il termine vengono svalutati a zero con scrittura. Creditori pagati secondo priorità configurata (salari/imposte, crediti garantiti entro garanzia, residuo chirografario pro rata); soci ultimi. Una garanzia ceduta in natura è uno scambio contabile esplicito, non cassa inventata.
 

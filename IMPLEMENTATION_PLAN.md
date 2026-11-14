@@ -4,12 +4,12 @@ Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le p
 
 ## Ripresa rapida
 
-- Task corrente **T11 DONE**. Il motore 0.8.0 usa impronte incrementali, checkpoint v2 e conversione esplicita da 0.7.0/v1. [Report](docs/reports/T11.md), [piano prestazioni e calibrazione T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
-- Ultimo risultato: 168 test, replay 100 = 40 + 60 e CSV identico alla baseline 0.7.0 nello scenario di prova. I test sullo snapshot verificano che la lettura a confine non acceda ai record già confermati.
+- Task corrente **T12 DONE**. Motore 0.9.0, pubblicazione fuori dal lock, dettagli su richiesta e storico incrementale. Le nuove partite usano 12 step per anno. [Report](docs/reports/T12.md), [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
+- Ultimo risultato: 175 test, due schede e riconnessione verificate, CSV completo, replay mensile e ripresa dei checkpoint settimanali. A 2.000 persone p95 letture 326 ms, mediana fino a pubblicazione 5,11 s.
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
-- Stato macro: `t08-calibrated.yaml`, identico al candidato misurato, completa 1.000/260 con invarianti e soddisfazione primaria minima 0,934; il profilo T05 e i candidati precedenti sono documentati come collassati.
+- Stato macro: la baseline mensile da T08 completa 1.000/12 mesi con invarianti e soddisfazione primaria minima 0,677. La prova storica T08 aveva raggiunto 1.000/260 settimane. La calibrazione mensile su più seed è pianificata per T16.
 - Stato scala della baseline T08: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. La verifica end-to-end del target di reattività e della scala sulla nuova versione è prevista nelle milestone successive.
-- Prossimo passo su incarico: T12, pubblicazione e interfaccia.
+- Prossimo passo su incarico: T13, aggregati contabili.
 
 ## Stato delle milestone
 
@@ -33,7 +33,7 @@ Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15.
 |---|---|---|---|
 | T10 | [Misure e lavoro](tasks/T10.md) | DONE | [Report](docs/reports/T10.md): 38 test, misure core/HTTP, diagnosi occupazione; browser aggiuntivo annullato su richiesta |
 | T11 | [Checksum e contratto checkpoint](tasks/T11.md) | DONE | [Report](docs/reports/T11.md): 168 test, replay, conversione v1, equivalenza con 0.7.0, sonda snapshot e build. Checkpoint `20823e6` |
-| T12 | Pubblicazione e interfaccia | NOT_STARTED | Piano T10–T17 |
+| T12 | [Pubblicazione, interfaccia e step mensili](tasks/T12.md) | DONE | [Report](docs/reports/T12.md). Letture e comandi durante pubblicazione, browser a due schede, replay, CSV e latenza misurata |
 | T13 | Aggregati contabili | NOT_STARTED | Piano T10–T17 |
 | T14 | Mercati e conversioni | NOT_STARTED | Piano T10–T17 |
 | T15 | Archivio storico e memoria | NOT_STARTED | Piano T10–T17 |

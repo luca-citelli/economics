@@ -1,5 +1,8 @@
 # Checkpoint v2 e registri storici
 
+Il [contratto T12](t12_publication.md#checkpoint) specifica la cadenza mensile,
+la lettura dei v2 settimanali e la versione corrente del motore.
+
 Motore/package **0.8.0**, layout NumPy **2**, schema stato **2**, checksum
 economico **2** e archivio logico **1**. Lo snapshot HTTP rimane nello schema 1
 ed espone `checksum_version: 2`.

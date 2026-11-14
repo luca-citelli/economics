@@ -1,6 +1,6 @@
 """Core indipendente da API, browser e tempo reale."""
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 from economic_sim.simulation import Simulation
 

@@ -12,6 +12,6 @@ D1 comprende finanziamento di imprese esistenti, senza mercato secondario e senz
 4. Per evitare simultaneità, le stime per quota usano le quote post-emissione annunciate massime. Nessun doppio conteggio dello stesso utile fra investitori.
 5. Asta uniforme con regole marginali analoghe ai bond, nel rispetto dei budget. Se la raccolta minima non è raggiunta, annullare l'emissione e liberare integralmente i fondi vincolati.
 6. Se l'asta riesce, accreditare i proventi, emettere quote e aggiornare tutte le percentuali proprietarie: i vecchi soci vengono diluiti. Le quote totali in circolazione devono coincidere con la somma delle detenzioni.
-7. Gli investimenti reali possono usare solo liquidità effettivamente raccolta; i nuovi macchinari diventano produttivi dalla settimana successiva.
+7. Gli investimenti reali possono usare solo liquidità effettivamente raccolta; i nuovi macchinari diventano produttivi dallo step successivo.
 
-La valutazione societaria è quindi un prezzo negoziato in un mercato primario, pur con aspettative molto semplici. Nessuna rivalutazione produce depositi. D1 riporta costo storico, ultimo prezzo di emissione e dividendi; non inventa una quotazione liquida ogni settimana in assenza di scambi.
+La valutazione societaria è quindi un prezzo negoziato in un mercato primario, pur con aspettative molto semplici. Nessuna rivalutazione produce depositi. D1 riporta costo storico, ultimo prezzo di emissione e dividendi; non inventa una quotazione liquida in ogni periodo in assenza di scambi.

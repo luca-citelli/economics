@@ -94,6 +94,10 @@ def validate_state(sim, *, full=True):
         len([k for k in mirrors if k[0] == "loan"]) == len(sim.loans), "Prestito senza contratto"
     )
     for bond in sim.bonds.values():
+        require(
+            bond.maturity_week - bond.issued_week == sim.config.simulation.steps_per_year,
+            "Scadenza bond incoerente con il calendario",
+        )
         require(bond.issuer_id == sim.government.id, "Emittente bond errato")
         require(bond.holder_id in entity_ids, "Detentore bond inesistente")
         require(
@@ -177,7 +181,10 @@ def validate_state(sim, *, full=True):
     require((sim.people.column("needs") >= 0).all(), "Bisogni negativi")
     require(set(sim.firms.column("product_id")) == set(range(1, 12)), "Filiera incompleta")
     require(set(sim.people.column("employer_id")) <= {-1, *sim.firms.ids}, "Datore inesistente")
-    require((sim.people.column("age_weeks") >= 18 * 52).all(), "Popolazione non adulta")
+    require(
+        (sim.people.column("age_weeks") >= 18 * sim.config.simulation.steps_per_year).all(),
+        "Popolazione non adulta",
+    )
     for name in ("saving_propensity", "risk_propensity", "quality_propensity"):
         values = sim.people.column(name)
         require(((values >= 0) & (values <= 1)).all(), "Propensione fuori range")

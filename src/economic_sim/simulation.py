@@ -89,7 +89,8 @@ class Simulation:
                 raise ValueError("Impronte dei registri storici incoerenti")
 
     @money_context
-    def step(self):
+    def step(self, *, prepare_opening=None, prepare_commit=None):
+        """Esegue un ciclo, con eventuale preparazione del runner nella stessa transazione."""
         if self.config.execution.profile not in {
             "real_economy",
             "monetary_economy",
@@ -103,6 +104,8 @@ class Simulation:
             raise ValueError("Il profilo T02 non esegue il servizio dei prestiti")
         undo = StepTransaction(self)
         try:
+            if prepare_opening is not None:
+                prepare_opening()
             self.week += 1
             self.events, self.market_results = [], []
             self.phase_trace = ["opening"]
@@ -184,7 +187,7 @@ class Simulation:
                         self.equity.distribute(opening_dividend_profit)
             metrics = (
                 {
-                    "week": self.week,
+                    **self.period_index(),
                     **self.monetary_metrics(),
                 }
                 if self.status == "TERMINATED"
@@ -204,12 +207,15 @@ class Simulation:
             if self.status != "TERMINATED" and metrics["gdp_discrepancy"] != ZERO:
                 raise ValueError("PIL produzione/spesa non riconciliato")
             self.phase_trace.append("commit")
-            self.event_history.append({"week": self.week, "events": tuple(self.events)})
+            self.event_history.append({**self.period_index(), "events": tuple(self.events)})
             self.weekly_metrics = metrics
             self.history.append(metrics.copy())
             self._history_fingerprints = self._fingerprint_history(self._history_fingerprints)
             self.state_version += 1
-            return metrics.copy()
+            result = metrics.copy()
+            if prepare_commit is not None:
+                prepare_commit()
+            return result
         except Exception as exc:
             undo.rollback()
             self.status = "ERROR"
@@ -218,6 +224,11 @@ class Simulation:
 
     def export_csv(self, path):
         export_csv(self, path)
+
+    def period_index(self):
+        if self.config.simulation.step_unit == "month":
+            return {"week": self.week, "step_unit": "month"}
+        return {"week": self.week}
 
     def agent(self, entity_id):
         for table in (self.people, self.firms, self.banks):
@@ -441,18 +452,25 @@ class Simulation:
     def metrics(self):
         return self.weekly_metrics.copy() if self.weekly_metrics else self.monetary_metrics()
 
-    def snapshot(self):
+    def snapshot(self, *, include_market_details=True):
+        metrics = self.metrics()
+        metrics.pop("step_unit", None)  # La cadenza è già presente nello snapshot.
         return Snapshot(
             schema_version=1,
             engine_version=__version__,
             run_id=self.run_id,
+            step_unit=self.config.simulation.step_unit,
             week=self.week,
             state_version=self.state_version,
             status=self.status,
             checksum=self.economic_checksum(),
             checksum_version=CHECKSUM_VERSION,
-            metrics=self.metrics(),
-            markets=tuple(m.model_copy(deep=True) for m in self.market_results),
+            metrics=metrics,
+            markets=(
+                tuple(m.model_copy(deep=True) for m in self.market_results)
+                if include_market_details
+                else ()
+            ),
             events=tuple(self.events) + ((f"error:{self.last_error}",) if self.last_error else ()),
             pending_commands=(),
         )

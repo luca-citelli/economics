@@ -24,7 +24,7 @@ I numeri § sono gli identificatori storici delle regole 3.1, conservati nei doc
 | §9.1 | [Governo e fiscalità](model/government.md) | Task che modifica questo componente o una sua contropartita |
 | §9.2 | [Strumenti della banca centrale](model/central_bank.md) | Task che modifica questo componente o una sua contropartita |
 | §9.3 | [Crisi, liquidazioni e risoluzione bancaria](model/failures_and_bankruptcies.md) | Task che modifica questo componente o una sua contropartita |
-| §10 | [Ordine settimanale delle operazioni](model/simulation_loop.md) | Task che modifica questo componente o una sua contropartita |
+| §10 | [Ordine delle operazioni per periodo](model/simulation_loop.md) | Task che modifica questo componente o una sua contropartita |
 | §11 | [Metriche e definizioni](technical/metrics.md) | Task che modifica questo componente o una sua contropartita |
 | §12 | [Configurazione e dati iniziali](technical/config_schema.md) | Task che modifica questo componente o una sua contropartita |
 | §13.1–13.2 | [Contratti Python e HTTP](technical/api_contracts.md) | Task che modifica questo componente o una sua contropartita |
@@ -40,6 +40,7 @@ I numeri § sono gli identificatori storici delle regole 3.1, conservati nei doc
 - [Decisioni di prodotto](PRODUCT_DECISIONS.md), [decisioni tecniche](../DECISIONS.md).
 - [Piano prestazioni, calibrazione e scala T10–T17](PERFORMANCE_CALIBRATION_PLAN.md).
 - [Contratto T11: checkpoint e archivio logico](technical/t11_checkpoint.md).
+- [Contratto T12: pubblicazione e cadenza mensile](technical/t12_publication.md).
 - [Piano](../IMPLEMENTATION_PLAN.md), [task](../tasks/README.md), [accettazione](ACCEPTANCE.md), [prompt](../PROMPTS.md).
 - [Guida alla lettura](READING_GUIDE.md), [struttura repository](technical/repository_layout.md).
 - [Archivio storico](archive/README.md): non normativo, non necessario all'implementazione ordinaria.

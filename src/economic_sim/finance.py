@@ -10,13 +10,18 @@ from economic_sim.accounting.ledger import Account, AccountKind, Transaction, ch
 from economic_sim.accounting.settlement import SettlementError
 from economic_sim.contracts import CentralBankLoan, CreditDecision
 from economic_sim.money import ZERO, money, money_context
+from economic_sim.time_units import WEEKS_PER_YEAR
 
 
-def weekly_rate(annual_rate: float) -> Decimal:
+def period_rate(annual_rate: float, steps_per_year: int) -> Decimal:
     """Converte un tasso annuo effettivo; il Decimal finale è monetariamente stabile."""
     if not np.isfinite(annual_rate) or annual_rate <= -1:
         raise ValueError("Il tasso annuo deve essere finito e maggiore di -100%")
-    return Decimal(str((1.0 + annual_rate) ** (1.0 / 52.0) - 1.0))
+    return Decimal(str((1.0 + annual_rate) ** (1.0 / steps_per_year) - 1.0))
+
+
+def weekly_rate(annual_rate: float) -> Decimal:
+    return period_rate(annual_rate, WEEKS_PER_YEAR)
 
 
 def default_probabilities(debt, annual_income, arrears_weeks, *, intercept=-3.0):
@@ -143,6 +148,7 @@ class Finance:
     def finance_plans(self):
         """Richiede credito per circolante e per i bisogni primari non coperti."""
         sim = self.sim
+        periods = sim.config.simulation.steps_per_year
         wages = sim.firms.column("offered_wage") * sim.firms.column("planned_workers")
         prices = sim.firms.column("offered_price")
         for row, firm_id in enumerate(sim.firms.ids):
@@ -161,7 +167,10 @@ class Finance:
                 continue
             expected_income = money(
                 Decimal(
-                    str(max(wages[row], prices[row] * max(sim.production_targets[row], 1.0)) * 52)
+                    str(
+                        max(wages[row], prices[row] * max(sim.production_targets[row], 1.0))
+                        * periods
+                    )
                 )
             )
             self.request_credit(
@@ -188,7 +197,7 @@ class Finance:
                     Decimal(0),
                 )
             )
-            expected_weekly_income = money(str(max(0.0, float(expected_income[row]))))
+            period_income = money(str(max(0.0, float(expected_income[row]))))
             contract = sim.employment.get(person)
             if contract is not None:
                 expected_contract_income = contract.wage
@@ -196,18 +205,16 @@ class Finance:
                     expected_contract_income *= Decimal(
                         str(1 - sim.config.government.labor_income_tax_rate)
                     )
-                expected_weekly_income = max(
-                    expected_weekly_income, money(expected_contract_income)
-                )
+                period_income = max(period_income, money(expected_contract_income))
             available = sim.ledger.available(deposit.asset)
-            shortfall = max(ZERO, primary_cost - available - expected_weekly_income)
+            shortfall = max(ZERO, primary_cost - available - period_income)
             if shortfall == ZERO:
                 continue
             self.request_credit(
                 f"primary:{sim.week}:{person}",
                 person,
                 shortfall,
-                annual_income=money(expected_weekly_income * 52),
+                annual_income=money(period_income * periods),
                 purpose="primary_needs",
             )
 
@@ -321,10 +328,11 @@ class Finance:
                     )
                 )
                 continue
-            interest = money(grant * weekly_rate(rate))
+            periods = sim.config.simulation.steps_per_year
+            interest = money(grant * period_rate(rate, periods))
             if (
                 interest > ZERO
-                and float(annual_income / Decimal(52)) / float(interest) < cfg.min_interest_coverage
+                and float(annual_income / periods) / float(interest) < cfg.min_interest_coverage
             ):
                 rejected_reasons.append("interest_coverage")
                 continue
@@ -460,11 +468,12 @@ class Finance:
         """Interessi sullo stock di apertura; nessun interesse sui nuovi utilizzi."""
         self.open_week()
         sim = self.sim
+        periods = sim.config.simulation.steps_per_year
         for loan_id, facility in list(self.cb_loans.items()):
             if facility.status == "closed" or facility.due_week > sim.week:
                 continue
             reserve = sim.reserves[facility.bank_id]
-            interest = money(facility.principal * weekly_rate(facility.annual_rate))
+            interest = money(facility.principal * period_rate(facility.annual_rate, periods))
             due = money(facility.principal + max(interest, ZERO))
             if sim.ledger.available(reserve.asset) < due:
                 # Il rinnovo è esplicito e non nasconde gli interessi non pagati.
@@ -516,8 +525,9 @@ class Finance:
             sim.ledger.release(f"collateral:{loan_id}")
             self.cb_loans[loan_id] = facility.model_copy(update={"status": "closed"})
         deposit_rate = sim.config.banks.deposit_rate_pass_through * self.policy.reserve_rate
+        deposit_interest_rate = period_rate(deposit_rate, periods)
         for owner, dep in sim.deposits.items():
-            due = money(sim.ledger.balance(dep.asset) * weekly_rate(deposit_rate))
+            due = money(sim.ledger.balance(dep.asset) * deposit_interest_rate)
             if due == ZERO:
                 continue
             owner_income = Account(
@@ -550,8 +560,9 @@ class Finance:
                 ),
             )
             self.flows["deposit_interest"] += due
+        reserve_interest_rate = period_rate(self.policy.reserve_rate, periods)
         for bank, reserve in sim.reserves.items():
-            due = money(sim.ledger.balance(reserve.asset) * weekly_rate(self.policy.reserve_rate))
+            due = money(sim.ledger.balance(reserve.asset) * reserve_interest_rate)
             if due == ZERO:
                 continue
             if due < ZERO and sim.ledger.available(reserve.asset) < -due:
@@ -587,7 +598,7 @@ class Finance:
             if loan.status not in {"performing", "arrears"} or sim.week < loan.interest_from_week:
                 continue
             principal = sim.ledger.balance(loan.debt_account)
-            current = money(principal * weekly_rate(loan.annual_rate))
+            current = money(principal * period_rate(loan.annual_rate, periods))
             due = money(current + loan.arrears)
             if due <= ZERO:
                 continue  # tassi prestiti negativi non sono offerti dalla formula D1

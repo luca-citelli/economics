@@ -69,7 +69,11 @@ def initialize(config: Config) -> InitialState:
         person_ids,
         bank_id=person_banks,
         employer_id=np.full(n, NO_ID),
-        age_weeks=r.integers(pc.adult_age_min_years * 52, pc.adult_age_max_years * 52 + 1, n),
+        age_weeks=r.integers(
+            pc.adult_age_min_years * config.simulation.steps_per_year,
+            pc.adult_age_max_years * config.simulation.steps_per_year + 1,
+            n,
+        ),
         active=np.ones(n, dtype=bool),
         saving_propensity=r.uniform(pc.propensity_min, pc.propensity_max, n),
         risk_propensity=r.uniform(pc.propensity_min, pc.propensity_max, n),
@@ -284,7 +288,7 @@ def initialize(config: Config) -> InitialState:
         face_value=public_debt,
         issue_price=money(1),
         issued_week=0,
-        maturity_week=52,
+        maturity_week=config.government.bond_maturity_weeks,
         asset_account=bond_asset,
         liability_account=bond_debt,
     )

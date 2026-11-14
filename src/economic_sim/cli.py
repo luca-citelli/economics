@@ -21,14 +21,21 @@ def main(argv=None):
     )
     validate = subparsers.add_parser("validate", help="Valida scenario e catalogo")
     validate.add_argument("config", type=Path)
-    init = subparsers.add_parser("init", help="Costruisce e verifica lo stato della settimana 0")
+    init = subparsers.add_parser("init", help="Costruisce e verifica lo stato iniziale")
     init.add_argument("config", type=Path)
     init.add_argument("--output", type=Path, help="Riepilogo JSON con bilanci e registro fisico")
-    run = subparsers.add_parser("run", help="Esegue N settimane del profilo incrementale")
+    run = subparsers.add_parser("run", help="Esegue N mesi del profilo incrementale")
     run.add_argument("config", type=Path)
     run.add_argument("--steps", type=int, required=True)
     run.add_argument("--csv", type=Path, required=True)
     run.add_argument("--output", type=Path, help="Metriche finali, checksum e fasi JSON")
+    for action in (validate, init, run):
+        action.add_argument(
+            "--step-unit",
+            choices=("month", "week"),
+            default="month",
+            help="Cadenza del run (default: month; week per gli scenari storici)",
+        )
     migrate = subparsers.add_parser(
         "migrate-checkpoint", help="Converte un checkpoint v1 del motore 0.7.0 in un nuovo file v2"
     )
@@ -54,7 +61,7 @@ def main(argv=None):
             fingerprint = migrate_checkpoint(args.source, args.destination)
             print(f"Checkpoint v2 scritto in {args.destination}. Checksum: {fingerprint}")
             return 0
-        config = load_config(args.config)
+        config = load_config(args.config, step_unit=args.step_unit)
         if args.command == "validate":
             print(f"Configurazione valida: 11 prodotti, profilo {config.execution.profile}.")
             return 0
@@ -86,7 +93,8 @@ def main(argv=None):
                     json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                     encoding="utf-8",
                 )
-            print(f"{sim.week} settimane verificate; CSV: {args.csv}")
+            period = "mesi verificati" if args.step_unit == "month" else "settimane verificate"
+            print(f"{sim.week} {period}. CSV: {args.csv}")
             return 0
         summary = sim.diagnostic_summary()
         if args.output:
@@ -97,7 +105,8 @@ def main(argv=None):
             )
         else:
             print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
-        print(f"Settimana 0 verificata. Checksum: {sim.economic_checksum()}", file=sys.stderr)
+        period = "Mese" if args.step_unit == "month" else "Settimana"
+        print(f"{period} 0. Checksum: {sim.economic_checksum()}", file=sys.stderr)
         return 0
     except (ValueError, OSError, yaml.YAMLError) as exc:
         print(f"Errore: {exc}", file=sys.stderr)

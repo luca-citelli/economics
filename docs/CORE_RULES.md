@@ -19,9 +19,9 @@ Questo riepilogo è normativo per il workflow e sintetico per l'economia; i dett
 
 ## Tempo
 
-- 1 step = 1 settimana; 52 settimane = anno del modello. La velocità modifica solo il ritmo di esecuzione.
-- Pausa termina al massimo lo step in corso; +N è interrompibile. Nessuna settimana saltata e nessuna mutazione economica concorrente.
-- Politiche applicate al primo confine futuro disponibile; comunicare la settimana assegnata. Comandi idempotenti con ID e sequenza server.
+- Le nuove partite usano 1 mese per step e 12 mesi per anno. I run settimanali storici continuano con 52 step per anno. La velocità modifica solo il ritmo di esecuzione.
+- Pausa termina al massimo lo step in corso; +N è interrompibile. Nessuno step saltato e nessuna mutazione economica concorrente.
+- Politiche applicate al primo confine futuro disponibile; comunicare il periodo assegnato. Comandi idempotenti con ID e sequenza server.
 - Step atomico: validare e pubblicare solo a fine step; rollback di stato e RNG su errore software. Crisi economica terminale e errore software sono distinti.
 - Stesso seed/config/versione/comandi economici produce gli stessi risultati a velocità diverse e dopo checkpoint/ripresa.
 
@@ -33,13 +33,13 @@ Questo riepilogo è normativo per il workflow e sintetico per l'economia; i dett
 - Pagamento e consegna atomici; fondi/inventari vincolati non spendibili due volte. Recuperi da liquidazione solo se realmente realizzati o trasferiti in natura con scrittura.
 - Svalutazioni, capitale delle banche, quote degli azionisti e perdite dei depositanti devono riconciliarsi. Rifinanziamento non equivale a ricapitalizzazione.
 - Non correggere uno sbilancio con denaro gratuito o azzeramenti silenziosi. Patrimonio negativo può esistere e richiede trattamento esplicito.
-- Stock a fine settimana, flussi settimanali, tassi annui effettivi convertiti con `(1+r_a)**(1/52)-1`. I nuovi prestiti maturano interessi dalla settimana successiva.
+- Stock a fine periodo, flussi per step, tassi annui effettivi convertiti con `(1+r_a)**(1/P)-1`, con `P` pari agli step per anno. I nuovi prestiti maturano interessi dallo step successivo.
 
 ## Mercati e sequenza
 
 - Sette prodotti finali: cibo, energia domestica, mobilità, abbigliamento, intrattenimento, viaggi, lusso. Tre risorse: energia all'ingrosso, materiali, metalli. Un bene capitale aggregato.
 - Primari/secondari sono famiglie di mercati, non beni perfettamente sostituibili. Ogni mercato ha offerta, domanda, prezzo, matching, settlement e statistiche di mancata esecuzione.
-- Salari emergono dal matching; credito da offerte e vincoli; bond zero coupon 52 settimane e nuove quote da aste primarie uniformi. Nessun rendimento pubblico fisso imposto.
+- Salari emergono dal matching; credito da offerte e vincoli; bond zero coupon a un anno e nuove quote da aste primarie uniformi. Nessun rendimento pubblico fisso imposto.
 - La produzione usa lavoro pagabile, capitale e input fisici. Estrattive non energetiche usano energia già in scorta; energia acquistata in t serve da t+1. Capitale acquistato in t diventa produttivo da t+1.
 - Ordine normativo: apertura/politiche → servizio finanziario → Tesoro → piani/credito → lavoro/salari → estrazione → risorse → produzione → beni finali → investimenti → chiusura operativa → crisi → risultati/distribuzioni → commit. Dettagli in riferimento §10.
 - Durante l'implementazione incrementale, le fasi non ancora realizzate sono esplicitamente disattivate nei profili di test; non sostituirle con denaro, scambi o dati impliciti. D1 richiede tutte le fasi attive pertinenti.

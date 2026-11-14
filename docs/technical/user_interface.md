@@ -12,13 +12,13 @@ L'utente sceglie scenario, seed, popolazione, numero di banche e intensità degl
 2. **Strumenti della banca centrale:** modificabili durante la partita.
 3. **Strumenti sperimentali:** shock di energia, produttività o politica fiscale, separati dal ruolo ordinario e chiaramente etichettati.
 
-Una nuova simulazione inizia in pausa alla settimana 0. Non eseguire settimane nascoste. Un eventuale periodo di assestamento è esplicito, numerato e conservato nello storico.
+Una nuova simulazione inizia in pausa al mese 0. Il caricamento mostra la cadenza del checkpoint. Un eventuale periodo di assestamento è esplicito, numerato e conservato nello storico.
 
 ### 4.2 Schermate D1
 
 | Schermata | Contenuti |
 |---|---|
-| Quadro generale | Settimana, stato, inflazione, produzione reale, disoccupazione, depositi, credito, soddisfazione dei bisogni |
+| Quadro generale | Periodo, stato, inflazione, produzione reale, disoccupazione, depositi, credito, soddisfazione dei bisogni |
 | Banca centrale | Strumenti, valori attivi e programmati, bilancio, riserve, rifinanziamenti, storico decisioni |
 | Mercati | Prezzi e volumi per prodotto, domanda finanziabile, domanda insoddisfatta, scorte, salari, tassi e risultati delle aste |
 | Banche e finanza | Capitale, liquidità, prestiti, default, rendimenti del debito pubblico, emissioni societarie |

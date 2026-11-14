@@ -5,8 +5,18 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, model_validator
 
-from economic_sim.config import Amount, Fraction, Nonnegative, Positive, Price, Rate, StrictModel
+from economic_sim.config import (
+    Amount,
+    Fraction,
+    Nonnegative,
+    Positive,
+    Price,
+    Rate,
+    StepUnit,
+    StrictModel,
+)
 from economic_sim.money import money
+from economic_sim.time_units import MONTHS_PER_YEAR, WEEKS_PER_YEAR
 
 Identifier = Annotated[str, Field(min_length=1)]
 Week = Annotated[int, Field(ge=0)]
@@ -41,7 +51,7 @@ class Loan(StrictModel):
             self.interest_from_week != self.originated_week + 1
             or self.next_review_week < self.interest_from_week
         ):
-            raise ValueError("Interessi/revisione soltanto dalla settimana successiva")
+            raise ValueError("Interessi/revisione soltanto dallo step successivo")
         return self
 
 
@@ -83,8 +93,8 @@ class Bond(StrictModel):
 
     @model_validator(mode="after")
     def maturity(self):
-        if self.maturity_week != self.issued_week + 52:
-            raise ValueError("I bond D1 durano 52 settimane")
+        if self.maturity_week - self.issued_week not in (MONTHS_PER_YEAR, WEEKS_PER_YEAR):
+            raise ValueError("I bond D1 durano un anno del modello")
         return self
 
 
@@ -178,6 +188,7 @@ class Snapshot(StrictModel):
     schema_version: Literal[1]
     engine_version: str
     run_id: Identifier
+    step_unit: StepUnit
     week: Week
     state_version: Annotated[int, Field(ge=0)]
     status: Literal["PAUSED", "ERROR", "TERMINATED"]

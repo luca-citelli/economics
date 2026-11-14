@@ -109,7 +109,7 @@ def create_app(project_dir: str | Path | None = None):
     @app.post("/api/runs")
     def create_run(body: CreateRun):
         try:
-            config = load_config(_safe_path(body.config_path, CONFIGS, ".yaml"))
+            config = load_config(_safe_path(body.config_path, CONFIGS, ".yaml"), step_unit="month")
             changes = body.model_dump(exclude_none=True, exclude={"schema_version", "config_path"})
             if changes:
                 data = config.model_dump()
@@ -134,21 +134,33 @@ def create_app(project_dir: str | Path | None = None):
         from_week: Annotated[int, Query(ge=1)] = 1,
         to_week: Annotated[int | None, Query(ge=1)] = None,
     ):
-        if to_week is not None and to_week < from_week:
-            raise ValueError("to_week precede from_week")
-        return {"schema_version": 1, "rows": _runner(run_id).metrics(from_week, to_week)}
+        return _runner(run_id).history_page(from_week, to_week)
 
     @app.get("/api/runs/{run_id}/event-history")
-    def event_history(run_id: str):
-        return {"schema_version": 1, "rows": _runner(run_id).event_history()}
+    def event_history(
+        run_id: str,
+        from_week: Annotated[int, Query(ge=1)] = 1,
+        to_week: Annotated[int | None, Query(ge=1)] = None,
+    ):
+        return _runner(run_id).history_page(from_week, to_week, events=True)
 
     @app.get("/api/runs/{run_id}/markets/{market_id}")
-    def market(run_id: str, market_id: str):
-        snapshot = _runner(run_id).snapshot()
-        for row in snapshot["markets"]:
-            if row["market_id"] == market_id:
-                return {"schema_version": 1, "week": snapshot["week"], "market": row}
-        raise HTTPException(404, detail="Mercato non presente nell'ultimo snapshot")
+    def market(
+        run_id: str,
+        market_id: str,
+        state_version: Annotated[int | None, Query(ge=0)] = None,
+        trade_limit: Annotated[int | None, Query(ge=1, le=200)] = None,
+        include_offers: bool = True,
+    ):
+        try:
+            return _runner(run_id).market(
+                market_id,
+                state_version=state_version,
+                trade_limit=trade_limit,
+                include_offers=include_offers,
+            )
+        except KeyError as exc:
+            raise HTTPException(404, detail="Mercato non presente nell'ultimo snapshot") from exc
 
     @app.get("/api/runs/{run_id}/agents/{agent_id}")
     def agent(
@@ -156,9 +168,10 @@ def create_app(project_dir: str | Path | None = None):
         agent_id: int,
         offset: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        state_version: Annotated[int | None, Query(ge=0)] = None,
     ):
         try:
-            return {"schema_version": 1, **_runner(run_id).agent(agent_id, offset, limit)}
+            return _runner(run_id).agent(agent_id, offset, limit, state_version=state_version)
         except KeyError as exc:
             raise HTTPException(404, detail="Agente non trovato") from exc
 
@@ -194,29 +207,40 @@ def create_app(project_dir: str | Path | None = None):
             return
         await socket.accept()
         runner.connect()
-        try:
+
+        async def send_updates():
             snapshot = runner.snapshot()
             await socket.send_json(snapshot)
             sequence = snapshot["sequence_number"]
-            while True:
-                update = await asyncio.to_thread(runner.wait_event, sequence)
-                if update["sequence_number"] > sequence:
-                    await asyncio.sleep(1.0 / runner.sim.config.runtime.max_ui_updates_per_second)
-                    update = runner.snapshot()
-                    await socket.send_json(update)
-                    sequence = update["sequence_number"]
-                else:
-                    # Un receive non bloccante rileva la chiusura anche senza nuovi eventi.
-                    try:
-                        message = await asyncio.wait_for(socket.receive(), timeout=0.01)
-                        if message["type"] == "websocket.disconnect":
-                            break
-                    except TimeoutError:
-                        pass
+            interval = 1.0 / runner.sim.config.runtime.max_ui_updates_per_second
+            while not runner.closed:
+                if not await asyncio.to_thread(runner.wait_change, sequence):
+                    continue
+                if runner.closed:
+                    break
+                await asyncio.sleep(interval)
+                update = runner.snapshot()
+                await socket.send_json(update)
+                sequence = update["sequence_number"]
+            await socket.close(code=4404)
+
+        async def receive_until_disconnect():
+            while (await socket.receive())["type"] != "websocket.disconnect":
+                pass
+
+        sender = asyncio.create_task(send_updates())
+        receiver = asyncio.create_task(receive_until_disconnect())
+        try:
+            done, _ = await asyncio.wait((sender, receiver), return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                await task
         except (WebSocketDisconnect, RuntimeError, OSError):
             pass
         finally:
             runner.disconnect()
+            sender.cancel()
+            receiver.cancel()
+            await asyncio.gather(sender, receiver, return_exceptions=True)
 
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str):

@@ -12,11 +12,11 @@ Indice dei prezzi a paniere fisso per categoria `c`:
 
 `CPI_c,t = 100 × sum(p_i,t × q_i,0) / sum(p_i,0 × q_i,0)`.
 
-Paniere di riferimento configurato e congelato alla settimana 0; prezzi iniziali dalle offerte iniziali esplicitamente marcate. Se manca un prezzo transato, usare per il solo indice l'ultimo prezzo valido (inizialmente quello di offerta) e mostrare quota del paniere imputata e anzianità del prezzo. Non confondere assenza di scambi con inflazione zero certa.
+Paniere di riferimento configurato e congelato al periodo 0; prezzi iniziali dalle offerte iniziali esplicitamente marcate. Se manca un prezzo transato, usare per il solo indice l'ultimo prezzo valido (inizialmente quello di offerta) e mostrare quota del paniere imputata e anzianità del prezzo. Non confondere assenza di scambi con inflazione zero certa.
 
-- Inflazione settimanale: `CPI_t / CPI_(t−1) − 1`.
-- Inflazione annua osservata: `CPI_t / CPI_(t−52) − 1`, disponibile dalla settimana 52.
-- Annualizzazione di una variazione settimanale, se mostrata: `(CPI_t / CPI_(t−1))^52 − 1`, etichettata separatamente perché volatile.
+- Inflazione di periodo = `CPI_t / CPI_(t−1) − 1`.
+- Inflazione annua osservata: `CPI_t / CPI_(t−P) − 1`, disponibile dal periodo `P`, pari a 12 mesi nelle nuove partite.
+- Annualizzazione di una variazione di periodo = `(CPI_t / CPI_(t−1))^P − 1`. La serie ha una chiave dedicata.
 
 Prezzi aggregati possono risentire del mix qualità/fornitori: la qualità è fissa per impresa nel D1, ma cambia il mix delle vendite. Non chiamare questo indice un CPI ufficiale corretto edonicamente.
 
@@ -25,10 +25,10 @@ Prezzi aggregati possono risentire del mix qualità/fornitori: la qualità è fi
 - Produzione fisica per prodotto e utilizzo di capacità.
 - PIL nominale operativo: somma del valore aggiunto dei settori produttivi, con inventari e produzione capitale registrati; servizi finanziari imputati esclusi nel D1, convenzione dichiarata.
 - Controllo dal lato spesa: `C + I + G + variazione_scorte`, includendo le scorte intermedie e finali una sola volta, escludendo rivalutazioni/perdite di possesso. Non sommare semplicemente tutte le vendite fra imprese.
-- Produzione/PIL reale a prezzi base con output e input valutati ai prezzi della settimana 0; non sommare unità eterogenee di cibo ed energia.
+- Produzione/PIL reale a prezzi base con output e input valutati ai prezzi del periodo 0; non sommare unità eterogenee di cibo ed energia.
 - Investimento reale = acquisti di capitale; sottoscrizioni di bond/azioni escluse dal PIL.
 - Entrate fiscali, spesa pubblica, interessi maturati, deficit di competenza, saldo di cassa, debito nominale/contabile, emissioni e rimborsi.
-- Debito/PIL usa 52 settimane di PIL; prima di allora è `N/D` oppure una stima annualizzata chiaramente etichettata.
+- Debito/PIL usa un anno di PIL concluso. È `N/D` finché la finestra è incompleta o se il PIL della finestra è non positivo.
 
 Valorizzazione e bridge fra costo degli inventari e valutazione statistica devono essere documentati: eventuali discrepanze fra PIL produzione/spesa sono esposte, non nascoste con una voce residua arbitraria.
 
@@ -45,4 +45,6 @@ Valorizzazione e bridge fra costo degli inventari e valutazione statistica devon
 - Imprese: ricavi, margini, capacità, inventari, qualità media venduta, investimenti, quote e dividendi.
 - Concentrazione per prodotto: HHI calcolato sulle quote di ricavi; `N/D` se nessuna vendita.
 
-Ogni metrica definisce tipo, unità, aggregazione, stock/flusso, frequenza, denominatore, trattamento dei mancanti e versione della definizione nel [dizionario dati T08](t08_metric_dictionary.md). Le definizioni operative dell'export CSV e degli snapshot fanno riferimento a quel dizionario; le regole generali di questo modulo restano il vincolo normativo.
+Il [dizionario T08](t08_metric_dictionary.md) definisce tipi, unità, aggregazioni,
+denominatori e mancanti per il profilo settimanale. Per le partite mensili si
+applicano le unità e le chiavi del [contratto T12](t12_publication.md).

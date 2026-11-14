@@ -111,9 +111,9 @@ def test_batch_pause_finishes_only_current_step(small_config):
     sim = Simulation.from_config(small_config)
     original = sim.step
 
-    def slow_step():
+    def slow_step(**callbacks):
         time.sleep(0.2)
-        return original()
+        return original(**callbacks)
 
     sim.step = slow_step
     runner = Runner(sim)
@@ -172,7 +172,17 @@ def test_distinct_one_time_orders_keep_individual_price_limits(small_config):
             Command("bond-b", "bond_purchase", effective_week=1, budget="2", max_price="0.9")
         )
         assert a["server_sequence"] + 1 == b["server_sequence"]
-        assert len(sim.treasury.pending_cb_orders[1]) == 2
+        original = sim.treasury.run
+        observed = []
+
+        def inspect_orders():
+            observed.extend(sim.treasury.pending_cb_orders[1])
+            return original()
+
+        sim.treasury.run = inspect_orders
+        runner.command(Command("execute", "step"))
+        assert wait_week(runner, 1)["status"] == "PAUSED"
+        assert observed == [(money(2), money(1)), (money(2), money("0.9"))]
         price, allocation, _ = clear_bond_auction(
             4,
             [

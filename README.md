@@ -1,6 +1,9 @@
 # economics — laboratorio economico locale
 
-Motore **0.8.0**, documentazione del modello 3.2. **D1 0.7.0 consegnato e verificato su Windows** il 2 novembre 2026. Limiti e prove nel [report T09](docs/reports/T09.md). Il giocatore controlla la banca centrale di un’economia chiusa: persone, imprese e banche scambiano beni, lavoro, credito, bond e nuove quote. Prezzi, salari e rendimenti derivano dalle scelte e dagli scambi del motore.
+Il motore **0.9.0** usa step mensili nelle nuove partite. Il giocatore controlla
+la banca centrale di un’economia chiusa in cui persone, imprese e banche
+scambiano beni, lavoro, credito, bond e nuove quote. Prezzi, salari e rendimenti
+derivano dalle scelte e dagli scambi del motore. [Report T12](docs/reports/T12.md)
 
 ## Installazione per l’uso
 
@@ -39,16 +42,18 @@ Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. La simulaz
 
 ## Prima partita, salvataggi ed export
 
-1. Scegliere **Baseline calibrata T08**, seed 42, 1.000 persone e 3 banche. La partita parte alla settimana 0, in pausa. Gli scenari T05 sono diagnostici e non calibrati come baseline.
-2. Usare +1, +N oppure Avvia. Ogni step è una settimana; 52 settimane sono un anno del modello. Velocità e massima velocità cambiano il ritmo, senza saltare settimane. La velocità richiesta non è garantita.
-3. Nel pannello BC inserire i tassi annuali in frazione (`0.03` = 3%), modificare la bozza e premere Applica. Il server comunica la prima settimana disponibile; il pannello distingue politica pendente e attiva.
+1. Scegliere **Baseline mensile (da T08)**, seed 42, 1.000 persone e 3 banche. La partita parte dal mese 0, in pausa.
+2. Usare +1, +N oppure Avvia. Ogni step esegue un ciclo economico mensile. Dodici mesi formano un anno del modello. La velocità effettiva include la pubblicazione dei risultati.
+3. Nel pannello BC inserire i tassi annuali in frazione (`0.03` = 3%), modificare la bozza e premere Applica. Il server comunica il mese assegnato e il pannello mostra separatamente la politica pendente e quella attiva.
 4. Premere Pausa e attendere `PAUSED`. Nella sezione Eventi e file salvare il checkpoint, per esempio `partita`: il file è `runs/partita.json` nella cartella estratta. Conservare una copia dei propri salvataggi.
 5. Dopo il riavvio caricare lo stesso checkpoint dalla schermata iniziale. Il caricamento crea un nuovo run in pausa, conservando stato economico, RNG, storico e comandi pendenti.
-6. Esporta CSV completo scarica tutte le settimane concluse, anche quando il grafico salta aggiornamenti.
+6. Esporta CSV completo scarica tutti i periodi conclusi. Le due schede recuperano autonomamente gli intervalli mancanti nei grafici e negli eventi.
 
 Una sola simulazione è attiva per processo. Due schede condividono il run; chiudere tutti i client richiede pausa al confine successivo. Creare o caricare un run sostituisce quello in memoria, senza cancellare i checkpoint.
 
-I salvataggi correnti usano **checkpoint v2, motore 0.8.0, layout 2**.
+I salvataggi correnti usano **checkpoint v2, motore 0.9.0, layout 2**.
+I checkpoint v2 settimanali del motore 0.8.0 si aprono direttamente e
+continuano a settimane. L'interfaccia mostra l'unità del salvataggio.
 Per convertire un salvataggio v1 del motore 0.7.0 in PowerShell, dalla radice del progetto:
 
 ```powershell
@@ -67,9 +72,11 @@ Il tasso sulle riserve remunera le riserve bancarie; il rifinanziamento concede 
 
 Fiscalità e shock reali appartengono agli scenari, separati dagli strumenti BC. Il D1 mantiene popolazione e imprese costanti; demografia, nuove imprese, mercati secondari, confronti affiancati e ricapitalizzazione pubblica sono estensioni D2/D3. Nessun controllo nominale rappresenta queste funzioni come disponibili.
 
-La baseline T08 a seed 42 completa 260 settimane con invarianti e soddisfazione primaria minima 0,934. Non è una garanzia per ogni seed, scala o orizzonte. La contabilità coerente non costituisce validazione empirica. T05 e diversi candidati collassano economicamente; gli stress bancari sono prove contabili, non previsioni.
-
-T08 misura 625,65 s per 1.000 persone/260 settimane, mediana 2,398 s/step, p95 3,198 s e picco 6,69 GB. Il target indicativo di una settimana/s non è raggiunto; la pubblicazione dello snapshot può introdurre latenza di secondi. Il benchmark 10.000/52 richiede 13,73 GB, mediana 22,70 s/step: non è un preset interattivo. Nessuna promessa per 100.000 persone. Dettagli e comandi riproducibili nel [report T08](docs/reports/T08.md).
+La baseline mensile di T12 è una conversione della configurazione T08. Il run
+con seed 42 e 1.000 persone completa 12 mesi con invarianti contabili e
+soddisfazione primaria minima del 67,7%. Le prove di calibrazione a cinque anni,
+su più seed e scale, sono pianificate per T16–T17. Le misure settimanali restano
+documentate nel [report T08](docs/reports/T08.md).
 
 ## CLI e API
 
@@ -77,14 +84,21 @@ Dalla radice, in PowerShell, con l’ambiente installato:
 
 ```powershell
 .venv/Scripts/python.exe -m economic_sim.cli validate configs/t08-calibrated.yaml
-.venv/Scripts/python.exe -m economic_sim.cli init configs/t08-calibrated.yaml --output runs/week0.json
-.venv/Scripts/python.exe -m economic_sim.cli run configs/t08-calibrated.yaml --steps 260 --csv runs/base-260.csv --output runs/base-260.json
+.venv/Scripts/python.exe -m economic_sim.cli init configs/t08-calibrated.yaml --output runs/month0.json
+.venv/Scripts/python.exe -m economic_sim.cli run configs/t08-calibrated.yaml --steps 12 --csv runs/base-12m.csv --output runs/base-12m.json
 .venv/Scripts/python.exe -m economic_sim.cli serve --project-dir . --port 8000
 ```
 
-Su macOS/Linux sostituire `.venv/Scripts/python.exe` con `.venv/bin/python`. La CLI `run` è sincrona e autonoma; pausa e salvataggio/ripresa interattivi passano dal runner API/UI. `validate` controlla scenario/catalogo; gli errori di configurazione danno exit code 2. `TERMINATED` indica una crisi economica prevista; `ERROR` indica un errore software con rollback e diagnosi.
+Su macOS/Linux sostituire `.venv/Scripts/python.exe` con `.venv/bin/python`.
+La CLI `run` è sincrona. Usare `--step-unit week` per riprodurre i run
+settimanali di T08. `validate` controlla scenario/catalogo e restituisce
+exit code 2 per una configurazione invalida. `TERMINATED` indica una crisi
+economica prevista. `ERROR` indica un errore software con rollback e diagnosi.
 
-`serve --project-dir PATH` sceglie la directory che contiene `configs/` e `runs/`; il default è la directory corrente. Gli asset vengono dal package installato. Non avviare più worker sullo stesso servizio. I contratti HTTP, i comandi idempotenti e le restrizioni sui percorsi sono nei [contratti API](docs/technical/t06_contracts.md). La documentazione interattiva è disponibile su `/docs` del server locale.
+`serve --project-dir PATH` sceglie la directory che contiene `configs/` e
+`runs/`. Il default è la directory corrente. Gli asset vengono dal package
+installato. La documentazione interattiva è disponibile su `/docs` del server
+locale. [Contratti HTTP](docs/technical/api_contracts.md)
 
 ## Sviluppo e build
 
@@ -135,11 +149,11 @@ Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili c
 ## Diagnostica prestazioni e lavoro (T10)
 
 Il [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md) copre prestazioni,
-calibrazione e scala verso 10.000/100.000 persone. T10 misura la baseline attuale;
-le ottimizzazioni e la nuova calibrazione sono milestone successive.
-Il [report T10](docs/reports/T10.md) conserva le misure di riferimento.
-T11 misura separatamente la costruzione dello snapshot con il checksum v2.
-[Report T11](docs/reports/T11.md)
+calibrazione e scala verso 10.000/100.000 persone. La sonda usa per default il
+calendario settimanale di T10. Per misurare lo scenario mensile usare
+`--step-unit month --steps N`. I report documentano le misure originali
+e la pubblicazione di T12. [T10](docs/reports/T10.md), [T11](docs/reports/T11.md),
+[T12](docs/reports/T12.md)
 
 Dalla radice, con le dipendenze di sviluppo installate:
 

@@ -1,5 +1,6 @@
 """Configurazione rigorosa dei profili di apertura e di economia reale T02."""
 
+import math
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Literal, get_args, get_origin
@@ -8,6 +9,7 @@ import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 from economic_sim.money import money, money_context
+from economic_sim.time_units import MONTHS_PER_YEAR, WEEKS_PER_YEAR
 
 Amount = Annotated[Decimal, BeforeValidator(money), Field(ge=0)]
 Price = Annotated[Decimal, BeforeValidator(money), Field(gt=0)]
@@ -15,6 +17,7 @@ Fraction = Annotated[float, Field(ge=0, le=1)]
 Positive = Annotated[float, Field(gt=0)]
 Nonnegative = Annotated[float, Field(ge=0)]
 Rate = Annotated[float, Field(gt=-1)]
+StepUnit = Literal["week", "month"]
 
 PRODUCTS = (
     "food",
@@ -72,7 +75,7 @@ class StrictModel(BaseModel):
 
 class SimulationConfig(StrictModel):
     seed: Annotated[int, Field(ge=0, lt=2**63)]
-    step_unit: Literal["week"]
+    step_unit: StepUnit
     weeks_per_year: Literal[52]
     initial_population: Annotated[int, Field(ge=1, le=1_000_000)]
     initial_banks: Annotated[int, Field(ge=2, le=1000)]
@@ -81,6 +84,10 @@ class SimulationConfig(StrictModel):
     government_count: Literal[1]
     central_bank_count: Literal[1]
     currency: Literal["UM"]
+
+    @property
+    def steps_per_year(self):
+        return MONTHS_PER_YEAR if self.step_unit == "month" else WEEKS_PER_YEAR
 
 
 class RuntimeConfig(StrictModel):
@@ -212,7 +219,7 @@ class CentralBankConfig(StrictModel):
 class GovernmentConfig(StrictModel):
     labor_income_tax_rate: Fraction
     profit_tax_rate: Fraction
-    bond_maturity_weeks: Literal[52]
+    bond_maturity_weeks: Literal[12, 52]
     fiscal_policy_mode: Literal["fixed_nominal_budget"]
     initial_treasury_per_person: Amount
     weekly_budget_per_person: Amount
@@ -350,7 +357,10 @@ class Product(StrictModel):
             self.initial_capital * self.capacity_per_capital,
             self.productivity * self.initial_workers,
         )
-        if any(self.initial_inputs[p] < output * coeff for p, coeff in self.recipe.items()):
+        if any(
+            below_required(self.initial_inputs[p], output * coeff)
+            for p, coeff in self.recipe.items()
+        ):
             raise ValueError("Scorte di input insufficienti per avviare un ciclo produttivo")
         if kind == "resource" and self.natural_reserve < output:
             raise ValueError("Giacimento insufficiente all'avvio")
@@ -395,9 +405,9 @@ class Config(StrictModel):
     @model_validator(mode="after")
     @money_context
     def startup(self):
-        import math
-
         s = self.simulation
+        if self.government.bond_maturity_weeks != s.steps_per_year:
+            raise ValueError("I titoli pubblici devono avere scadenza a un anno del modello")
         if self.execution.profile == "real_economy":
             if self.real_economy is None:
                 raise ValueError("real_economy richiede parametri decisionali espliciti")
@@ -439,7 +449,7 @@ class Config(StrictModel):
                 p.productivity * math.ceil(p.initial_workers * self.firm_scale),
             )
             if any(
-                p.initial_inputs[name] * self.firm_scale < output * coefficient
+                below_required(p.initial_inputs[name] * self.firm_scale, output * coefficient)
                 for name, coefficient in p.recipe.items()
             ):
                 raise ValueError("Scorte insufficienti dopo il ridimensionamento della filiera")
@@ -488,9 +498,70 @@ def read_yaml(path: Path):
         return yaml.load(source, Loader=UniqueKeyLoader)
 
 
-def load_config(path: str | Path) -> Config:
+def below_required(available, required):
+    return available < required and not math.isclose(available, required, rel_tol=1e-12)
+
+
+@money_context
+def _monthly_parameters(scenario, catalog):
+    """Compile the weekly calibration values in the YAML to a single monthly cycle."""
+    factor = WEEKS_PER_YEAR / MONTHS_PER_YEAR
+    money_factor = Decimal(WEEKS_PER_YEAR) / MONTHS_PER_YEAR
+
+    def duration(weeks):
+        return max(1, math.ceil(weeks * MONTHS_PER_YEAR / WEEKS_PER_YEAR))
+
+    def cumulative_fraction(weekly):
+        return 1 - (1 - weekly) ** factor
+
+    cb, government = scenario["central_bank"], scenario["government"]
+    cb["weekly_bond_purchase_budget"] *= money_factor
+    government["bond_maturity_weeks"] = MONTHS_PER_YEAR
+    government["weekly_budget_per_person"] *= money_factor
+    government["cash_buffer_weeks"] /= factor
+    banks = scenario["banks"]
+    for key in ("review_weeks", "recall_notice_weeks", "arrears_grace_weeks"):
+        banks[key] = duration(banks[key])
+    people, opening = scenario["people"], scenario["opening"]
+    people["reservation_wage"] *= money_factor
+    people["liquidity_buffer_weeks"] /= factor
+    people["wealth_drawdown_rate"] = cumulative_fraction(people["wealth_drawdown_rate"])
+    opening["offered_wage"] *= money_factor
+    opening["firm_deposit"] *= money_factor
+    if real := scenario["real_economy"]:
+        real["wage_floor"] *= money_factor
+        real["contract_review_weeks"] = duration(real["contract_review_weeks"])
+        real["inventory_target_weeks"] /= factor
+        real["input_target_weeks"] = max(1.0, real["input_target_weeks"] / factor)
+        real["investment_buffer_weeks"] /= factor
+        real["luxury_utility_scale"] *= factor
+        for key in ("cost_smoothing", "reputation_smoothing", "reservation_decay"):
+            real[key] = cumulative_fraction(real[key])
+    if crisis := scenario["crisis_investment"]:
+        crisis["liquidation_weeks"] = duration(crisis["liquidation_weeks"])
+    for product in catalog["products"]:
+        for key in (
+            "need_mean",
+            "need_std",
+            "initial_output",
+            "productivity",
+            "capacity_per_capital",
+        ):
+            product[key] *= factor
+        for name in product["initial_inputs"]:
+            product["initial_inputs"][name] *= factor
+        product["depreciation"] = cumulative_fraction(product["depreciation"])
+
+
+def load_config(path: str | Path, *, step_unit: StepUnit | None = None) -> Config:
     path = Path(path)
     scenario = ScenarioFile.model_validate(read_yaml(path))
     catalog_path = path.parent / scenario.products_file
-    catalog = Catalog.model_validate(read_yaml(catalog_path))
-    return Config(**scenario.model_dump(exclude={"products_file"}), catalog=catalog)
+    catalog = Catalog.model_validate(read_yaml(catalog_path)).model_dump()
+    data = scenario.model_dump(exclude={"products_file"})
+    simulation = data["simulation"]
+    if step_unit is not None:
+        simulation["step_unit"] = step_unit
+    if simulation["step_unit"] == "month":
+        _monthly_parameters(data, catalog)
+    return Config(**data, catalog=catalog)

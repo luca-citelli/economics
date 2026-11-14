@@ -3,7 +3,7 @@ schema_version: 1
 products_file: products-t08.yaml
 simulation:
   seed: 42
-  step_unit: week
+  step_unit: month
   weeks_per_year: 52
   initial_population: 1000
   initial_banks: 3

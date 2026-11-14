@@ -48,7 +48,7 @@ def working_set_bytes():
 
 
 def config_for_seed(path, seed, population=None, companies=None):
-    data = load_config(path).model_dump()
+    data = load_config(path, step_unit="week").model_dump()
     reference_population = data["simulation"]["initial_population"]
     data["simulation"]["seed"] = seed
     if population is not None:

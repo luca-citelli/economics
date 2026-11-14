@@ -15,8 +15,9 @@ Le schede descrivono cosa implementare; i moduli collegati nelle letture descriv
 | [T09](T09.md) | Installazione e consegna |
 | [T10](T10.md) | Misure prestazionali e diagnostica del lavoro |
 | [T11](T11.md) | Impronte incrementali, checkpoint v2 e conversione v1 |
+| [T12](T12.md) | Pubblicazione, interfaccia e cadenza mensile |
 
-T12–T17 sono descritti nel [piano prestazioni e calibrazione](../docs/PERFORMANCE_CALIBRATION_PLAN.md);
-le loro schede saranno aperte prima dell'implementazione.
+Il [piano prestazioni e calibrazione](../docs/PERFORMANCE_CALIBRATION_PLAN.md)
+descrive T13–T17. Le schede saranno aperte all'avvio di ciascuna milestone.
 
 Leggere soltanto la scheda corrente e i suoi moduli. I file attesi sono destinazioni future, non codice già presente. Se una modifica tocca una contropartita o un contratto, ampliare la lettura ai moduli interessati. Dettagli in [READING_GUIDE](../docs/READING_GUIDE.md).

@@ -12,7 +12,7 @@ Il seguente è un **estratto illustrativo**, non un file di scenario completo. I
 schema_version: 1
 simulation:
   seed: 42
-  step_unit: week
+  step_unit: month
   weeks_per_year: 52
   initial_population: 1000
   initial_banks: 3
@@ -64,7 +64,13 @@ I valori non sono una calibrazione a Italia/eurozona né una normativa prudenzia
 
 Il bootstrap deve verificare che esistano imprese per tutti i prodotti necessari, scorte iniziali per avviare la filiera e sufficiente offerta di lavoro. Vietati fabbisogni di input impossibili da produrre o cicli privi di scorte iniziali.
 
-T01 ha implementato lo schema in `src/economic_sim/config.py` e gli scenari di apertura completi in `configs/base.yaml` / `configs/products.yaml`. Parametri, unità, scala, scelte di apertura e fasi ancora disattivate sono documentati nei [contratti T01](t01_contracts.md). L'estratto sopra resta illustrativo del D1, non è il profilo incrementale eseguibile.
+Lo schema 1 mantiene i parametri YAML quotati sulla base settimanale. Il
+loader prepara la configurazione effettiva per la cadenza scelta. Le chiavi
+storiche `weeks_per_year` e `bond_maturity_weeks` nei file di scenario indicano
+la base di origine. Le regole di conversione sono nel
+[contratto T12](t12_publication.md#calendario-e-conversione-degli-scenari).
+Gli scenari di apertura T01 sono in `configs/base.yaml` e
+`configs/products.yaml`, descritti nei [contratti T01](t01_contracts.md).
 
 ### Parametri tecnici numerici
 

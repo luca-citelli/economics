@@ -1,4 +1,4 @@
-"""Metriche settimanali derivate da scambi, stato fisico e ledger autorevole."""
+"""Metriche di periodo derivate da scambi, stato fisico e ledger autorevole."""
 
 import csv
 from collections import defaultdict
@@ -110,7 +110,11 @@ def collect(
     journal_start,
     start_rejections,
 ):
-    result = {"week": sim.week, **sim.monetary_metrics(), **labor}
+    result = {**sim.period_index(), **sim.monetary_metrics(), **labor}
+    periods = sim.config.simulation.steps_per_year
+    monthly = sim.config.simulation.step_unit == "month"
+    frequency = "monthly" if monthly else "weekly"
+    duration = "months" if monthly else "weeks"
     employed = int((sim.people.column("employer_id") != -1).sum())
     n = len(sim.people.ids)
     ratios = sim.people.column("satisfaction")
@@ -155,7 +159,7 @@ def collect(
                 ratios[:, :3].min(axis=1) < sim.config.real_economy.deprivation_threshold
             )
         ),
-        deprivation_weeks_mean=float(sim.people.column("deprivation_weeks").mean()),
+        **{f"deprivation_{duration}_mean": float(sim.people.column("deprivation_weeks").mean())},
         income_mean=float(income_values.mean()),
         income_median=float(np.median(income_values)),
         income_gross_mean=float(gross_income_values.mean()),
@@ -181,8 +185,10 @@ def collect(
         household_deposit_median=float(np.median(deposits)),
         credit_granted=credit_granted,
         principal_repaid=principal_repaid,
-        credit_rejections_weekly=sum(sim.finance.rejections.values())
-        - sum(start_rejections.values()),
+        **{
+            f"credit_rejections_{frequency}": sum(sim.finance.rejections.values())
+            - sum(start_rejections.values())
+        },
         loan_arrears=sum((loan.arrears for loan in sim.loans.values()), ZERO),
         new_loan_rate=(
             float(
@@ -225,7 +231,7 @@ def collect(
         "interest_coverage",
         "no_active_lender",
     ):
-        result[f"credit_rejections_{reason}_weekly"] = sim.finance.rejections.get(
+        result[f"credit_rejections_{reason}_{frequency}"] = sim.finance.rejections.get(
             reason, 0
         ) - start_rejections.get(reason, 0)
     previous_cpi = sim.cpi_history[-1]
@@ -292,12 +298,16 @@ def collect(
     weights = np.array([sim.config.real_economy.cpi_basket[p.name] for p in sim.products[:7]])
     base_cost = weights * sim.base_prices[:7]
     cpi = 100 * float(np.dot(weights, sim.cpi_prices) / base_cost.sum())
-    weekly_ratio = cpi / previous_cpi
+    period_ratio = cpi / previous_cpi
     result.update(
         cpi=cpi,
-        inflation_weekly=weekly_ratio - 1,
-        inflation_weekly_annualized=weekly_ratio**52 - 1,
-        inflation_annual=cpi / sim.cpi_history[sim.week - 52] - 1 if sim.week >= 52 else None,
+        **{
+            f"inflation_{frequency}": period_ratio - 1,
+            f"inflation_{frequency}_annualized": period_ratio**periods - 1,
+        },
+        inflation_annual=(
+            cpi / sim.cpi_history[sim.week - periods] - 1 if sim.week >= periods else None
+        ),
         cpi_imputed_share=float(base_cost[imputed].sum() / base_cost.sum()),
         cpi_max_price_age=int(sim.cpi_ages.max()),
     )
@@ -329,14 +339,18 @@ def collect(
     result["gdp_discrepancy"] = result["gdp_production"] - result["gdp_expenditure"]
     trailing_gdp = (
         sum(
-            (money(row["gdp_production"]) for row in sim.history[-51:] if "gdp_production" in row),
+            (
+                money(row["gdp_production"])
+                for row in sim.history[-(periods - 1) :]
+                if "gdp_production" in row
+            ),
             ZERO,
         )
         + result["gdp_production"]
     )
-    result["public_debt_to_gdp_52w"] = (
+    result[f"public_debt_to_gdp_{'12m' if monthly else '52w'}"] = (
         float(result["public_debt_face"] / trailing_gdp)
-        if sim.week >= 52 and trailing_gdp > ZERO
+        if sim.week >= periods and trailing_gdp > ZERO
         else None
     )
     result["gdp_real_base_prices"] = float(
@@ -357,7 +371,7 @@ def collect(
 
 def export_csv(sim, path):
     if not sim.history:
-        raise ValueError("Nessuna settimana conclusa da esportare")
+        raise ValueError("Nessuno step concluso da esportare")
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as target:

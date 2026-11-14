@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from economic_sim.api import create_app
 from economic_sim.cli import main
+from economic_sim.money import money
 
 
 def test_installed_app_uses_explicit_project_directory_and_confines_files(tmp_path, monkeypatch):
@@ -17,8 +18,9 @@ def test_installed_app_uses_explicit_project_directory_and_confines_files(tmp_pa
         assert response.status_code == 200
         snapshot = response.json()
         runner = app.state.service.current(snapshot["run_id"])
-        assert runner.sim.config.real_economy.wage_floor == 80
+        assert runner.sim.config.real_economy.wage_floor == money("346.666667")
         assert snapshot["week"] == 0 and snapshot["status"] == "PAUSED"
+        assert snapshot["step_unit"] == "month"
         assert client.get("/").status_code == 200
         for path in ("../outside.yaml", str(tmp_path / "outside.yaml"), "runs/other.yaml"):
             assert (

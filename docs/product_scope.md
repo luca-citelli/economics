@@ -26,7 +26,7 @@ D1 DEVE comprendere:
 | Area | Requisito |
 |---|---|
 | Esperienza | Webapp locale desktop, dashboard e pannello banca centrale |
-| Tempo | Pausa, +1 settimana, +N settimane, esecuzione continua e velocità configurabili |
+| Tempo | Pausa, +1 mese, +N mesi, esecuzione continua e velocità configurabili |
 | Agenti | Persone adulte, imprese finali/estrattive/beni capitali, banche, un Governo, una banca centrale |
 | Popolazione | Dimensione iniziale configurabile; popolazione costante nel D1 |
 | Bisogni | Primari prioritari, secondari eterogenei, lusso senza tetto fisico ma con budget finito |
@@ -37,8 +37,8 @@ D1 DEVE comprendere:
 | Governo | Tasse proporzionali, acquisti pubblici, emissioni, interessi e rimborso del debito |
 | Investimenti | Sottoscrizione di titoli pubblici e nuove quote di imprese esistenti; acquisto di beni capitali |
 | Crisi | Default imprese, perdite bancarie, distinzione liquidità/solvibilità, risoluzione bancaria semplificata |
-| Dati | Metriche settimanali, eventi, export CSV, salvataggio e ripresa deterministica |
-| Validazione | Test di transazioni, mercati, runner, API e percorso utente; scenario base eseguibile per 260 settimane |
+| Dati | Metriche mensili, eventi, export CSV, salvataggio e ripresa deterministica |
+| Validazione | Test di transazioni, mercati, runner, API e percorso utente; scenario base eseguibile per cinque anni del modello (60 mesi nella cadenza corrente) |
 
 Il D1 è già un progetto di dimensioni significative. La riduzione riguarda demografia e regimi alternativi, non l'eliminazione dei mercati richiesti.
 

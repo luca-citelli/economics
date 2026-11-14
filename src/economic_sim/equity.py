@@ -87,9 +87,10 @@ class EquityMarket:
     def bids_for(self, offer):
         sim, cfg = self.sim, self.sim.config.crisis_investment
         issue = sim.share_issues[f"shares:{offer.issuer_id}"]
-        history = self.profit_history.get(offer.issuer_id, ())
+        periods = sim.config.simulation.steps_per_year
+        history = self.profit_history.get(offer.issuer_id, ())[-periods:]
         expected_profit = (
-            max(ZERO, sum(history[-52:], ZERO)) * Decimal(str(52 / max(len(history[-52:]), 1)))
+            max(ZERO, sum(history, ZERO)) * Decimal(str(periods / len(history)))
             if history
             else ZERO
         )
@@ -294,7 +295,7 @@ class EquityMarket:
             weekly = cumulative - opening_profit.get(issuer, ZERO)
             history = self.profit_history.setdefault(issuer, [])
             history.append(weekly)
-            if len(history) > 52:
+            if len(history) > sim.config.simulation.steps_per_year:
                 del history[0]
             if weekly <= ZERO or cumulative <= ZERO:
                 continue

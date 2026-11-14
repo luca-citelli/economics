@@ -15,27 +15,27 @@ Documento normativo corrente (revisione 3.2). Riferimenti storici: §14. I numer
 7. Conversione depositi in quote: depositor asset, bank liability ed equity riconciliati; nessuna creazione di riserve.
 8. Aste con offerte insufficienti, pareggi, budget limitati, zero domanda, prezzo marginale, raccolta minima non raggiunta e maturità dei titoli.
 9. Sottoscrizioni societarie: denaro trasferito, quote emesse, diluizione e dividendi corretti.
-10. Distinzione prezzi offerti/transati; settimana senza vendite, CPI con imputazioni e anno non ancora disponibile.
+10. Distinzione prezzi offerti/transati; periodo senza vendite, CPI con imputazioni e anno non ancora disponibile.
 
 Questi test verificano identità e casi limite; non devono essere semplici copie della formula implementata.
 
 ### 14.2 Test del tempo e dell'applicazione
 
-- Stesso seed e comandi alle stesse settimane: risultati economici identici in manuale, batch e automatico a velocità diverse.
+- Stesso seed e comandi agli stessi confini di step: risultati economici identici in manuale, batch e automatico a velocità diverse.
 - Confronto 100 step continui con 40 step + salvataggio/caricamento + 60 step: stesso checksum economico, escludendo ID del nuovo run e metadati di esecuzione.
 - Comando duplicato, richieste simultanee, pausa durante uno step, velocità cambiata mentre si esegue, riconnessione WebSocket: nessun doppio step o aggiornamento parziale.
 - Un errore iniettato a metà step lascia il checkpoint precedente invariato e rende visibile `ERROR`.
 - Un default sovrano previsto produce `TERMINATED`, evento economico e bilanci coerenti.
-- Percorso browser: avvio → +1 → modifica tasso dalla prossima settimana disponibile → avvia → cambia velocità → pausa → salva → ricarica → export.
+- Percorso browser: avvio → +1 → modifica tasso dal prossimo periodo disponibile → avvia → cambia velocità → pausa → salva → ricarica → export.
 - Una build frontend per produzione è realmente servibile dal backend locale.
 
 ### 14.3 Scenari minimi D1
 
 | Scenario | Intervento | Verifica |
 |---|---|---|
-| Base | Nessuno shock | 260 settimane con dati finiti, invarianti rispettate, attività e occupazione non collassate per errori di inizializzazione |
-| Rialzo tassi | +200 punti base ai tassi rilevanti dalla settimana 53 | Corretta applicazione e trasmissione ai nuovi contratti; osservazione degli effetti aggregati |
-| Shock energia | −30% capacità estrattiva per 13 settimane | Rispetto del vincolo fisico, quantità razionate e successivo ripristino; prezzi emergenti |
+| Base | Nessuno shock | 60 mesi con dati finiti, invarianti rispettate, attività e occupazione non collassate per errori di inizializzazione |
+| Rialzo tassi | +200 punti base ai tassi rilevanti dal mese 13 | Corretta applicazione e trasmissione ai nuovi contratti; osservazione degli effetti aggregati |
+| Shock energia | −30% capacità estrattiva per 3 mesi | Rispetto del vincolo fisico, quantità razionate e successivo ripristino; prezzi emergenti |
 | Stretta creditizia | Riduzione dell'appetito al rischio delle banche come shock di scenario | Aumento dei rifiuti nei casi costruiti; motivi tracciabili |
 | Acquisti BC | Ordini all'asta pubblica con budget finito | Solo scambi eseguiti modificano i bilanci; fabbisogno residuo esposto |
 | Asta fallita | Domanda insufficiente per il debito | Spesa razionata o evento di default senza saldo Tesoro inventato |
@@ -54,7 +54,7 @@ D1 è completo solo quando:
 - Una nuova installazione segue il README e apre la webapp locale senza interventi manuali sul codice.
 - Configurazioni, scenari, metriche e checkpoint hanno schemi documentati.
 - Dashboard e mercati leggono il medesimo stato del motore; nessun dato finto nei percorsi accettati.
-- Baseline da 1.000 persone, 3 banche e 3 imprese per prodotto: report di 260 settimane, tempo totale, tempo mediano/p95 per step e memoria, con macchina e versioni specificate.
+- Baseline da 1.000 persone, 3 banche e 3 imprese per prodotto: report di cinque anni del modello (60 mesi), tempo totale, tempo mediano/p95 per step e memoria, con macchina e versioni specificate.
 - Target iniziale indicativo: 1 step/secondo e comandi percepiti come reattivi sulla macchina di riferimento; misurare prima di promettere 10 step/secondo.
 - Nessun errore silenzioso, conto sbilanciato o feature differita rappresentata come funzionante.
 - Sono documentati limiti economici, risultati non intuitivi e problemi aperti.

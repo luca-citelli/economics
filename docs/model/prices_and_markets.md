@@ -8,8 +8,8 @@ Ogni mercato ha ID, prodotto/strumento, partecipanti ammessi, unità, calendario
 
 Oggetti minimi:
 
-- `Offer`: venditore, prodotto, quantità, prezzo, qualità, settimana.
-- `Order/Bid`: compratore, quantità/budget, prezzo massimo o rendimento minimo, settimana.
+- `Offer`: venditore, prodotto, quantità, prezzo, qualità, periodo.
+- `Order/Bid`: compratore, quantità/budget, prezzo massimo o rendimento minimo, periodo.
 - `Trade`: ID, acquirente, venditore, quantità, prezzo, costo totale, riferimenti al pagamento e allo strumento.
 - `MarketResult`: offerte, domanda finanziabile, transazioni, domanda non eseguita, offerta residua, prezzi e motivi di mancata esecuzione.
 
@@ -43,14 +43,14 @@ Regola proposta, parametrica e testabile:
 
 `excess_demand_signal = (unfilled_demand_(t-1) - excess_inventory_(t-1)) / max(expected_sales_(t-1), epsilon)`; `cost_gap` confronta prezzo e costo medio maggiorato del markup target. Le scale, `a`, `b`, `g` e la finestra dei costi sono in configurazione.
 
-`p_floor` è un minimo tecnico positivo, non un divieto universale di vendere sotto costo. Consentire sconti e liquidazioni; prezzi sotto costo persistenti peggiorano i conti. «Aggiornato ogni settimana» significa ricalcolato: un prezzo può restare invariato.
+`p_floor` è un minimo tecnico positivo, non un divieto universale di vendere sotto costo. Consentire sconti e liquidazioni; prezzi sotto costo persistenti peggiorano i conti. «Aggiornato a ogni step» significa ricalcolato: un prezzo può restare invariato.
 
 Procedura di acquisto:
 
 1. Il venditore pubblica prezzo, quantità e caratteristiche; non vende produzione non ancora disponibile.
 2. Ogni compratore definisce budget e quantità massima; per beni essenziali viene prima la soddisfazione fisica.
 3. Classifica i venditori con un punteggio senza unità: prezzo relativo al prezzo di riferimento del prodotto, qualità e reputazione normalizzate. Coefficiente sul prezzo negativo.
-4. I compratori sono elaborati in una permutazione riproducibile ogni settimana; quelli razionati tentano il fornitore successivo fino a esaurimento del budget, del bisogno o delle offerte.
+4. I compratori sono elaborati in una permutazione riproducibile a ogni step. I compratori razionati tentano il fornitore successivo fino a esaurimento del budget, del bisogno o delle offerte.
 5. Esecuzione al prezzo offerto, pagamento e consegna atomici; registrazione della domanda non evasa senza duplicare la stessa domanda nei tentativi successivi.
 
 L'ordine casuale evita un privilegio permanente degli ID bassi, ma introduce razionamento sequenziale: documentarlo come semplificazione D1. Domanda desiderata non finanziabile e ordini finanziabili non eseguiti sono due misure separate.

@@ -6,10 +6,10 @@ Documento normativo corrente (revisione 3.2). Riferimenti storici: §6. I numeri
 
 ### 6.1 Convenzioni
 
-- Importi in `UM`; quantità in unità fisiche specifiche del prodotto; lavoro in persone-settimana; salari in `UM/settimana`.
+- Importi in `UM`; quantità in unità fisiche specifiche del prodotto; lavoro in persone-periodo e salari in `UM/periodo`.
 - Prezzi strettamente positivi. Tassi negativi ammessi solo se maggiori di −100% annuo e compatibili con i vincoli del prodotto.
-- Tassi annuali effettivi convertiti in settimanali con `r_w = (1 + r_a) ** (1/52) - 1`.
-- Stock a fine settimana, flussi della singola settimana; annualizzazioni sempre dichiarate.
+- Tassi annuali effettivi convertiti in tassi di periodo con `r_p = (1 + r_a) ** (1/P) - 1`, con `P` pari agli step per anno.
+- Stock a fine periodo e flussi del singolo periodo. Le annualizzazioni sono etichettate.
 - Proposta D1: importi contabili `Decimal`, quantizzati a 0,000001 UM, serializzati come stringhe; quantità fisiche `float64` con tolleranze documentate. Arrotondare a centesimi solo in visualizzazione.
 - Residui di riparto attribuiti deterministicamente e registrati, mai corretti alterando saldi senza una scrittura.
 
@@ -38,7 +38,7 @@ Ogni pagamento è atomico. Se la banca pagante non ha riserve sufficienti, tenta
 
 ### 6.3 Bilanci e invarianti
 
-Contabilità in partita doppia per ogni entità, collegata da ID di transazione comune. Il ledger registra almeno importo, debitore/creditore contabile, controparti, conto, settimana, fase e causale.
+Contabilità in partita doppia per ogni entità, collegata da ID di transazione comune. Il ledger registra almeno importo, debitore/creditore contabile, controparti, conto, periodo, fase e causale.
 
 - Ogni entità: attività = passività + patrimonio netto.
 - Totale depositi delle persone e imprese = passività per depositi delle banche.
@@ -51,7 +51,7 @@ Contabilità in partita doppia per ogni entità, collegata da ID di transazione 
 
 Il patrimonio può essere negativo durante la rilevazione di insolvenza; non correggerlo portandolo artificialmente a zero. Inventari e capitale sono valorizzati al costo: acquisto/produzione creano attività, il consumo produttivo e la vendita registrano costi, ammortamento e perdite riducono il patrimonio.
 
-I conti di apertura DEVONO essere coerenti. Un modo ammesso: riserve bancarie iniziali con contropartita esplicita nel bilancio BC; depositi, prestiti, titoli e capitale iniziali costruiti con scritture di apertura; persone proprietarie delle quote iniziali. Non campionare indipendentemente depositi, riserve e capitale sperando che quadrino. Le dotazioni iniziali sono stock ereditati dalla settimana 0, non produzione/reddito della settimana 1.
+I conti di apertura DEVONO essere coerenti. Un modo ammesso: riserve bancarie iniziali con contropartita esplicita nel bilancio BC; depositi, prestiti, titoli e capitale iniziali costruiti con scritture di apertura; persone proprietarie delle quote iniziali. Non campionare indipendentemente depositi, riserve e capitale sperando che quadrino. Le dotazioni iniziali sono stock ereditati dal periodo 0, prima della produzione e del reddito del primo step.
 
 ### 6.4 Aggregati monetari
 

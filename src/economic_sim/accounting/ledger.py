@@ -49,6 +49,16 @@ class Transaction:
     postings: tuple[Posting, ...]
 
 
+def balance_sheet(totals):
+    equity = totals["equity"] + totals["income"] - totals["expense"]
+    return {
+        "assets": totals["asset"],
+        "liabilities": totals["liability"],
+        "equity": equity,
+        "difference": totals["asset"] - totals["liability"] - equity,
+    }
+
+
 class Ledger:
     """Saldi signed-debit autorevoli; journal append-only, staging dei soli delta."""
 
@@ -155,16 +165,7 @@ class Ledger:
         for aid, account in self._accounts.items():
             # Il contesto monetario è già attivo per l'intera riduzione.
             totals[account.entity_id][account.kind.value] += self._balances[aid] * account.kind.sign
-        result = {}
-        for entity_id, t in sorted(totals.items()):
-            equity = t["equity"] + t["income"] - t["expense"]
-            result[entity_id] = {
-                "assets": t["asset"],
-                "liabilities": t["liability"],
-                "equity": equity,
-                "difference": t["asset"] - t["liability"] - equity,
-            }
-        return result
+        return {entity: balance_sheet(row) for entity, row in sorted(totals.items())}
 
     @money_context
     def validate(self, *, full=True):

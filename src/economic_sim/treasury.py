@@ -7,8 +7,9 @@ from economic_sim.accounting.ledger import Account, AccountKind, Transaction, ch
 from economic_sim.accounting.physical import PhysicalEntry
 from economic_sim.accounting.settlement import SettlementError
 from economic_sim.contracts import Bond
-from economic_sim.finance import weekly_rate
+from economic_sim.finance import period_rate
 from economic_sim.money import ZERO, money, money_context
+from economic_sim.time_units import WEEKS_PER_YEAR
 
 
 @dataclass(frozen=True)
@@ -24,10 +25,10 @@ class BondBid:
         return self.holder_id if self.bid_id is None else self.bid_id
 
 
-def price_from_yield(annual_yield: float, weeks: int = 52) -> Decimal:
+def price_from_yield(annual_yield: float, weeks: int = WEEKS_PER_YEAR) -> Decimal:
     if annual_yield <= -1:
         raise ValueError("Rendimento richiesto non valido")
-    return money(Decimal(str((1 + annual_yield) ** (-weeks / 52))))
+    return money(Decimal(str((1 + annual_yield) ** (-weeks / WEEKS_PER_YEAR))))
 
 
 @money_context
@@ -241,7 +242,9 @@ class Treasury:
             carrying = sim.ledger.balance(bond.asset_account)
             if carrying == bond.face_value:
                 continue
-            rate = weekly_rate(float(Decimal(1) / bond.issue_price - 1))
+            rate = period_rate(
+                float(Decimal(1) / bond.issue_price - 1), sim.config.simulation.steps_per_year
+            )
             interest = money(carrying * rate)
             if carrying < bond.face_value:
                 interest = min(bond.face_value - carrying, interest)
@@ -418,7 +421,7 @@ class Treasury:
                 face_value=money(units),
                 issue_price=price,
                 issued_week=sim.week,
-                maturity_week=sim.week + 52,
+                maturity_week=sim.week + cfg.bond_maturity_weeks,
                 asset_account=asset.id,
                 liability_account=liability.id,
             )

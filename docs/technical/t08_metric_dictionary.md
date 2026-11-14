@@ -1,5 +1,8 @@
 # Dizionario delle metriche T08, versione 2
 
+Per la frequenza e le chiavi dei nuovi run mensili si applica il
+[contratto T12](t12_publication.md#calendario-e-conversione-degli-scenari).
+
 Tutte le righe sono pubblicate **una volta alla chiusura della settimana** nel medesimo
 `metrics` di snapshot, storico HTTP e CSV. La settimana 0 espone solo le grandezze
 monetarie di apertura. Gli importi sono `Decimal` a 0,000001 UM e stringhe nel JSON;

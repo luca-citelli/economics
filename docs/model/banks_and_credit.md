@@ -4,7 +4,7 @@ Documento normativo corrente (revisione 3.2). Riferimenti storici: §8.5. I nume
 
 ### 8.5 Credito: prezzo e razionamento
 
-Un contratto registra debitore, banca, capitale, tasso annuale, data di revisione, arretrati, scopo, garanzie e stato. D1: credito rolling con revisione settimanale, interessi sul capitale a inizio settimana e nuovi utilizzi remunerati da quella successiva. Il mancato rinnovo comporta un preavviso/rientro configurato, non cancellazione del debito.
+Un contratto registra debitore, banca, capitale, tasso annuale, data di revisione, arretrati, scopo, garanzie e stato. D1: credito rolling con revisione per periodo, interessi sul capitale a inizio periodo e nuovi utilizzi remunerati dallo step successivo. Il mancato rinnovo comporta un preavviso/rientro configurato, non cancellazione del debito.
 
 Le banche pubblicano/offrono tassi specifici:
 
@@ -16,7 +16,7 @@ Il cliente considera al massimo K banche, sceglie il minor costo fra offerte amm
 
 Nel D1 le richieste aziendali coprono il circolante e quelle delle persone soltanto l'eventuale
 fabbisogno dei tre beni primari. La stima familiare sottrae al costo del paniere primario la
-liquidità disponibile e il reddito netto atteso per la settimana; non finanzia bisogni secondari,
+liquidità disponibile e il reddito netto atteso per il periodo; non finanzia bisogni secondari,
 lusso o acquisti di titoli. Il reddito atteso usa l'ultima stima netta e, se disponibile, il salario
 netto del contratto corrente. Un reddito annuo atteso nullo non sostiene credito.
 

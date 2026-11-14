@@ -96,9 +96,9 @@ def memory_bytes(pid):
     return None
 
 
-def scenario(path, population, seed):
+def scenario(path, population, seed, step_unit="week"):
     # Identico all'override UI: nessun ridimensionamento nascosto del budget BC.
-    data = load_config(path).model_dump()
+    data = load_config(path, step_unit=step_unit).model_dump()
     data["simulation"].update(initial_population=population, seed=seed)
     return Config.model_validate(data)
 
@@ -160,7 +160,7 @@ class Observer:
         for name in ("snapshot", "economic_checksum", "economic_state"):
             self.wrap(self.sim, name, name)
         self.wrap(self.sim.ledger, "balance_sheets", "balance_sheets")
-        for name in ("_capture_agents", "_publish_locked", "_inventories"):
+        for name in ("_prepare_step", "_runtime_view"):
             self.wrap(Runner, name, f"Runner.{name}")
         self.wrap(engine, "match_and_pay", "match_and_pay", self.before_labor, self.after_labor)
         self.wrap(labor, "affordable_jobs", "affordable_jobs", after=self.after_affordable)
@@ -312,7 +312,7 @@ def start_http(sim):
 
 
 def run_worker(args):
-    config = scenario(args.config, args.population, args.seed)
+    config = scenario(args.config, args.population, args.seed, args.step_unit)
     output = Path(args.output)
     write_json(output / "config.json", config.model_dump())
     started = time.perf_counter()
@@ -327,6 +327,7 @@ def run_worker(args):
         "logical_cpus": os.cpu_count(),
         "source": str(Path(engine.__file__).resolve()),
         "mode": args.mode,
+        "step_unit": config.simulation.step_unit,
         "config_checksum": checksum(config.model_dump()),
         "population": args.population,
         "seed": args.seed,
@@ -525,7 +526,8 @@ def main(argv=None):
     parser.add_argument("--config", default="configs/t08-calibrated.yaml")
     parser.add_argument("--population", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--weeks", type=int, default=13)
+    parser.add_argument("--step-unit", choices=("week", "month"), default="week")
+    parser.add_argument("--steps", "--weeks", dest="weeks", type=int, default=13)
     parser.add_argument("--warmup", type=int, default=0)
     parser.add_argument("--mode", choices=("core", "http"), default="core")
     parser.add_argument("--snapshot-weeks", type=int, nargs="*", default=[1, 13])

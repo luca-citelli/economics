@@ -1,6 +1,13 @@
 # Contratti T06 — runner, HTTP e checkpoint
 
-Contratto introdotto in **0.6.0**. Le rotte HTTP rimangono **v1**. Per il formato dei checkpoint correnti si applica il [contratto T11](t11_checkpoint.md). Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue `Simulation.step()` in un thread seriale; il core rimane indipendente da FastAPI e dall'orologio. Il comando `economic-sim serve --project-dir . --port 8000` avvia un solo processo Uvicorn su `127.0.0.1` con un worker.
+Contratto introdotto in **0.6.0**. Le rotte HTTP rimangono **v1**. Le convenzioni
+settimanali e di pubblicazione di questa pagina descrivono la versione T06.
+Per il comportamento corrente si applicano i [contratti T12](t12_publication.md)
+e, per il formato dei checkpoint, [T11](t11_checkpoint.md).
+Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue
+`Simulation.step()` in un thread seriale. Il core è indipendente da FastAPI e
+dall'orologio. Il comando `economic-sim serve --project-dir . --port 8000`
+avvia un solo worker Uvicorn su `127.0.0.1`.
 
 La directory dati è `--project-dir` (default: directory corrente), indipendente da `site-packages`. `configs/` e `runs/` sono relativi a quella radice; gli asset vengono dal package installato. La factory `create_app(project_dir)` associa a ogni applicazione un servizio indipendente.
 
