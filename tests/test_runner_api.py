@@ -1,3 +1,4 @@
+import shutil
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -6,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from economic_sim import Simulation
-from economic_sim.api import app, service
+from economic_sim.api import app, create_app, service
 from economic_sim.checkpoint import load_checkpoint, save_checkpoint
 from economic_sim.config import Config, load_config
 from economic_sim.contracts import PolicyPatch
@@ -249,14 +250,17 @@ def test_runner_error_rolls_back_and_blocks_commands(small_config):
         runner.close()
 
 
-def test_http_snapshot_commands_history_and_import(small_config):
-    with TestClient(app) as client:
+def test_http_snapshot_commands_history_and_import(tmp_path):
+    shutil.copytree("configs", tmp_path / "configs")
+    isolated_app = create_app(tmp_path)
+    with TestClient(isolated_app) as client:
         created = client.post(
             "/api/runs", json={"schema_version": 1, "config_path": "configs/t05-crisis.yaml"}
         )
         assert created.status_code == 200
         run_id = created.json()["run_id"]
         assert created.json()["week"] == 0
+        assert created.json()["checksum_version"] == 2
         with client.websocket_connect(f"/api/runs/{run_id}/events") as socket:
             initial = socket.receive_json()
             assert initial["run_id"] == run_id
@@ -274,7 +278,7 @@ def test_http_snapshot_commands_history_and_import(small_config):
             )
             events = socket.receive_json()
             assert events["sequence_number"] > initial["sequence_number"]
-        runner = service.current(run_id)
+        runner = isolated_app.state.service.current(run_id)
         assert wait_week(runner, 1)["status"] == "PAUSED"
         assert len(client.get(f"/api/runs/{run_id}/metrics").json()["rows"]) == 1
         assert len(client.get(f"/api/runs/{run_id}/export/metrics.csv").text.splitlines()) == 2
@@ -284,16 +288,15 @@ def test_http_snapshot_commands_history_and_import(small_config):
             == agent_id
         )
         path = "runs/test-api-checkpoint.json"
-        assert (
-            client.post(
-                f"/api/runs/{run_id}/checkpoints", json={"schema_version": 1, "path": path}
-            ).status_code
-            == 200
+        saved = client.post(
+            f"/api/runs/{run_id}/checkpoints", json={"schema_version": 1, "path": path}
         )
+        assert saved.status_code == 200
+        assert saved.json()["checksum_version"] == 2
         imported = client.post("/api/runs/import", json={"schema_version": 1, "path": path})
         assert imported.status_code == 200
         assert imported.json()["run_id"] != run_id
-        assert imported.json()["checksum"] == runner.sim.economic_checksum()
+        assert imported.json()["checksum"] == saved.json()["economic_checksum"]
 
 
 def test_frontend_create_overrides_and_served_build():

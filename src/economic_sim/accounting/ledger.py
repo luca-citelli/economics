@@ -197,8 +197,8 @@ class Ledger:
         if reconstructed != self._balances or seen != self._transaction_ids:
             raise AccountingError("Saldi e journal non riconciliati")
 
-    def to_dict(self):
-        return {
+    def to_dict(self, *, include_journal=True):
+        state = {
             "accounts": [
                 dict(
                     {field.name: getattr(a, field.name) for field in fields(a)},
@@ -206,9 +206,11 @@ class Ledger:
                 )
                 for a in sorted(self._accounts.values(), key=lambda a: a.id)
             ],
-            "journal": tuple(self._journal),
             "holds": dict(sorted(self._holds.items())),
         }
+        if include_journal:
+            state["journal"] = tuple(self._journal)
+        return state
 
 
 @money_context

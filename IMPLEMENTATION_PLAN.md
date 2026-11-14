@@ -1,15 +1,15 @@
 # Piano di implementazione D1
 
-Aggiornamento: 2 novembre 2026. **T09 completato e D1 consegnato su Windows**: installazione pulita non editable, avvio locale, build installata e percorso browser completo verificati. Restano i limiti prestazionali T08 e macOS/Linux non collaudati; [report T09](docs/reports/T09.md).
+Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le prove di installazione e percorso browser della consegna sono nel [report T09](docs/reports/T09.md).
 
 ## Ripresa rapida
 
-- Task corrente: **T10 DONE**, 13 novembre 2026: [report](docs/reports/T10.md), [piano prestazioni e calibrazione T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md). Ulteriori prove interrotte su richiesta dell'utente per contenere i crediti.
-- Ultimo risultato: diagnostica esterna al core, misure 1.000/2.000/10.000 e imbuto lavoro; 38 test pertinenti passati. Nessuna accelerazione o nuova calibrazione ancora implementata. D1 storico resta consegnato.
+- Task corrente **T11 DONE**. Il motore 0.8.0 usa impronte incrementali, checkpoint v2 e conversione esplicita da 0.7.0/v1. [Report](docs/reports/T11.md), [piano prestazioni e calibrazione T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
+- Ultimo risultato: 168 test, replay 100 = 40 + 60 e CSV identico alla baseline 0.7.0 nello scenario di prova. I test sullo snapshot verificano che la lettura a confine non acceda ai record già confermati.
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: `t08-calibrated.yaml`, identico al candidato misurato, completa 1.000/260 con invarianti e soddisfazione primaria minima 0,934; il profilo T05 e i candidati precedenti sono documentati come collassati.
-- Stato scala: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. Il target indicativo 1 settimana/s e la reattività della pubblicazione non sono raggiunti a scala D1; limiti nel report.
-- Prossimo passo: T11 su incarico, usando le misure già raccolte senza ripetere la diagnosi. Non presentare 10.000/100.000 persone come preset interattivi verificati.
+- Stato scala della baseline T08: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. La verifica end-to-end del target di reattività e della scala sulla nuova versione è prevista nelle milestone successive.
+- Prossimo passo su incarico: T12, pubblicazione e interfaccia.
 
 ## Stato delle milestone
 
@@ -32,7 +32,7 @@ Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15.
 | ID | Task | Stato | Evidenza |
 |---|---|---|---|
 | T10 | [Misure e lavoro](tasks/T10.md) | DONE | [Report](docs/reports/T10.md): 38 test, misure core/HTTP, diagnosi occupazione; browser aggiuntivo annullato su richiesta |
-| T11 | Checksum e contratto checkpoint | NOT_STARTED | Piano T10–T17 |
+| T11 | [Checksum e contratto checkpoint](tasks/T11.md) | DONE | [Report](docs/reports/T11.md): 168 test, replay, conversione v1, equivalenza con 0.7.0, sonda snapshot e build |
 | T12 | Pubblicazione e interfaccia | NOT_STARTED | Piano T10–T17 |
 | T13 | Aggregati contabili | NOT_STARTED | Piano T10–T17 |
 | T14 | Mercati e conversioni | NOT_STARTED | Piano T10–T17 |

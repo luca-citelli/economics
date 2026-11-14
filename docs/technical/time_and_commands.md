@@ -63,4 +63,4 @@ Le politiche persistenti restano attive fino a nuova modifica. Acquisti una tant
 
 ### Implementazione efficiente di atomicità e checkpoint
 
-Rollback sullo stato corrente e sulle scritture dello step, senza ricopiare l'intera storia a ogni settimana; buffer NumPy esposti come snapshot devono essere isolati dalle mutazioni del worker. Per RNG, chunk e portabilità si applica [performance_and_vectorization.md](performance_and_vectorization.md), §§6–7. L'atomicità economica resta invariata.
+Rollback sullo stato corrente e sulle scritture dello step, senza ricopiare l'intera storia a ogni settimana; buffer NumPy esposti come snapshot devono essere isolati dalle mutazioni del worker. Per RNG, chunk e portabilità si applica [performance_and_vectorization.md](performance_and_vectorization.md), §§6–7. Il [contratto T11](t11_checkpoint.md) specifica impronte, versioni e conversione esplicita dei salvataggi v1.

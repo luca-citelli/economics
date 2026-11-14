@@ -42,7 +42,7 @@ class StepTransaction:
                 sim.finance.policy,
                 sim.finance.pending_policy.copy(),
                 sim.finance.cb_loans.copy(),
-                sim.finance.processed_requests.copy(),
+                len(sim.finance._credit_history),
                 self.start_rejections,
                 sim.finance.flows.copy(),
             )
@@ -116,10 +116,11 @@ class StepTransaction:
                 sim.finance.policy,
                 sim.finance.pending_policy,
                 sim.finance.cb_loans,
-                sim.finance.processed_requests,
+                credit_count,
                 sim.finance.rejections,
                 sim.finance.flows,
             ) = self.finance
+            sim.finance._truncate_credit_history(credit_count)
         if hasattr(self, "treasury"):
             (
                 sim.treasury.last_price,

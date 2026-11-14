@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
+from types import MappingProxyType
 
 import numpy as np
 
@@ -64,7 +65,8 @@ class Finance:
         )
         self.pending_policy: dict[int, PolicyState] = {}
         self.cb_loans: dict[str, CentralBankLoan] = {}
-        self.processed_requests: dict[str, CreditDecision] = {}
+        self._processed_requests: dict[str, CreditDecision] = {}
+        self._credit_history: list[CreditDecision] = []
         self.rejections: dict[str, int] = {}
         self.flows = {
             "loan_interest": ZERO,
@@ -72,6 +74,21 @@ class Finance:
             "reserve_interest": ZERO,
             "central_bank_credit": ZERO,
         }
+
+    @property
+    def processed_requests(self):
+        return MappingProxyType(self._processed_requests)
+
+    def _record_decision(self, decision):
+        if decision.request_id in self._processed_requests:
+            raise ValueError("ID di richiesta di credito duplicato")
+        self._processed_requests[decision.request_id] = decision
+        self._credit_history.append(decision)
+        return decision
+
+    def _truncate_credit_history(self, count):
+        while len(self._credit_history) > count:
+            del self._processed_requests[self._credit_history.pop().request_id]
 
     def schedule_policy(
         self,
@@ -206,8 +223,7 @@ class Finance:
             status="rejected",
             reason=reason,
         )
-        self.processed_requests[request_id] = decision
-        return decision
+        return self._record_decision(decision)
 
     @money_context
     def request_credit(
@@ -221,8 +237,8 @@ class Finance:
         collateral_value=ZERO,
     ):
         amount, annual_income = money(amount), money(annual_income)
-        if request_id in self.processed_requests:
-            prior = self.processed_requests[request_id]
+        if request_id in self._processed_requests:
+            prior = self._processed_requests[request_id]
             return prior.model_copy(update={"status": "duplicate", "reason": "duplicate_request"})
         if amount <= ZERO:
             raise ValueError("Importo richiesto non positivo")
@@ -344,8 +360,7 @@ class Finance:
             status=status,
             reason="approved" if status == "approved" else limiting_reason,
         )
-        self.processed_requests[request_id] = decision
-        return decision
+        return self._record_decision(decision)
 
     @money_context
     def refinance(self, bank_id, amount):

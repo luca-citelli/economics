@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 from economic_sim import Simulation
+from economic_sim.checkpoint import migrate_checkpoint
 from economic_sim.config import load_config
 from economic_sim.serialization import canonical_value
 
@@ -28,6 +29,11 @@ def main(argv=None):
     run.add_argument("--steps", type=int, required=True)
     run.add_argument("--csv", type=Path, required=True)
     run.add_argument("--output", type=Path, help="Metriche finali, checksum e fasi JSON")
+    migrate = subparsers.add_parser(
+        "migrate-checkpoint", help="Converte un checkpoint v1 del motore 0.7.0 in un nuovo file v2"
+    )
+    migrate.add_argument("source", type=Path, metavar="ORIGINE")
+    migrate.add_argument("destination", type=Path, metavar="DESTINAZIONE")
     args = parser.parse_args(argv)
     try:
         if args.command == "serve":
@@ -43,6 +49,10 @@ def main(argv=None):
             if not (WEB / "index.html").is_file():
                 raise ValueError("Frontend mancante: compilare la UI e reinstallare il package")
             uvicorn.run(create_app(project_dir), host="127.0.0.1", port=args.port, workers=1)
+            return 0
+        if args.command == "migrate-checkpoint":
+            fingerprint = migrate_checkpoint(args.source, args.destination)
+            print(f"Checkpoint v2 scritto in {args.destination}. Checksum: {fingerprint}")
             return 0
         config = load_config(args.config)
         if args.command == "validate":

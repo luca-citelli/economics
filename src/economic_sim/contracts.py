@@ -182,6 +182,7 @@ class Snapshot(StrictModel):
     state_version: Annotated[int, Field(ge=0)]
     status: Literal["PAUSED", "ERROR", "TERMINATED"]
     checksum: Identifier
+    checksum_version: Literal[1, 2] = 1
     metrics: dict[str, Metric]
     markets: tuple[MarketResult, ...]
     events: tuple[str, ...]

@@ -1,6 +1,6 @@
 # Matrice di accettazione D1
 
-Aggiornamento 2 novembre 2026: **T01–T09 verificati, D1 consegnato sul target Windows**. Evidenze di installazione e browser nel [report T09](reports/T09.md); calibrazione e limiti nel [report T08](reports/T08.md). macOS/Linux non collaudati; target prestazionale indicativo non raggiunto.
+Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato sul target Windows**. Evidenze di installazione e browser nel [report T09](reports/T09.md). La manutenzione T11 è verificata per i salvataggi v2 e la continuità economica. [Report T11](reports/T11.md)
 
 Le prove di dettaglio sono nelle schede task e in riferimento §14. La matrice non può ridurre il perimetro di riferimento §2.3.
 
@@ -25,7 +25,7 @@ Le prove di dettaglio sono nelle schede task e in riferimento §14. La matrice n
 | A17 | Pausa, +1, +N, automatico e velocità | T06/T07 | `runner.py, frontend/src/components.tsx` | Manuale/batch/automatico e pausa in corso | Runner e controlli UI verificati T06/T07; `PAUSING` osservato nel browser |
 | A18 | Comandi idempotenti e politiche a confine di step | T06 | `runner.py, contracts.py` | Duplicati, concorrenza e settimana assegnata | Verificato T06; [report](reports/T06.md) |
 | A19 | Step atomico, errori e terminazioni distinti | T06 | `accounting/step_transaction.py, runner.py` | Rollback in fase risorse/commit T02 e crisi T05, default sovrano T04 e crisi bancaria irrisolta T05; runner in T06 | Core e runner verificati T02/T04–T06; [report T06](reports/T06.md) |
-| A20 | Checkpoint/ripresa deterministica | T06 | `checkpoint.py` | 100 vs 40+60 e checksum | Verificato T06; [report](reports/T06.md) |
+| A20 | Checkpoint/ripresa deterministica | T06/T11 | `checkpoint.py` | 100 vs 40+60, stato, registri ordinati, RNG, checksum e CSV | Verificato per v1 in T06 e v2 in T11, incluso confronto con 0.7.0. [Report T11](reports/T11.md) |
 | A21 | API, snapshot e riconnessione | T06/T07 | `api.py, frontend/src/main.tsx` | Eventi persi, recupero e due schede | API/WebSocket T06 e due schede/reload/recupero storico browser T07 verificati; [report T07](reports/T07.md) |
 | A22 | Dashboard, pannello BC, mercati e agenti su dati reali | T07 | `frontend/src/main.tsx, frontend/src/components.tsx` | Percorso browser e ispezione UI | Verificato T07 su build FastAPI a 430/1280 px, politica pendente/attiva e dati motore; [report](reports/T07.md) |
 | A23 | Salvataggi ed export di tutte le settimane | T06/T07 | `checkpoint.py, runner.py, frontend/src/main.tsx` | CSV completo T02/T05 e cronologia eventi T05 nel JSON CLI; [report T05](reports/T05.md) | UI salva/carica in pausa e CSV scaricato uguale al server; [report T07](reports/T07.md) |
@@ -59,3 +59,4 @@ T09 può dichiarare D1 completo soltanto quando le righe pertinenti sono verific
 | A32 | Precisione monetaria e buffer/rollback coerenti | T01/T06 | `accounting/, checkpoint.py` | Budget esatti T01/T02, pareggi microquote/UM e rollback stato quote/crisi/eventi T05; [report T05](reports/T05.md) | Core e concorrenza/checkpoint verificati T01–T06; [report T06](reports/T06.md) |
 | A33 | Profiling e benchmark di scala | T08 | `scripts/t08_profile.py, scripts/t08_kernels.py, scripts/t08_runner_probe.py` | Costi per fase, kernel vs end-to-end, 10.000/52 e stima 100.000; [report](reports/T08.md) | Verificato: 10.000/52 con invarianti; 13,73 GB e mediana 22,70 s/step. Reattività runner misurata, limite pubblicazione esplicito |
 | A34 | Diagnostica prestazioni e cause della disoccupazione | T10 | `scripts/t10_diagnostics.py, scripts/t10_summary.py` | Equivalenza osservatori, imbuto lavoro e paghe fallite, HTTP reale, limiti risorse; [report](reports/T10.md) | Verificato: 38 test pertinenti, 1k/2k fino a 13 settimane, sonda 10k/1. Browser aggiuntivo annullato su richiesta; 100k stimato. Nessun miglioramento prestazionale o macro ancora consegnato |
+| A35 | Impronte ordinate e checkpoint v2 | T11 | `history.py, simulation.py, checkpoint.py` | Ricostruzione indipendente, snapshot senza lettura dei registri confermati, modifica/riordino/omissione, rollback, conversione v1 senza sostituzione | Verificato con prova v1 emessa da 0.7.0, comandi pendenti e controlli di integrità. [Report T11](reports/T11.md) |

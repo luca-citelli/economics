@@ -16,7 +16,7 @@ for _ in range(52):
 sim.export_csv("runs/example/metrics.csv")
 ```
 
-`step()` non include sleep né dipende dal browser. Il runner gestisce la velocità. `snapshot()` contiene `run_id`, `week`, `state_version`, metriche, mercati, eventi e checksum dello stato economico canonico.
+`step()` non include sleep né dipende dal browser. Il runner gestisce la velocità. `snapshot()` contiene `run_id`, `week`, `state_version`, metriche, mercati, eventi, `checksum` e `checksum_version`. La risposta del salvataggio HTTP espone anche `checksum_version` accanto a `economic_checksum`. Il [contratto T11](t11_checkpoint.md) definisce stato, registri storici e conversione esplicita v1.
 
 ### 13.2 API HTTP implementata in T06
 

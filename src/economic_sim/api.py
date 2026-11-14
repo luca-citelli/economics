@@ -12,6 +12,7 @@ from pydantic import Field, ValidationError, model_validator
 
 from economic_sim.config import Config, StrictModel, load_config
 from economic_sim.contracts import PolicyPatch
+from economic_sim.history import CHECKSUM_VERSION
 from economic_sim.runner import Command, Conflict, RunService
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -169,6 +170,7 @@ def create_app(project_dir: str | Path | None = None):
             "schema_version": 1,
             "path": str(path.relative_to(ROOT)),
             "economic_checksum": checksum,
+            "checksum_version": CHECKSUM_VERSION,
         }
 
     @app.post("/api/runs/import")

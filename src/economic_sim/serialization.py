@@ -35,9 +35,9 @@ def canonical_value(value):
     return value
 
 
-def canonical_json(value) -> str:
+def encode_json(value) -> str:
     return json.dumps(
-        canonical_value(value),
+        value,
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -45,5 +45,14 @@ def canonical_json(value) -> str:
     )
 
 
+def canonical_json(value) -> str:
+    return encode_json(canonical_value(value))
+
+
+def json_checksum(value) -> str:
+    """Hash a value already projected onto JSON types."""
+    return hashlib.sha256(encode_json(value).encode("utf-8")).hexdigest()
+
+
 def checksum(value) -> str:
-    return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
+    return json_checksum(canonical_value(value))

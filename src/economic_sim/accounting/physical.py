@@ -122,11 +122,13 @@ class PhysicalRegister:
             if not np.allclose(values, reconstructed[key], atol=PHYSICAL_ATOL, rtol=PHYSICAL_RTOL):
                 raise ValueError("Registro fisico non riconciliato")
 
-    def to_dict(self):
-        return {
+    def to_dict(self, *, include_journal=True):
+        state = {
             "entity_ids": self.entity_ids.tolist(),
             "product_ids": self.product_ids.tolist(),
             "stocks": {k: v.tolist() for k, v in self._stocks.items()},
-            "journal": tuple(self._journal),
             "holds": dict(sorted(self._holds.items())),
         }
+        if include_journal:
+            state["journal"] = tuple(self._journal)
+        return state

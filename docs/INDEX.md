@@ -39,6 +39,7 @@ I numeri § sono gli identificatori storici delle regole 3.1, conservati nei doc
 - [Bisogni e consumo](model/needs_and_consumption.md): rimandi a persone, matching e metriche, senza regole duplicate.
 - [Decisioni di prodotto](PRODUCT_DECISIONS.md), [decisioni tecniche](../DECISIONS.md).
 - [Piano prestazioni, calibrazione e scala T10–T17](PERFORMANCE_CALIBRATION_PLAN.md).
+- [Contratto T11: checkpoint e archivio logico](technical/t11_checkpoint.md).
 - [Piano](../IMPLEMENTATION_PLAN.md), [task](../tasks/README.md), [accettazione](ACCEPTANCE.md), [prompt](../PROMPTS.md).
 - [Guida alla lettura](READING_GUIDE.md), [struttura repository](technical/repository_layout.md).
 - [Archivio storico](archive/README.md): non normativo, non necessario all'implementazione ordinaria.

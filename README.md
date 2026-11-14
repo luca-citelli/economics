@@ -1,12 +1,13 @@
 # economics — laboratorio economico locale
 
-Motore e frontend **0.7.0**, documentazione del modello 3.2. **D1 consegnato e verificato su Windows** il 2 novembre 2026; limiti e prove nel [report T09](docs/reports/T09.md). Il giocatore controlla la banca centrale di un’economia chiusa: persone, imprese e banche scambiano beni, lavoro, credito, bond e nuove quote. Prezzi, salari e rendimenti derivano dalle scelte e dagli scambi del motore.
+Motore **0.8.0**, documentazione del modello 3.2. **D1 0.7.0 consegnato e verificato su Windows** il 2 novembre 2026. Limiti e prove nel [report T09](docs/reports/T09.md). Il giocatore controlla la banca centrale di un’economia chiusa: persone, imprese e banche scambiano beni, lavoro, credito, bond e nuove quote. Prezzi, salari e rendimenti derivano dalle scelte e dagli scambi del motore.
 
 ## Installazione per l’uso
 
 Target iniziale: **Windows**, Python **3.11** (verificato 3.11.9), **uv** (verificato 0.7.5) e un browser moderno. macOS/Linux hanno istruzioni equivalenti, ma lo stato delle prove è nel [report T09](docs/reports/T09.md). La baseline da 1.000 persone ha raggiunto 6,69 GB di memoria nel benchmark T08: prevedere memoria libera adeguata.
 
-Estrarre l’archivio sorgente `economic_sim-0.7.0.tar.gz` in una cartella scrivibile. Aprire il terminale nella cartella estratta, quella con `pyproject.toml`, `configs/` e `scripts/`:
+Aprire il terminale nella radice del progetto o nella cartella estratta
+dall’archivio sorgente, quella con `pyproject.toml`, `configs/` e `scripts/`.
 
 ```sh
 uv sync --locked --no-dev --no-editable
@@ -47,7 +48,18 @@ Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. La simulaz
 
 Una sola simulazione è attiva per processo. Due schede condividono il run; chiudere tutti i client richiede pausa al confine successivo. Creare o caricare un run sostituisce quello in memoria, senza cancellare i checkpoint.
 
-I checkpoint supportati hanno **checkpoint v1, engine 0.7.0, layout 2**. Versioni e checksum sono controllati; un file incompatibile viene rifiutato, senza migrazioni silenziose. `init` e `run --output` producono diagnostica JSON, **non checkpoint ricaricabili**. Celle CSV vuote e `null` indicano valori non disponibili, non zero.
+I salvataggi correnti usano **checkpoint v2, motore 0.8.0, layout 2**.
+Per convertire un salvataggio v1 del motore 0.7.0 in PowerShell, dalla radice del progetto:
+
+```powershell
+.venv/Scripts/python.exe -m economic_sim.cli migrate-checkpoint runs/partita.json runs/partita-v2.json
+```
+
+La conversione verifica il file di origine e richiede un nuovo nome. Caricare
+`partita-v2` dalla schermata iniziale. Diagnostica JSON e salvataggi hanno scopi
+distinti: `init` e `run --output` esportano diagnostica, mentre **Salva** crea
+un checkpoint ricaricabile. I campi senza valore sono vuoti nel CSV e `null`
+nel JSON. [Contratto dei salvataggi](docs/technical/t11_checkpoint.md)
 
 ## Strumenti e limiti del modello
 
@@ -125,8 +137,9 @@ Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili c
 Il [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md) copre prestazioni,
 calibrazione e scala verso 10.000/100.000 persone. T10 misura la baseline attuale;
 le ottimizzazioni e la nuova calibrazione sono milestone successive.
-Il [report T10](docs/reports/T10.md) conserva le misure già raccolte e le priorità;
-non occorre ripetere i benchmark per iniziare T11.
+Il [report T10](docs/reports/T10.md) conserva le misure di riferimento.
+T11 misura separatamente la costruzione dello snapshot con il checksum v2.
+[Report T11](docs/reports/T11.md)
 
 Dalla radice, con le dipendenze di sviluppo installate:
 

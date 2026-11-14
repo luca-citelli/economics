@@ -1,8 +1,7 @@
 # Prestazioni, scala e calibrazione — T10–T17
 
 Piano richiesto il 13 novembre 2026. Stato autorevole in [IMPLEMENTATION_PLAN](../IMPLEMENTATION_PLAN.md).
-L'incarico corrente comprende il salvataggio del piano e T10. Le milestone successive
-restano pianificate; nessuna ottimizzazione o ricalibrazione è già verificata.
+Gli incarichi e le evidenze di ciascuna milestone sono riportati nel piano di implementazione.
 
 ## Obiettivi
 
@@ -24,7 +23,7 @@ restano pianificate; nessuna ottimizzazione o ricalibrazione è già verificata.
 | Task | Intervento | Dipendenze e prova di uscita |
 |---|---|---|
 | [T10](../tasks/T10.md) | Misure di riferimento per fase/core/HTTP/browser; imbuto lavoro; scala 1k/2k/10k e stima 100k | T09. Report riproducibile, invarianti e prova che gli osservatori non alterano l'economia; limiti risorse espliciti |
-| T11 | Stato corrente separato da storico; impronta incrementale dei movimenti confermati; checksum/checkpoint versionati | T10. Confronto con ricostruzione indipendente, tamper/ordine/omissione, rollback, replay e import esplicito v1 senza sovrascrittura |
+| [T11](../tasks/T11.md) | Stato corrente separato da storico; impronta incrementale dei movimenti confermati; checksum/checkpoint versionati | T10. Confronto con ricostruzione indipendente, tamper/ordine/omissione, rollback, replay e import esplicito v1 senza sovrascrittura |
 | T12 | Snapshot immutabile preparato fuori dal lock; pubblicazione breve; dettagli su richiesta; storico UI incrementale; velocità comprensiva di pubblicazione | T11. Due schede, riconnessione, pausa e politiche durante commit; dati tutti della medesima versione; CSV completo e latenza misurata |
 | T13 | Aggregati contabili derivati e cache invalidate dalle scritture | T12. Identità con riduzione indipendente, pagamenti rifiutati, crisi, rollback e ripresa; meno ricostruzioni misurate |
 | T14 | Precalcolo offerte/score, meno conversioni e oggetti, kernel batch indipendenti | T13. Stessi scambi/importi/RNG in scarsità, soglie e pagamenti cross-bank; beneficio end-to-end |
@@ -36,8 +35,8 @@ T10 è concluso: [risultati](reports/T10.md). Su richiesta del 13 novembre di co
 i crediti, la visita browser aggiuntiva e ulteriori benchmark sono annullati. Le
 misure disponibili bastano a prioritizzare T11; non ripetere la diagnosi generale.
 
-T11 stabilisce anche il contratto logico di archivio che T15 implementerà; non si
-progettano due formati incompatibili. Ogni task avrà una scheda mirata prima dello sviluppo.
+Il [contratto logico dell'archivio](technical/t11_checkpoint.md) definito da T11
+vale anche per i blocchi previsti in T15. Ogni task avrà una scheda mirata prima dello sviluppo.
 Moduli coinvolti: `simulation`, `serialization`, `checkpoint`, `runner`, `api`,
 `accounting`, `markets`, `agents`, frontend, scenari e strumenti diagnostici.
 

@@ -1,6 +1,6 @@
 # Contratti T06 — runner, HTTP e checkpoint
 
-Contratto introdotto in **0.6.0**, motore/package corrente **0.7.0**, API HTTP e checkpoint **v1**. Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue `Simulation.step()` in un thread seriale; il core rimane indipendente da FastAPI e dall'orologio. Il comando `economic-sim serve --project-dir . --port 8000` avvia un solo processo Uvicorn su `127.0.0.1` con un worker.
+Contratto introdotto in **0.6.0**. Le rotte HTTP rimangono **v1**. Per il formato dei checkpoint correnti si applica il [contratto T11](t11_checkpoint.md). Una istanza `RunService` possiede un solo `Runner` attivo. Il worker esegue `Simulation.step()` in un thread seriale; il core rimane indipendente da FastAPI e dall'orologio. Il comando `economic-sim serve --project-dir . --port 8000` avvia un solo processo Uvicorn su `127.0.0.1` con un worker.
 
 La directory dati è `--project-dir` (default: directory corrente), indipendente da `site-packages`. `configs/` e `runs/` sono relativi a quella radice; gli asset vengono dal package installato. La factory `create_app(project_dir)` associa a ogni applicazione un servizio indipendente.
 
@@ -29,7 +29,7 @@ La directory dati è `--project-dir` (default: directory corrente), indipendente
 
 Le rotte file ammettono solo YAML in `configs/` e checkpoint JSON in `runs/`, senza uscire da quelle directory. Snapshot, metriche e importi monetari esposti sono copie JSON; le risposte non condividono buffer NumPy mutabili. L'endpoint agente include soltanto persone, imprese e banche; i bilanci istituzionali restano nel ledger e nelle metriche.
 
-## Formato checkpoint
+## Formato storico checkpoint v1 (fino a 0.7.0)
 
 JSON con `checkpoint_version`, `engine_version`, `layout_version`, `economic_checksum`, `checksum`, `state`, `config_ordered`, `orders` e `runtime`. `state` è la proiezione economica canonica del motore: tabelle per colonne, ledger/journal, scorte/journal, contratti, quote, RNG, politiche, aste, crisi, metriche e storia. `config_ordered` e `orders` preservano l'ordine necessario al replay quando il JSON canonico ordina le chiavi. `runtime` contiene log degli ID di comando, sequenza e comandi futuri; resta fuori dal checksum economico. Versione e checksum sono validati prima del ripristino; il nuovo run è in pausa con un nuovo ID. Scrittura su file temporaneo, `fsync` e sostituzione atomica. Nessun thread, socket, lock o pickle serializzato.
 

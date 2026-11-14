@@ -18,13 +18,19 @@ from economic_sim.contracts import Snapshot
 from economic_sim.crisis import Crisis
 from economic_sim.equity import EquityMarket
 from economic_sim.finance import Finance
+from economic_sim.history import (
+    CHECKSUM_VERSION,
+    archive_manifest,
+    fingerprint_records,
+    state_checksum,
+)
 from economic_sim.initialization import initialize
 from economic_sim.markets.capital import buy_capital, plan_investment
 from economic_sim.markets.labor import match_and_pay
 from economic_sim.markets.resources import buy_resources
 from economic_sim.metrics.weekly import collect, export_csv, firm_accounts, initialize_metrics
 from economic_sim.money import ZERO, money, money_context
-from economic_sim.serialization import canonical_value, checksum
+from economic_sim.serialization import canonical_value
 from economic_sim.treasury import Treasury
 from economic_sim.validation import validate_state
 
@@ -70,11 +76,17 @@ class Simulation:
         sim.event_history = []
         sim.phase_trace = []
         initialize_metrics(sim)
-        sim.validate()
+        validate_state(sim)
+        sim._history_fingerprints = sim._fingerprint_history()
         return sim
 
     def validate(self, *, full=True):
         validate_state(self, full=full)
+        if full:
+            actual = self._fingerprint_history()
+            expected = self._fingerprint_history(self._history_fingerprints)
+            if actual != expected:
+                raise ValueError("Impronte dei registri storici incoerenti")
 
     @money_context
     def step(self):
@@ -195,6 +207,7 @@ class Simulation:
             self.event_history.append({"week": self.week, "events": tuple(self.events)})
             self.weekly_metrics = metrics
             self.history.append(metrics.copy())
+            self._history_fingerprints = self._fingerprint_history(self._history_fingerprints)
             self.state_version += 1
             return metrics.copy()
         except Exception as exc:
@@ -219,12 +232,39 @@ class Simulation:
             dtype="float64",
         )
 
-    def economic_state(self):
+    def _iteration_order(self):
+        return {
+            "deposits": list(self.deposits),
+            "reserves": list(self.reserves),
+            "employment": list(self.employment),
+            "loans": list(self.loans),
+            "bonds": list(self.bonds),
+            "share_issues": list(self.share_issues),
+            "central_bank_loans": list(self.finance.cb_loans),
+        }
+
+    def _history_streams(self):
+        return {
+            "ledger": self.ledger._journal,
+            "physical": self.physical._journal,
+            "credit_requests": self.finance._credit_history,
+            "metrics": self.history,
+            "events": self.event_history,
+            "cpi": self.cpi_history,
+        }
+
+    def _fingerprint_history(self, prefixes=None):
+        return fingerprint_records(self._history_streams(), prefixes)
+
+    def _archive_manifest(self):
+        return archive_manifest(self._fingerprint_history(self._history_fingerprints))
+
+    def _current_state(self):
         config = self.config.model_dump(exclude={"runtime"})
         config["catalog"]["products"].sort(key=lambda p: p["id"])
         return canonical_value(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "engine_version": __version__,
                 "layout_version": LAYOUT_VERSION,
                 "week": self.week,
@@ -234,14 +274,13 @@ class Simulation:
                 "banks": self.banks.to_dict(),
                 "government": self.government,
                 "central_bank": self.central_bank,
-                "ledger": self.ledger.to_dict(),
-                "physical": self.physical.to_dict(),
+                "ledger": self.ledger.to_dict(include_journal=False),
+                "physical": self.physical.to_dict(include_journal=False),
                 "rng": self.rng.states(),
                 "deposits": dict(self.deposits),
                 "reserves": dict(self.reserves),
                 "loans": dict(self.loans),
                 "central_bank_loans": self.finance.cb_loans,
-                "processed_credit_requests": self.finance.processed_requests,
                 "credit_rejections": self.finance.rejections,
                 "finance_flows": self.finance.flows,
                 "active_policy": self.finance.policy,
@@ -280,16 +319,30 @@ class Simulation:
                 "employment": self.employment,
                 "cpi_prices": self.cpi_prices,
                 "cpi_ages": self.cpi_ages,
-                "cpi_history": self.cpi_history,
-                "history": self.history,
-                "event_history": self.event_history,
                 "market_results": self.market_results,
                 "phase_trace": self.phase_trace,
+                "orders": self._iteration_order(),
+                "product_input_order": [
+                    [list(p.recipe), list(p.initial_inputs)] for p in self.products
+                ],
             }
         )
 
+    def economic_state(self):
+        """Proiezione diagnostica completa, con gli stessi dati economici del formato v1."""
+        state = self._current_state()
+        state["schema_version"] = 1
+        del state["orders"], state["product_input_order"]
+        state["ledger"]["journal"] = canonical_value(self.ledger._journal)
+        state["physical"]["journal"] = canonical_value(self.physical._journal)
+        state["processed_credit_requests"] = canonical_value(dict(self.finance.processed_requests))
+        state["history"] = canonical_value(self.history)
+        state["event_history"] = canonical_value(self.event_history)
+        state["cpi_history"] = canonical_value(self.cpi_history)
+        return state
+
     def economic_checksum(self):
-        return checksum(self.economic_state())
+        return state_checksum(self._current_state(), self._archive_manifest())
 
     @money_context
     def monetary_metrics(self):
@@ -397,6 +450,7 @@ class Simulation:
             state_version=self.state_version,
             status=self.status,
             checksum=self.economic_checksum(),
+            checksum_version=CHECKSUM_VERSION,
             metrics=self.metrics(),
             markets=tuple(m.model_copy(deep=True) for m in self.market_results),
             events=tuple(self.events) + ((f"error:{self.last_error}",) if self.last_error else ()),
