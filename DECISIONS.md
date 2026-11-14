@@ -160,3 +160,8 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
 
 - **D065 — Baseline mensile T16.** Catalogo e scenario separati dai profili storici. Lavoro per unità, capacità, fabbisogni intermedi e finali, prezzi iniziali, parametri di risposta e dotazioni sono calibrati congiuntamente. La fascia 5–15% guida la selezione sul primo anno. Le traiettorie più lunghe, comprese le deviazioni, sono evidenza economica. [Report T16](docs/reports/T16.md)
 - **D066 — Scala condivisa e lingua dei periodi.** CLI e API usano gli stessi override nel loader e le stesse funzioni di apertura. Il budget BC resta nominale. La UI usa la cadenza dello snapshot anche nelle colonne temporali e nella descrizione delle scritture. I nomi dei campi dell'API v1 e i dati dei checkpoint conservano la forma storica. [Contratti](docs/technical/api_contracts.md)
+
+## Decisioni T17 — 14 novembre 2026
+
+- **D067 — Misura del ciclo pubblicato.** La sonda usa l'apertura e i comandi HTTP normali, con seed 42. Usa l'intervallo misurato dal runner per il ciclo completo e misura a parte le conferme dei comandi e le letture snapshot con polling ogni 150 ms. Salva in modo incrementale e riconcilia l'intero stato a fine run. Le prove usano processi distinti con limiti espliciti, con contesa fra sonde indicata nel report. [Report T17](docs/reports/T17.md)
+- **D068 — Gate a 100.000 persone.** Limiti di 180 s e 4 GiB per l'apertura supervisionata. La proiezione del primo mese dalla misura a 10.000 supera il limite di memoria scelto. La sonda verifica API e invarianti iniziali, con zero mesi avanzati. [Report T17](docs/reports/T17.md)

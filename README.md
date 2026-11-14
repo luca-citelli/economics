@@ -94,7 +94,7 @@ Su macOS/Linux sostituire `.venv/Scripts/python.exe` con `.venv/bin/python`.
 La CLI `run` è sincrona. Usare `--step-unit week` per riprodurre i run
 settimanali di T08 con il relativo YAML. Gli override `--population`,
 `--banks` e `--seed` seguono gli stessi controlli della schermata iniziale.
-T16 è studiato a 1.000 e 2.000 persone. Per popolazioni piccole il numero
+T16 è calibrato a 1.000 e 2.000 persone. Per popolazioni piccole il numero
 di posti d'apertura arrotondati può superare la forza lavoro.
 `validate` controlla scenario/catalogo e restituisce
 exit code 2 per una configurazione invalida. `TERMINATED` indica una crisi
@@ -149,7 +149,7 @@ Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili c
 | Errore TLS durante l’installazione | Usare i certificati di sistema con `--native-tls`; non disabilitare TLS |
 | Server riavviato, run non trovato | Caricare l'ultimo checkpoint salvato |
 | Checkpoint incompatibile o checksum errato | Usare la versione che lo ha creato o una copia integra; non modificare manualmente versioni/checksum |
-| UI lenta o memoria elevata | Consultare le [misure T15](docs/reports/T15.md) e provare una popolazione inferiore |
+| UI lenta o memoria elevata | Consultare le [misure T17](docs/reports/T17.md) e provare una popolazione inferiore |
 
 ## Diagnostica prestazioni e lavoro (T10)
 
@@ -192,6 +192,23 @@ delle conversioni monetarie in uno step separato.
 
 Il confronto con T13 e la riproduzione della prova di equivalenza sono nel
 [report T14](docs/reports/T14.md).
+
+## Verifica integrata della baseline mensile (T17)
+
+Con le dipendenze di sviluppo installate, dalla radice del repository:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.t17_verify runs/t17-example --population 2000 --months 60
+.venv/Scripts/python.exe -m scripts.t17_verify runs/t17-replay-example --replay
+```
+
+Le sonde usano il server locale e richiedono una directory nuova sotto
+`runs/`. Salvano progressivamente tempi HTTP e di pubblicazione, checksum e
+picco di memoria. A completamento verificano le invarianti ed esportano
+il CSV. Il benchmark misura anche il checkpoint finale quando il run
+conclude in pausa. Un arresto economico rimane visibile nel report.
+I limiti predefiniti sono 30 minuti e 2 GiB per processo.
+[Report T17](docs/reports/T17.md)
 
 ## Documentazione e stato di consegna
 

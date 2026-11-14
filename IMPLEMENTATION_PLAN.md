@@ -4,12 +4,12 @@ Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le p
 
 ## Ripresa rapida
 
-- Task corrente **T16 DONE**. Baseline mensile e calendari UI verificati. [Report T16](docs/reports/T16.md), [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
-- A 2.000 persone su sei mesi, checksum coincidenti con T14 e picco di salvataggio da 1.200 a 226 MiB. Mediana core da 2,83 a 4,53 s nella stessa sonda. Le misure HTTP di T12 sono nel [report T12](docs/reports/T12.md).
+- Ultimo task **T17 DONE**. Baseline mensile verificata su cinque anni, replay 24 = 10 + 14 e installazione Windows collaudati. [Report T17](docs/reports/T17.md)
+- A 2.000 persone per 60 mesi, picco di 281 MiB con checkpoint e p95 delle conferme di 16 ms. Mediana del ciclo di 8,16 s e p95 delle letture di 235 ms, sopra i target. [Report T17](docs/reports/T17.md)
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: su cinque seed a 1.000 e 2.000 persone, disoccupazione T16 al 6,20–6,95% a 12 mesi e al 15,70–18,85% a 60 mesi. Tutti i run completano con invarianti.
-- Stato scala della baseline T08: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. La verifica end-to-end del target di reattività e della scala sulla nuova versione è prevista nelle milestone successive.
-- Prossimo passo su incarico: T17, verifica integrata e scala.
+- Stato scala della baseline mensile T16: default sovrano al mese 12 a 10.000 persone. A 100.000 persone, apertura verificata con picco di 1,24 GiB. [Report T17](docs/reports/T17.md)
+- Prossimo passo su incarico: diagnosi dei tempi di ciclo e delle letture a 2.000, e del rifinanziamento del titolo di apertura a 10.000.
 
 ## Stato delle milestone
 
@@ -38,7 +38,7 @@ Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15.
 | T14 | [Mercati e conversioni](tasks/T14.md) | DONE | Scambi, importi e RNG equivalenti a T13, mediana core inferiore del 20,6% nel campione a 2.000 persone. [Report](docs/reports/T14.md) |
 | T15 | [Archivio storico e memoria](tasks/T15.md) | DONE | Blocchi e indici persistiti, export e checkpoint v3 progressivi. Portabilità, rollback, corruzione e picchi RAM misurati. [Report](docs/reports/T15.md) |
 | T16 | [Calibrazione dell'occupazione](tasks/T16.md) | DONE | 190 test, build e browser. Cinque seed per popolazione a 12 e 60 mesi con invarianti, deviazioni dalla fascia documentate. [Report](docs/reports/T16.md) |
-| T17 | Verifica integrata e scala | NOT_STARTED | Piano T10–T17 |
+| T17 | [Verifica integrata e scala](tasks/T17.md) | DONE | 60 mesi a 1.000 e 2.000, 12 a 10.000 con default sovrano e invarianti verificate, apertura a 100.000. Replay, build e Chrome su Windows. [Report](docs/reports/T17.md) |
 
 ## Regole di avanzamento
 

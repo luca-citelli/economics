@@ -20,8 +20,6 @@ Le schede descrivono cosa implementare; i moduli collegati nelle letture descriv
 | [T14](T14.md) | Mercati e conversioni |
 | [T15](T15.md) | Archivio storico e memoria |
 | [T16](T16.md) | Scenario mensile e calibrazione dell'occupazione |
-
-Il [piano prestazioni e calibrazione](../docs/PERFORMANCE_CALIBRATION_PLAN.md)
-descrive anche T17. La scheda sarà aperta all'avvio della milestone.
+| [T17](T17.md) | Verifica integrata, consegna e scala |
 
 Leggere soltanto la scheda corrente e i suoi moduli. I file attesi sono destinazioni future, non codice già presente. Se una modifica tocca una contropartita o un contratto, ampliare la lettura ai moduli interessati. Dettagli in [READING_GUIDE](../docs/READING_GUIDE.md).

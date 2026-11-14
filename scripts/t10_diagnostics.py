@@ -290,11 +290,12 @@ def profile_step(sim):
     return sorted(rows, key=lambda row: row["inclusive_seconds"], reverse=True)[:40]
 
 
-def start_http(sim):
+def start_http(sim=None):
     app = create_app(Path.cwd())
     # Runner reale e rotte UI; inserisce il sim già inizializzato, senza un secondo bootstrap.
-    runner = Runner(sim)
-    app.state.service._runner = runner
+    runner = None if sim is None else Runner(sim)
+    if runner is not None:
+        app.state.service._runner = runner
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
@@ -305,7 +306,9 @@ def start_http(sim):
         if not thread.is_alive() or time.monotonic() > deadline:
             faulthandler.dump_traceback()
             server.should_exit = True
-            runner.close()
+            sock.close()
+            if runner is not None:
+                runner.close()
             raise RuntimeError("Avvio server diagnostico fallito")
         time.sleep(0.01)
     return runner, server, thread, sock, f"http://127.0.0.1:{sock.getsockname()[1]}"
@@ -461,7 +464,7 @@ def run_worker(args):
             sock.close()
 
 
-def supervise(args, argv):
+def supervise(args, argv, *, module="scripts.t10_diagnostics"):
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=False)
     # Su Windows l'exe della venv è un redirector: il suo PID ha ~4 MiB e non
@@ -470,8 +473,8 @@ def supervise(args, argv):
     bootstrap = (
         "import runpy, site, sys; "
         "site.addsitedir(sys.argv.pop(1)); sys.path.insert(0, sys.argv.pop(1)); "
-        "sys.argv[0] = 'scripts.t10_diagnostics'; "
-        "runpy.run_module('scripts.t10_diagnostics', run_name='__main__')"
+        "module = sys.argv.pop(1); sys.argv[0] = module; "
+        "runpy.run_module(module, run_name='__main__')"
     )
     command = [
         sys._base_executable,
@@ -480,6 +483,7 @@ def supervise(args, argv):
         bootstrap,
         sysconfig.get_path("purelib"),
         str(Path.cwd()),
+        module,
         *argv,
         "--worker",
     ]
