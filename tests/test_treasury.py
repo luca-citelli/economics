@@ -55,6 +55,45 @@ def test_central_bank_primary_purchase_creates_treasury_without_duplicate_reserv
     sim.validate()
 
 
+def test_bank_bond_purchase_can_exceed_old_cap_and_preserves_leverage():
+    data = load_config("configs/t16-calibrated.yaml").model_dump()
+    data["government"]["household_bond_budget_share"] = 0
+    data["central_bank"].update(
+        primary_bond_purchases_enabled=False, weekly_bond_purchase_budget=ZERO
+    )
+    sim = Simulation.from_config(Config.model_validate(data))
+    reserve_before = {
+        bank: sim.ledger.available(account.asset) for bank, account in sim.reserves.items()
+    }
+    capital_before = {bank: sim.finance.bank_capital(bank) for bank in sim.reserves}
+
+    price, allocations, _ = sim.treasury.auction(50_000_000)
+
+    assert price is not None
+    assert allocations.keys() == sim.reserves.keys()
+    for bank, units in allocations.items():
+        cost = price * units
+        assert reserve_before[bank] * Decimal("0.05") < cost <= reserve_before[bank]
+        assert sim.finance.bank_capital(bank) == capital_before[bank]
+    sim.validate()
+
+
+def test_bank_below_leverage_floor_cannot_buy_bonds_with_explicit_bid():
+    data = load_config("configs/t16-calibrated.yaml").model_dump()
+    data["banks"]["initial_equity_per_person"] = money(100)
+    sim = Simulation.from_config(Config.model_validate(data))
+    bank = int(sim.banks.ids[0])
+    assert sim.ledger.available(sim.reserves[bank].asset) > money(100)
+    assert not sim.finance.meets_leverage_requirement(*sim.finance.bank_capital(bank))
+
+    assert sim.treasury.auction(100, [BondBid(bank, 100, money("0.95"), money(100))]) == (
+        None,
+        {},
+        100,
+    )
+    sim.validate()
+
+
 def test_private_required_yield_uses_adaptive_policy_risk_and_concentration(fiscal_sim):
     sim = fiscal_sim
     person = int(sim.people.ids[0])

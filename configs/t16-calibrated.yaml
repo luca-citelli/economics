@@ -67,9 +67,8 @@ government:
   max_bond_yield: 0.25
   cash_buffer_weeks: 1.0
   household_bond_budget_share: 0.05
-  bank_bond_budget_share: 0.05
 banks:
-  min_equity_ratio: 0.08
+  min_equity_ratio: 0.03
   deposit_rate_pass_through: 0.5
   initial_equity_per_person: '2500'
   resolution_mode: deposit_conversion

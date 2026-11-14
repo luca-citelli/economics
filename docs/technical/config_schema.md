@@ -51,7 +51,7 @@ government:
   fiscal_policy_mode: fixed_nominal_budget
 
 banks:
-  min_equity_ratio: 0.08
+  min_equity_ratio: 0.03
   deposit_rate_pass_through: 0.5
   resolution_mode: deposit_conversion
   deposit_insurance_enabled: false

@@ -59,6 +59,32 @@ def test_origination_creates_deposit_not_reserves_and_is_idempotent(sim):
     assert len(sim.loans) == 1
 
 
+def test_leverage_allows_only_amounts_strictly_above_floor():
+    sim = Simulation.from_config(load_config("configs/t16-calibrated.yaml"))
+    equity, exposure = money("3.03"), money(100)
+    capacity = sim.finance.capital_headroom(equity, exposure)
+    assert capacity == money("0.999999")
+    assert sim.finance.meets_leverage_requirement(equity, exposure + capacity)
+    assert not sim.finance.meets_leverage_requirement(equity, exposure + money(1))
+
+
+def test_cross_bank_loan_observes_capital_at_bank_receiving_deposit(sim, monkeypatch):
+    borrower = int(sim.people.ids[0])
+    home = sim.deposits[borrower].bank_id
+    held = sim.ledger.available(sim.reserves[home].asset)
+    sim.ledger.reserve("test:hold-home-reserves", sim.reserves[home].asset, held)
+    actual_capital = sim.finance.bank_capital
+    monkeypatch.setattr(
+        sim.finance,
+        "bank_capital",
+        lambda bank: (money(8), money(100)) if bank == home else actual_capital(bank),
+    )
+    result = sim.finance.request_credit("cross-capital", borrower, 100, annual_income=10_000)
+    assert result.status == "rejected"
+    assert result.reason == "capital"
+    assert not sim.loans
+
+
 def test_household_primary_shortfall_requests_rolling_credit(sim):
     plan(sim)
     person = int(sim.people.ids[0])

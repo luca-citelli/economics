@@ -1,7 +1,7 @@
 """Credito e strumenti monetari T03, separati dalle decisioni dell'economia reale."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 
 import numpy as np
 
@@ -9,7 +9,7 @@ from economic_sim.accounting.ledger import Account, AccountKind, Transaction, ch
 from economic_sim.accounting.settlement import SettlementError
 from economic_sim.archive import DecisionHistory
 from economic_sim.contracts import CentralBankLoan, CreditDecision
-from economic_sim.money import ZERO, money, money_context
+from economic_sim.money import QUANTUM, ZERO, money, money_context
 from economic_sim.time_units import WEEKS_PER_YEAR
 
 
@@ -232,6 +232,27 @@ class Finance:
         )
         return self._record_decision(decision)
 
+    def bank_capital(self, bank):
+        """Patrimonio ed esposizione di bilancio al netto delle azioni proprie."""
+        sim = self.sim
+        sheet = sim.ledger.balance_sheet(bank)
+        own_shares = (
+            sim.crisis.own_share_value(bank)
+            if sim.config.execution.profile == "complete_economy"
+            else ZERO
+        )
+        return sheet["equity"] - own_shares, sheet["assets"] - own_shares
+
+    def meets_leverage_requirement(self, equity, exposure):
+        ratio = Decimal(str(self.sim.config.banks.min_equity_ratio))
+        return equity > exposure * ratio
+
+    def capital_headroom(self, equity, exposure):
+        """Massima crescita delle attività che lascia il rapporto sopra la soglia."""
+        ratio = Decimal(str(self.sim.config.banks.min_equity_ratio))
+        margin = equity / ratio - exposure
+        return max(ZERO, margin.quantize(QUANTUM, rounding=ROUND_CEILING) - QUANTUM)
+
     @money_context
     def request_credit(
         self,
@@ -282,16 +303,15 @@ class Finance:
             bank_row = sim.banks.id_to_row[bank]
             if not sim.banks.column("active")[bank_row]:
                 continue
-            sheet = sim.ledger.balance_sheet(bank)
-            assets = sheet["assets"]
-            equity = sheet["equity"]
-            if sim.config.execution.profile == "complete_economy":
-                own_shares = sim.crisis.own_share_value(bank)
-                assets -= own_shares
-                equity -= own_shares
-            capital_capacity = money(
-                max(ZERO, equity / Decimal(str(cfg.min_equity_ratio)) - assets)
-            )
+            equity, assets = self.bank_capital(bank)
+            if bank == home:
+                capital_capacity = self.capital_headroom(equity, assets)
+            elif self.meets_leverage_requirement(equity, assets):
+                # Il prestatore scambia riserve con un credito. Il bilancio
+                # della banca del cliente cresce di riserve e depositi.
+                capital_capacity = self.capital_headroom(*self.bank_capital(home))
+            else:
+                capital_capacity = ZERO
             exposure = sum(
                 (
                     sim.ledger.balance(x.asset_account)

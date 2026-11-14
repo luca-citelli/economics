@@ -46,6 +46,7 @@ JSON_CHECKPOINT_VERSION = 2
 CHECKPOINT_PREFIX = f'{{"checkpoint_version":{CHECKPOINT_VERSION},'.encode("ascii")
 LEGACY_ENGINE_VERSION = "0.7.0"
 PREVIOUS_ENGINE_VERSION = "0.8.0"
+PREVIOUS_MONTHLY_ENGINE_VERSION = "0.9.0"
 
 
 def _decode(model, value):
@@ -172,7 +173,7 @@ def _read_blocks(stream, first, cleanup):
     ):
         raise ValueError("Versione checkpoint incompatibile")
     if (
-        header["engine_version"] != __version__
+        header["engine_version"] not in (__version__, PREVIOUS_MONTHLY_ENGINE_VERSION)
         or type(header["layout_version"]) is not int
         or header["layout_version"] != LAYOUT_VERSION
     ):
@@ -242,7 +243,9 @@ def _read_blocks(stream, first, cleanup):
         marks=marks,
         cleanup=cleanup,
     )
-    if sim.economic_checksum() != header["economic_checksum"]:
+    restored = sim._current_state()
+    restored["engine_version"] = header["engine_version"]
+    if state_checksum(restored, sim._archive_manifest()) != header["economic_checksum"]:
         raise ValueError("Ripristino economico non identico al checkpoint")
     return sim, {key: value for key, value in runtime.items() if key != "config"}
 
@@ -310,14 +313,21 @@ def load_checkpoint(path):
             cleanup.pop_all()
             return loaded
     except (
-        AttributeError, IndexError, KeyError, TypeError, InvalidOperation, sqlite3.Error
+        AttributeError,
+        IndexError,
+        KeyError,
+        TypeError,
+        InvalidOperation,
+        sqlite3.Error,
     ) as exc:
         raise ValueError(f"Struttura del checkpoint non valida: {exc}") from exc
 
 
 def _load(path, cleanup):
     data = _read(
-        path, version=JSON_CHECKPOINT_VERSION, engines=(__version__, PREVIOUS_ENGINE_VERSION)
+        path,
+        version=JSON_CHECKPOINT_VERSION,
+        engines=(__version__, PREVIOUS_MONTHLY_ENGINE_VERSION, PREVIOUS_ENGINE_VERSION),
     )
     checksum_version = data.get("checksum_version")
     if type(checksum_version) is not int or checksum_version != CHECKSUM_VERSION:

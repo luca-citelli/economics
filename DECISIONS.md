@@ -165,3 +165,10 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
 
 - **D067 — Misura del ciclo pubblicato.** La sonda usa l'apertura e i comandi HTTP normali, con seed 42. Usa l'intervallo misurato dal runner per il ciclo completo e misura a parte le conferme dei comandi e le letture snapshot con polling ogni 150 ms. Salva in modo incrementale e riconcilia l'intero stato a fine run. Le prove usano processi distinti con limiti espliciti, con contesa fra sonde indicata nel report. [Report T17](docs/reports/T17.md)
 - **D068 — Gate a 100.000 persone.** Limiti di 180 s e 4 GiB per l'apertura supervisionata. La proiezione del primo mese dalla misura a 10.000 supera il limite di memoria scelto. La sonda verifica API e invarianti iniziali, con zero mesi avanzati. [Report T17](docs/reports/T17.md)
+
+- **D069 — Offerte bancarie e leva.** Nel motore 0.10.0 il default delle offerte
+  bancarie è il saldo di riserva disponibile. La baseline T16 usa leva
+  stretta del 3%. Gli acquisti di titoli sostituiscono attività a pari costo.
+  Nei prestiti si verifica l'esposizione nel bilancio che cresce a seguito
+  del settlement. Si conservano gli override espliciti degli scenari
+  storici e i parametri dei salvataggi. [Report](docs/reports/bank-leverage.md)

@@ -316,14 +316,11 @@ class EquityMarket:
                 if bank in sim.crisis.resolved_this_week:
                     continue
                 sheet = sim.ledger.balance_sheet(bank)
-                own_shares = sim.crisis.own_share_value(bank)
-                required = money(
-                    (sheet["assets"] - own_shares) * Decimal(str(sim.config.banks.min_equity_ratio))
-                )
-                if sheet["equity"] - own_shares <= required:
+                equity, exposure = sim.finance.bank_capital(bank)
+                if not sim.finance.meets_leverage_requirement(equity, exposure):
                     continue
                 available = min(
-                    max(ZERO, sheet["equity"] - own_shares - required),
+                    equity - money(exposure * Decimal(str(sim.config.banks.min_equity_ratio))),
                     max(
                         ZERO,
                         sim.ledger.available(sim.reserves[bank].asset)
@@ -383,6 +380,9 @@ class EquityMarket:
                                 )
                             )
                 else:
+                    equity, exposure = sim.finance.bank_capital(issuer)
+                    if not sim.finance.meets_leverage_requirement(equity - amount, exposure):
+                        continue
                     if owner in sim.deposits:
                         receiver = sim.deposits[owner]
                         lines = [

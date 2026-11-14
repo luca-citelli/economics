@@ -229,7 +229,7 @@ class GovernmentConfig(StrictModel):
     max_bond_yield: Rate
     cash_buffer_weeks: Nonnegative = 1.0
     household_bond_budget_share: Fraction = 0.05
-    bank_bond_budget_share: Fraction = 0.05
+    bank_bond_budget_share: Fraction = 1.0
 
     @model_validator(mode="after")
     def weights(self):
@@ -241,7 +241,7 @@ class GovernmentConfig(StrictModel):
 
 
 class BankConfig(StrictModel):
-    min_equity_ratio: Annotated[float, Field(gt=0, lt=1)]
+    min_equity_ratio: Annotated[float, Field(gt=0, lt=1)] = 0.03
     deposit_rate_pass_through: Fraction
     initial_equity_per_person: Price
     resolution_mode: Literal["deposit_conversion"]

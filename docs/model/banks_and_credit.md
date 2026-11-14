@@ -32,12 +32,24 @@ si preferisce la maggiore quota sostenibile e poi la banca del cliente.
 
 Vincoli D1, semplificati e non presentati come normativa vigente:
 
-- limite di leva `equity / total_assets ≥ min_equity_ratio` dopo il nuovo prestito;
+- limite di leva `capitale / esposizione totale > min_equity_ratio`, 3% di default
+  e nella baseline mensile T16. L'esposizione è il totale delle attività contabili.
+  Nel profilo completo si deducono le azioni proprie sia dal capitale sia
+  dall'esposizione. Il nuovo credito è limitato ai micro-UM che lasciano il
+  rapporto strettamente sopra soglia;
 - limite di concentrazione sul debitore;
 - limiti debito/reddito o copertura del servizio del debito;
 - liquidità e garanzie sufficienti per regolare deflussi plausibili;
 - rendimento atteso superiore alla soglia di convenienza della banca.
 
 Ogni rifiuto registra il vincolo che ha bloccato il credito. Il credito può essere razionato anche se il richiedente accetta un tasso elevato.
+
+L'erogazione alla propria clientela fa crescere l'esposizione della banca
+prestatrice. Nell'erogazione tra banche, il prestatore sostituisce riserve con
+il credito e deve già superare la soglia. La banca del conto riceve nuove
+riserve e depositi, quindi il suo margine di leva limita l'importo.
+Le perdite possono portare una banca sotto soglia e attivare i limiti agli
+acquisti di titoli, ai nuovi prestiti e ai dividendi. Le regole di crisi
+restano nel [modulo di risoluzione](failures_and_bankruptcies.md).
 
 I depositi ricevono un tasso definito dalla politica commerciale della banca, ad esempio `deposit_rate = pass_through × reserve_rate`, con parametri e limiti espliciti. Nel D1 niente trasferimenti speculativi fra banche per inseguire il tasso; la scelta della banca resta quella iniziale salvo risoluzione.

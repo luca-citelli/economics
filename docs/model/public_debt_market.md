@@ -17,4 +17,12 @@ Regola:
 
 La BC, se abilitata, è un partecipante con un limite di spesa e un prezzo massimo espliciti. La sua partecipazione può influenzare il prezzo, ma non garantisce la copertura del deficit. Nel D1 si tratta di finanziamento monetario primario stilizzato, **non di una replica delle regole della BCE né del QE sul secondario**.
 
+Nella baseline mensile e per default, una banca commerciale attiva sopra il
+[requisito di leva](banks_and_credit.md) può offrire fino alle sue riserve
+disponibili. Il regolamento scambia riserve con titoli al costo di acquisto,
+con esposizione totale e patrimonio invariati. Il campo facoltativo
+`bank_bond_budget_share` ha default 1 e consente di riprodurre limiti espliciti
+dei profili storici. Il budget condiviso con le offerte dei depositanti
+continua a evitare il doppio impiego delle riserve.
+
 Titoli detenuti a costo ammortizzato nel ledger, con interessi maturati a ogni step fino al nominale; rendimento/valore indicativo separati. Rimborsi estinguono contemporaneamente attività e passività. Lo stock di debito mostra nominale e valore contabile distintamente. Nessuna liquidabilità automatica prima della scadenza senza mercato secondario.

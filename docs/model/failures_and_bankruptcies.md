@@ -8,7 +8,7 @@ Tre situazioni distinte:
 
 - **Impresa illiquida:** pagamenti non eseguiti, tentativo di credito, sospensione delle attività non finanziate.
 - **Banca illiquida ma solvente:** tentativo di rifinanziamento garantito; nessuna perdita cancellata.
-- **Banca insolvente:** patrimonio negativo dopo perdite; un prestito BC aggiunge attività e passività per lo stesso importo e non risolve il deficit patrimoniale. Patrimonio positivo ma sotto il requisito indica sottocapitalizzazione: blocco del nuovo credito e dei dividendi, non insolvenza automatica.
+- **Banca insolvente:** patrimonio negativo dopo perdite; un prestito BC aggiunge attività e passività per lo stesso importo e non risolve il deficit patrimoniale. Con patrimonio positivo e requisito di leva non rispettato, sono bloccati nuovo credito, acquisti di titoli pubblici e dividendi. La sola sottocapitalizzazione non comporta risoluzione.
 
 Default di imprese/persone dopo `arrears_grace_weeks` periodi consecutivi di obbligazioni non pagate; default immediato se un trigger patrimoniale esplicito lo prevede. Arretrati e interessi sospesi sono registrati, senza creazione di depositi fittizi. Le imprese in crisi non assumono né distribuiscono dividendi.
 

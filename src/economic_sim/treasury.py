@@ -348,6 +348,14 @@ class Treasury:
             if bid.holder_id == sim.central_bank.id:
                 funded_bids.append(bid)
                 continue
+            # Un acquisto bancario scambia riserve con titoli: controllare il
+            # rapporto attuale basta, perché patrimonio e attività non cambiano.
+            if bid.holder_id in sim.reserves:
+                bank = bid.holder_id
+                if not sim.banks.column("active")[
+                    sim.banks.id_to_row[bank]
+                ] or not sim.finance.meets_leverage_requirement(*sim.finance.bank_capital(bank)):
+                    continue
             bank = (
                 sim.deposits[bid.holder_id].bank_id
                 if bid.holder_id in sim.deposits
