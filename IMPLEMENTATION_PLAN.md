@@ -33,7 +33,7 @@ Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15.
 |---|---|---|---|
 | T10 | [Misure e lavoro](tasks/T10.md) | DONE | [Report](docs/reports/T10.md): 38 test, misure core/HTTP, diagnosi occupazione; browser aggiuntivo annullato su richiesta |
 | T11 | [Checksum e contratto checkpoint](tasks/T11.md) | DONE | [Report](docs/reports/T11.md): 168 test, replay, conversione v1, equivalenza con 0.7.0, sonda snapshot e build. Checkpoint `20823e6` |
-| T12 | [Pubblicazione, interfaccia e step mensili](tasks/T12.md) | DONE | [Report](docs/reports/T12.md). Letture e comandi durante pubblicazione, browser a due schede, replay, CSV e latenza misurata |
+| T12 | [Pubblicazione, interfaccia e step mensili](tasks/T12.md) | DONE | Letture e comandi durante pubblicazione, browser a due schede, replay, CSV e latenza misurata. Checkpoint `9f5a1b7`. [Report](docs/reports/T12.md) |
 | T13 | Aggregati contabili | NOT_STARTED | Piano T10–T17 |
 | T14 | Mercati e conversioni | NOT_STARTED | Piano T10–T17 |
 | T15 | Archivio storico e memoria | NOT_STARTED | Piano T10–T17 |
