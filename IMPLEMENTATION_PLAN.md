@@ -4,12 +4,12 @@ Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le p
 
 ## Ripresa rapida
 
-- Task corrente **T12 DONE**. Motore 0.9.0, pubblicazione fuori dal lock, dettagli su richiesta e storico incrementale. Le nuove partite usano 12 step per anno. [Report](docs/reports/T12.md), [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
-- Ultimo risultato: 175 test, due schede e riconnessione verificate, CSV completo, replay mensile e ripresa dei checkpoint settimanali. A 2.000 persone p95 letture 326 ms, mediana fino a pubblicazione 5,11 s.
+- Task corrente **T13 DONE**. Motore 0.9.0 con aggregati contabili ai commit e bilanci per entità. [Report](docs/reports/T13.md), [piano T10–T17](docs/PERFORMANCE_CALIBRATION_PLAN.md).
+- Ultimo risultato: 176 test. A 2.000 persone, da 41 a zero riduzioni contabili globali e mediana core da 4,274 a 3,903 s, checksum identici da 0 a 6 mesi. Le misure HTTP di T12 sono nel [report T12](docs/reports/T12.md).
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: la baseline mensile da T08 completa 1.000/12 mesi con invarianti e soddisfazione primaria minima 0,677. La prova storica T08 aveva raggiunto 1.000/260 settimane. La calibrazione mensile su più seed è pianificata per T16.
 - Stato scala della baseline T08: 10.000/52 completo con invarianti, working set 13,73 GB e mediana 22,70 s/step. La verifica end-to-end del target di reattività e della scala sulla nuova versione è prevista nelle milestone successive.
-- Prossimo passo su incarico: T13, aggregati contabili.
+- Prossimo passo su incarico: T14, mercati e conversioni.
 
 ## Stato delle milestone
 
@@ -34,7 +34,7 @@ Gli ID con zero iniziale corrispondono a T1–T9 nella tabella riferimento §15.
 | T10 | [Misure e lavoro](tasks/T10.md) | DONE | [Report](docs/reports/T10.md): 38 test, misure core/HTTP, diagnosi occupazione; browser aggiuntivo annullato su richiesta |
 | T11 | [Checksum e contratto checkpoint](tasks/T11.md) | DONE | [Report](docs/reports/T11.md): 168 test, replay, conversione v1, equivalenza con 0.7.0, sonda snapshot e build. Checkpoint `20823e6` |
 | T12 | [Pubblicazione, interfaccia e step mensili](tasks/T12.md) | DONE | Letture e comandi durante pubblicazione, browser a due schede, replay, CSV e latenza misurata. Checkpoint `9f5a1b7`. [Report](docs/reports/T12.md) |
-| T13 | Aggregati contabili | NOT_STARTED | Piano T10–T17 |
+| T13 | [Aggregati contabili](tasks/T13.md) | DONE | Riduzione indipendente, pagamenti rifiutati, crisi, rollback, ripresa e confronto con T12. Checkpoint `c1d0166`. [Report](docs/reports/T13.md) |
 | T14 | Mercati e conversioni | NOT_STARTED | Piano T10–T17 |
 | T15 | Archivio storico e memoria | NOT_STARTED | Piano T10–T17 |
 | T16 | Calibrazione dell'occupazione | NOT_STARTED | Piano T10–T17 |

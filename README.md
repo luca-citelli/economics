@@ -169,6 +169,15 @@ report parziali restano consultabili. La prova HTTP richiede accesso al loopback
 Il [contratto diagnostico](docs/technical/t10_diagnostics.md) definisce unità,
 overhead, scala, mancanti e distinzione tra tempi annidati e ciclo completo.
 
+Per riprodurre la misura T13 del core mensile con 2.000 persone e seed 42:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.t13_probe --population 2000 --steps 5
+```
+
+La sonda cronometra cinque step e conta le ricostruzioni nel sesto. Il confronto
+con i sorgenti T12 e i limiti della misura sono nel [report T13](docs/reports/T13.md).
+
 ## Documentazione e stato di consegna
 
 [Report T09](docs/reports/T09.md): comandi, piattaforme, prove della build installata e limiti. [Matrice D1](docs/ACCEPTANCE.md): requisiti ed evidenze. [Piano](IMPLEMENTATION_PLAN.md): stato autorevole; [decisioni](DECISIONS.md): scelte implementative.

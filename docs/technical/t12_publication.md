@@ -6,9 +6,10 @@ Il worker prepara la proiezione economica del periodo dopo la validazione del co
 e prima che lo step restituisca il controllo. Il lock del runner scambia la vista,
 accoda una riga di metriche e una di eventi e aggiorna i metadati del runner.
 Una lettura acquisisce la vista già pubblicata e prepara la risposta fuori dal
-lock. Le colonne della vista hanno buffer in sola lettura. Il dettaglio dei conti
-usa saldi di confine e gli scambi usano record immutabili. Una pagina di scritture
-agente si ricava dai riferimenti alle transazioni confermate, dalla più recente.
+lock. Le colonne della vista hanno buffer in sola lettura. Da T13, il dettaglio
+dell'agente usa il bilancio derivato e i saldi di deposito o riserva catturati al
+confine. Gli scambi usano record immutabili. Una pagina di scritture agente si
+ricava dai riferimenti alle transazioni confermate, dalla più recente.
 
 Durante la preparazione resta leggibile la versione precedente. Una pausa
 ricevuta in questa fase termina dopo la pubblicazione del periodo in corso.
