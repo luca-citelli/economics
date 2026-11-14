@@ -21,6 +21,9 @@ def money_context(function):
 
 
 def money(value: Decimal | str | int) -> Decimal:
+    # I valori già al micro-UM sono immutabili e non richiedono arrotondamento.
+    if type(value) is Decimal and value.same_quantum(QUANTUM) and value.adjusted() < 24:
+        return value
     if isinstance(value, bool) or not isinstance(value, Decimal | str | int):
         raise ValueError("Importo UM: usare Decimal, intero o stringa, mai float")
     try:

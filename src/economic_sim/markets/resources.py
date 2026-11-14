@@ -11,17 +11,21 @@ from economic_sim.money import money
 
 def buy_resources(sim):
     orders = {p: [] for p in (8, 9, 10)}
-    for row, firm_id in enumerate(sim.firms.ids):
+    firms = sim.firms
+    active = firms.column("active")
+    extractive = firms.column("extractive")
+    productivity = firms.column("productivity")
+    product_ids = firms.column("product_id")
+    prices = firms.column("offered_price")
+    max_prices = {p: money(str(max(prices[product_ids == p]))) for p in orders}
+    for row, firm_id in enumerate(firms.ids):
         firm = int(firm_id)
-        if not sim.firms.column("active")[row]:
+        if not active[row]:
             continue
-        output = min(
-            sim.production_targets[row],
-            sim.paid_workers[row] * sim.firms.column("productivity")[row],
-        )
+        output = min(sim.production_targets[row], sim.paid_workers[row] * productivity[row])
         # Senza scorte le estrattive devono poter riavviare il ciclo successivo con cassa reale.
-        if sim.firms.column("extractive")[row]:
-            product = sim.products[int(sim.firms.column("product_id")[row]) - 1]
+        if extractive[row]:
+            product = sim.products[int(product_ids[row]) - 1]
             output = min(
                 sim.physical.quantity(firm, 11, "installed_capital") * product.capacity_per_capital,
                 sim.production_targets[row],
@@ -30,18 +34,18 @@ def buy_resources(sim):
         quantities = np.array([requirements.get(p, 0.0) for p in (8, 9, 10)])
         costs = quantities * sim.reference_prices[7:10]
         free = sim.ledger.available(sim.deposits[firm].asset)
-        if costs.sum() > float(free):
-            costs *= float(free) / costs.sum()
+        total_cost = costs.sum()
+        if total_cost > float(free):
+            costs *= float(free) / total_cost
         budgets = allocate_budgets(costs, free)
-        for col, p in enumerate((8, 9, 10)):
-            max_price = max(sim.firms.column("offered_price")[sim.firms.column("product_id") == p])
+        for col, p in enumerate(orders):
             orders[p].append(
                 Order(
                     buyer_id=firm,
                     product_id=p,
                     quantity=float(quantities[col]),
                     budget=budgets[col],
-                    max_price=money(str(max_price)),
+                    max_price=max_prices[p],
                     week=sim.week,
                 )
             )

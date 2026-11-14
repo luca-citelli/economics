@@ -113,7 +113,7 @@ class Settlement:
         week=0,
         destination="inventory",
     ):
-        """Vendita al costo medio: consegna e pagamento nella stessa transazione."""
+        """Consegna al costo medio e restituisce l'importo regolato atomicamente."""
         if not np.isfinite(quantity) or quantity <= 0 or buyer == seller:
             raise SettlementError("invalid_quantity_or_party")
         if destination not in {"inventory", "pending_capital"} or (
@@ -165,6 +165,7 @@ class Settlement:
             new_accounts=additions,
         )
         physical._commit_prepared(entries, pending)
+        return total
 
     @money_context
     def originate_loan(

@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import numpy as np
 import pytest
@@ -95,6 +95,49 @@ def test_quantized_budget_never_creates_free_goods():
             payment = money(Decimal(str(q)) * price)
             assert payment <= budget
             assert q == 0 or payment > 0
+
+
+def test_affordability_matches_scalar_reference_at_micro_um_boundaries():
+    def reference(quantity, price, budget):
+        with localcontext() as ctx:
+            ctx.prec = 50
+            q = min(quantity, float(budget / price))
+            while q > 0 and money(Decimal(str(q)) * price) > budget:
+                q = float(np.nextafter(q, 0))
+            return q if q > 0 and money(Decimal(str(q)) * price) > 0 else 0.0
+
+    for price in (money("0.000001"), money("1.333333"), money("9000000000")):
+        for budget in (money(0), money("0.000001"), money("9007199254.740993")):
+            for threshold in (float(Decimal("0.0000005") / price), float(budget / price)):
+                for q in (np.nextafter(threshold, 0), threshold, np.nextafter(threshold, np.inf)):
+                    assert affordable_quantity(q, price, budget) == reference(q, price, budget)
+
+
+def test_price_cap_boundary_and_score_tie(real_sim):
+    sim = real_sim
+    first, second = map(int, sim.firms.ids[:2])
+    buyer = int(sim.people.ids[0])
+    prices = sim.firms.column("offered_price").copy()
+    prices[:2] = [2.000001, 2]
+    sim.firms.replace_column("offered_price", prices)
+    reputations = sim.firms.column("reputation").copy()
+    reputations[:2] = [1, 0]
+    sim.firms.replace_column("reputation", reputations)
+    capped = order(sim, buyer, 1, 3).model_copy(update={"max_price": money(2)})
+    allowed = order(sim, int(sim.people.ids[1]), 1, 3)
+    result = clear_market(sim, 1, [capped, allowed])
+    assert {t.buyer_id: (t.seller_id, t.total_cost) for t in result.trades} == {
+        buyer: (second, money(2)),
+        allowed.buyer_id: (first, money("2.000001")),
+    }
+
+    sim.week += 1
+    prices[:2] = 2
+    sim.firms.replace_column("offered_price", prices)
+    reputations[:2] = 0
+    sim.firms.replace_column("reputation", reputations)
+    result = clear_market(sim, 1, [order(sim, buyer, 1, 2)])
+    assert result.trades[0].seller_id == first
 
 
 def test_failed_interbank_settlement_tries_next_supplier(real_sim):

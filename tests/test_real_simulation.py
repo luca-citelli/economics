@@ -1,5 +1,7 @@
 import csv
 import json
+from collections import defaultdict
+from copy import deepcopy
 from dataclasses import replace
 
 import numpy as np
@@ -99,6 +101,60 @@ def test_existing_contract_wage_retained_until_revision(real_sim):
     match_and_pay(sim)
     assert sim.employment
     assert all(c.wage == money(130) for c in sim.employment.values())
+
+
+def test_labor_batch_matches_scalar_rounds_and_rng_at_wage_thresholds(real_sim):
+    sim = real_sim
+    sim.week = 1
+    people, firms = sim.people, sim.firms
+    vacancies = np.zeros(len(firms.ids), dtype=int)
+    vacancies[:3] = [1, 2, 5]
+    firms.replace_column("planned_workers", vacancies)
+    wages = np.full(len(firms.ids), 2.0)
+    wages[:3] = [2.000001, 2.000001, 2]
+    firms.replace_column("offered_wage", wages)
+    sim.reference_prices = np.ones(len(sim.products))
+    sim.production_targets = np.zeros(len(firms.ids))
+    needs = people.column("needs").copy()
+    needs[:, :3] = 0
+    needs[:, 0] = np.resize([1.0, 1.0000002, 1.0000004, 1.0000008], len(people.ids))
+    people.replace_column("needs", needs)
+    active = people.column("active").copy()
+    active[0] = False
+    people.replace_column("active", active)
+    rng = deepcopy(sim.rng["labor"])
+    offered = [money(str(wage)) for wage in wages]
+    reservation = [money(str(2 * need)) for need in needs[:, 0]]
+    tried, expected = defaultdict(set), {}
+    applications = np.zeros(len(firms.ids), dtype=int)
+    while True:
+        applicants = defaultdict(list)
+        for row, person in enumerate(map(int, people.ids)):
+            if person in expected or not active[row]:
+                continue
+            eligible = [
+                firm
+                for firm, slots in enumerate(vacancies)
+                if slots > 0 and firm not in tried[person] and offered[firm] >= reservation[row]
+            ]
+            if eligible:
+                best = min(eligible, key=lambda firm: (-offered[firm], firms.ids[firm]))
+                tried[person].add(best)
+                applicants[best].append(person)
+        if not applicants:
+            break
+        for firm, candidates in sorted(applicants.items()):
+            applications[firm] += len(candidates)
+            for person in rng.permutation(candidates)[: vacancies[firm]]:
+                expected[int(person)] = (int(firms.ids[firm]), offered[firm])
+                vacancies[firm] -= 1
+
+    match_and_pay(sim)
+    assert {
+        person: (contract.employer_id, contract.wage) for person, contract in sim.employment.items()
+    } == expected
+    np.testing.assert_array_equal(firms.column("previous_applications"), applications)
+    assert sim.rng["labor"].bit_generator.state == rng.bit_generator.state
 
 
 def test_no_free_work_when_bank_cannot_settle(real_sim):

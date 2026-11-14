@@ -1,5 +1,6 @@
 """Candidature a turni, contratti persistenti e lavoro soltanto dopo la paga."""
 
+from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -36,7 +37,8 @@ def match_and_pay(sim):
     )
     people.replace_column("reservation_wage", reservation)
     offered = [money(str(x)) for x in firms.column("offered_wage")]
-    reservation_money = [money(str(x)) for x in reservation]
+    distinct_reservations, reservation_rank = np.unique(reservation, return_inverse=True)
+    reservation_money = [money(str(x)) for x in distinct_reservations]
     planned = firms.column("planned_workers").copy()
     contracts = sim.employment
     by_firm = defaultdict(list)
@@ -49,7 +51,7 @@ def match_and_pay(sim):
         for person in by_firm[firm]:
             contract = contracts[person]
             if sim.week >= contract.review_week:
-                if offered[row] < reservation_money[people.id_to_row[person]]:
+                if offered[row] < reservation_money[reservation_rank[people.id_to_row[person]]]:
                     del contracts[person]
                     continue
                 contracts[person] = replace(
@@ -66,40 +68,31 @@ def match_and_pay(sim):
     vacancies = planned.copy()
     for contract in contracts.values():
         vacancies[firms.id_to_row[contract.employer_id]] -= 1
+    unmatched = active.copy()
+    for person in contracts:
+        unmatched[people.id_to_row[person]] = False
     applications = np.zeros(len(firms.ids), dtype=np.int64)
-    tried = defaultdict(set)
     new_wages = []
-    while True:
-        candidates = defaultdict(list)
-        for row, person_id in enumerate(people.ids):
-            person = int(person_id)
-            if person in contracts or not active[row]:
-                continue
-            eligible = [
-                r
-                for r in np.flatnonzero(vacancies > 0)
-                if int(r) not in tried[person] and offered[r] >= reservation_money[row]
-            ]
-            if eligible:
-                best = min(eligible, key=lambda r: (-offered[r], int(firms.ids[r])))
-                tried[person].add(int(best))
-                candidates[int(best)].append(person)
-        if not candidates:
+    ranked_firms = sorted(np.flatnonzero(vacancies > 0), key=lambda r: (-offered[r], firms.ids[r]))
+    # In ogni turno tutti gli ammissibili scelgono la stessa impresa. Se questa
+    # lascia posti liberi, ha già accolto tutti i suoi candidati.
+    for row in ranked_firms:
+        threshold = bisect_right(reservation_money, offered[row])
+        applicants = people.ids[unmatched & (reservation_rank < threshold)]
+        if not len(applicants):
             break
-        for row in sorted(candidates):
-            applicants = candidates[row]
-            applications[row] += len(applicants)
-            for person in sim.rng["labor"].permutation(applicants)[: vacancies[row]]:
-                person = int(person)
-                contracts[person] = Employment(
-                    person,
-                    int(firms.ids[row]),
-                    offered[row],
-                    sim.week,
-                    sim.week + cfg.contract_review_weeks,
-                )
-                new_wages.append(offered[row])
-                vacancies[row] -= 1
+        applications[row] = len(applicants)
+        for person in sim.rng["labor"].permutation(applicants)[: vacancies[row]]:
+            person = int(person)
+            contracts[person] = Employment(
+                person,
+                int(firms.ids[row]),
+                offered[row],
+                sim.week,
+                sim.week + cfg.contract_review_weeks,
+            )
+            new_wages.append(offered[row])
+            unmatched[people.id_to_row[person]] = False
     income = np.zeros(len(people.ids))
     employers = np.full(len(people.ids), NO_ID, dtype=np.int64)
     paid = np.zeros(len(firms.ids), dtype=np.int64)

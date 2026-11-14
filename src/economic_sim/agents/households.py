@@ -45,11 +45,12 @@ def consume_households(sim):
         if sim.config.execution.profile in {"fiscal_economy", "complete_economy"}
         else ZERO
     )
+    offered_prices = sim.firms.column("offered_price")
+    products = sim.firms.column("product_id")
     for col in range(7):
         orders = []
-        product_prices = sim.firms.column("offered_price")[
-            sim.firms.column("product_id") == col + 1
-        ]
+        product_prices = offered_prices[products == col + 1]
+        max_price = money(str(float(product_prices.max())))
         for row, person_id in enumerate(people.ids):
             budget = budgets[row][col]
             quantity = float(needs[row, col])
@@ -62,7 +63,7 @@ def consume_households(sim):
                     product_id=col + 1,
                     quantity=float(quantity),
                     budget=budget,
-                    max_price=money(str(float(product_prices.max()))),
+                    max_price=max_price,
                     week=sim.week,
                 )
             )
@@ -83,7 +84,7 @@ def consume_households(sim):
                         product_id=col + 1,
                         quantity=float(public_budget / price),
                         budget=public_budget,
-                        max_price=money(str(float(product_prices.max()))),
+                        max_price=max_price,
                         week=sim.week,
                     )
                 )

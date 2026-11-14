@@ -13,12 +13,18 @@ from economic_sim.money import ZERO, money, money_context
 @money_context
 def affordable_quantity(quantity, price, budget):
     """Il float è intenzione fisica; il pagamento quantizzato deve stare nel budget esatto."""
+    return _affordable_quantity(quantity, price, budget)
+
+
+def _affordable_quantity(quantity, price, budget):
+    # clear_market opera già nel contesto monetario.
     q = min(quantity, float(budget / price))
-    while q > 0 and money(Decimal(str(q)) * price) > budget:
+    while q > 0:
+        total = money(Decimal(str(q)) * price)
+        if total <= budget:
+            return q if total > ZERO else 0.0
         q = float(np.nextafter(q, 0))
-    if q <= 0 or money(Decimal(str(q)) * price) <= ZERO:
-        return 0.0
-    return q
+    return 0.0
 
 
 def published_offers(sim, product):
@@ -49,12 +55,21 @@ def clear_market(
         raise ValueError("Ordine fuori sessione")
     offers = published_offers(sim, product)
     remaining_supply = {o.seller_id: o.quantity for o in offers}
-    references = [o.price for o in offers]
-    reference = sum(references, ZERO) / len(references) if references else None
+    prices = [o.price for o in offers]
+    reference = sum(prices, ZERO) / len(prices) if prices else None
+    lowest = min(prices, default=None)
+    highest = max(prices, default=None)
     reputations = sim.firms.column("reputation")
     max_quality = max((o.quality for o in offers), default=1.0)
+    score_terms = {
+        o.seller_id: (
+            -float(o.price / reference),
+            0.25 * reputations[sim.firms.id_to_row[o.seller_id]],
+        )
+        for o in offers
+    }
     preferences = quality_preferences or {}
-    trades, reasons, holds = [], Counter(), []
+    trades, reasons, holds = [], Counter(), {}
     funded_total = unfunded_total = unfilled_total = 0.0
     prefix = f"w{sim.week}:market:{product}"
     try:
@@ -68,36 +83,34 @@ def clear_market(
                     else sim.deposits[order.buyer_id].asset
                 )
                 sim.ledger.reserve(hold, account, order.budget)
-                holds.append(hold)
+                holds[order.buyer_id] = hold
         for i in sim.rng[stream].permutation(len(orders)):
             order = orders[int(i)]
             buyer, budget = order.buyer_id, order.budget
-            hold = f"{prefix}:hold:{buyer}"
             if budget:
-                sim.ledger.release(hold)
-                holds.remove(hold)
-            eligible = [o for o in offers if o.seller_id != buyer and o.price <= order.max_price]
-            cheapest = min((o.price for o in eligible), default=order.max_price)
-            funded = affordable_quantity(order.quantity, cheapest, budget)
+                sim.ledger.release(holds.pop(buyer))
+            if highest is not None and order.max_price >= highest and buyer not in score_terms:
+                eligible, cheapest = offers, lowest
+            else:
+                eligible = [
+                    o for o in offers if o.seller_id != buyer and o.price <= order.max_price
+                ]
+                cheapest = min((o.price for o in eligible), default=order.max_price)
+            funded = _affordable_quantity(order.quantity, cheapest, budget)
             funded_total += funded
             unfunded_total += max(0, order.quantity - funded)
             remaining = funded
             quality = preferences.get(buyer, 0.0)
 
-            def score(offer, cheapest=cheapest, quality=quality):
-                reputation = reputations[sim.firms.id_to_row[offer.seller_id]]
-                utility = (
-                    -float(offer.price / (reference or cheapest))
-                    + quality * offer.quality / max_quality
-                    + 0.25 * reputation
-                )
+            def score(offer, quality=quality):
+                price_term, reputation_term = score_terms[offer.seller_id]
+                utility = price_term + quality * offer.quality / max_quality + reputation_term
                 return (-utility, offer.seller_id)
 
             failure = "no_supply" if not eligible else "supply_or_budget"
-            for offer in sorted(eligible, key=score):
-                if remaining <= 0 or budget <= ZERO:
-                    break
-                quantity = affordable_quantity(
+            ranked = sorted(eligible, key=score) if remaining > 0 else ()
+            for offer in ranked:
+                quantity = _affordable_quantity(
                     min(
                         remaining,
                         remaining_supply[offer.seller_id],
@@ -108,15 +121,14 @@ def clear_market(
                 )
                 if quantity <= 0:
                     continue
-                total = money(offer.price * Decimal(str(quantity)))
                 tx_id = f"{prefix}:trade:{len(trades)}"
                 try:
                     if buyer == sim.government.id:
-                        sim.treasury.purchase(
+                        total = sim.treasury.purchase(
                             tx_id, offer.seller_id, product, quantity, offer.price
                         )
                     else:
-                        sim.settlement.purchase(
+                        total = sim.settlement.purchase(
                             tx_id,
                             buyer,
                             offer.seller_id,
@@ -148,13 +160,15 @@ def clear_market(
                 remaining = max(0.0, remaining - quantity)
                 remaining_supply[offer.seller_id] -= quantity
                 budget -= total
+                if remaining <= 0 or budget <= ZERO:
+                    break
             unfilled_total += remaining
             if remaining > 1e-9:
                 reasons[failure] += 1
             if order.quantity - funded > 1e-9:
                 reasons["unfinanceable"] += 1
     finally:
-        for hold in holds:
+        for hold in holds.values():
             sim.ledger.release(hold)
     quantity = sum(t.quantity for t in trades)
     total = sum((t.total_cost for t in trades), ZERO)

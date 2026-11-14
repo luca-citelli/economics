@@ -178,6 +178,16 @@ Per riprodurre la misura T13 del core mensile con 2.000 persone e seed 42:
 La sonda cronometra cinque step e conta le ricostruzioni nel sesto. Il confronto
 con i sorgenti T12 e i limiti della misura sono nel [report T13](docs/reports/T13.md).
 
+La sonda T14 misura il ciclo core mensile e conta le chiamate dei mercati e
+delle conversioni monetarie in uno step separato.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.t14_probe --population 2000 --steps 5
+```
+
+Il confronto con T13 e la riproduzione della prova di equivalenza sono nel
+[report T14](docs/reports/T14.md).
+
 ## Documentazione e stato di consegna
 
 [Report T09](docs/reports/T09.md): comandi, piattaforme, prove della build installata e limiti. [Matrice D1](docs/ACCEPTANCE.md): requisiti ed evidenze. [Piano](IMPLEMENTATION_PLAN.md): stato autorevole; [decisioni](DECISIONS.md): scelte implementative.

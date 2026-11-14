@@ -25,6 +25,19 @@ def parties(sim, same_bank=False):
     return payer, payee
 
 
+def test_money_preserves_quantized_values_and_rejects_out_of_range():
+    exact = Decimal("999999999999999999999999.999999")
+    with localcontext() as ctx:
+        ctx.prec = 3
+        assert money(exact).as_tuple() == exact.as_tuple()
+        assert money(Decimal("-0.000000")).is_signed()
+        assert money(Decimal("1.0000005")) == Decimal("1.000000")
+        assert money(Decimal("1.0000015")) == Decimal("1.000002")
+        for invalid in ("NaN", "sNaN", "Infinity", "1000000000000000000000000.000000"):
+            with pytest.raises(ValueError):
+                money(Decimal(invalid))
+
+
 def test_loan_100_repay_40_does_not_create_reserves(sim):
     firm = int(sim.firms.ids[0])
     deposit = sim.deposits[firm]

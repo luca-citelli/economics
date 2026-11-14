@@ -531,6 +531,7 @@ class Treasury:
         sim.physical._commit_prepared(entries, pending)
         self.spending_budget -= amount
         self.flows["spending"] += amount
+        return amount
 
     @money_context
     def pay_wage(self, tx_id, employer, worker, gross):
