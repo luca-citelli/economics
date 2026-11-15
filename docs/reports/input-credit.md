@@ -70,4 +70,5 @@ al periodo successivo. [Piano d'investimento](../../src/economic_sim/markets/cap
    seguente. Misurare separatamente sostituzione, nuova capacità,
    produzione effettiva e insolvenze.
 
-Il prestito ammortizzabile per macchinari resta una proposta.
+L'espansione e il prestito ammortizzabile sono stati realizzati nel
+motore 0.12.0. [Report di implementazione](capacity-expansion.md)

@@ -110,7 +110,9 @@ contratti include soltanto contratti attivi secondo il codice del motore.
 |---|---|---|
 | `private_deposits`, `bank_reserves`, `treasury_balance` | Stock; UM; somma depositi privati (persone e imprese), riserve bancarie, conto Tesoro presso BC, ciascuno dal ledger | Mai |
 | `central_bank_liabilities` | Stock; UM; passività totali BC da bilancio, comprende riserve e conto Tesoro | Mai |
-| `private_credit`, `household_credit`, `business_credit` | Stock; UM; principale contabile prestiti privati, per tutti / bisogni primari / capitale circolante | 0 |
+| `private_credit`, `household_credit`, `business_credit` | Stock; UM; principale contabile prestiti privati, per tutti / bisogni primari / circolante ed espansione | 0 |
+| `investment_credit` | Stock; UM; parte di `business_credit` relativa ai macchinari di espansione | Assente nella strategia storica |
+| `expansion_projects`, `replacement_capital_purchased`, `expansion_capital_purchased` | Flusso; conteggio dei progetti pianificati e quantità del bene capitale consegnate nel mercato ordinario per sostituzione o espansione | Assenti nella strategia storica |
 | `public_debt_face`, `public_debt_carrying` | Stock; UM; nominale dei bond vivi e loro valore contabile ammortizzato | 0 |
 | `public_debt_to_gdp_52w` | Versione 2; rapporto debito nominale / somma PIL operativo delle ultime 52 settimane concluse | `N/D` prima di 52 settimane o se PIL non positivo |
 | `monetary_base` | Versione 2; stock UM; riserve bancarie presso BC, pari a `bank_reserves` nel D1 senza banconote; conto Tesoro escluso | Mai |
@@ -118,8 +120,8 @@ contratti include soltanto contratti attivi secondo il codice del motore.
 | `credit_rejections` | Conteggio cumulato; tutte le richieste respinte per motivo nel registro fin dall'avvio | 0 |
 | `credit_granted`, `principal_repaid` | Versione 2; flusso UM; posting di erogazione e rimborso capitale sui conti prestito del ledger | 0 |
 | `credit_rejections_weekly` | Versione 2; flusso conteggi; incremento settimanale del registro rifiuti | 0 |
-| `credit_rejections_<reason>_weekly` | Versione 2; flusso conteggi per ciascuno di `borrower_in_default`, `zero_income`, `debt_to_income`, `capital`, `concentration`, `liquidity`, `interest_coverage`, `no_active_lender`; la somma coincide con `credit_rejections_weekly` | 0 |
-| `loan_arrears` | Versione 2; stock UM; somma arretrati dei contratti privati | 0 |
+| `credit_rejections_<reason>_weekly` | Versione 2; flusso conteggi per ciascuno di `borrower_in_default`, `zero_income`, `debt_to_income`, `capital`, `concentration`, `liquidity`, `interest_coverage`, `no_active_lender`; l'espansione aggiunge `installment_coverage`. La somma coincide con `credit_rejections_weekly` | 0 |
+| `loan_arrears` | Versione 2; stock UM; somma degli interessi arretrati dei contratti privati | 0 |
 | `new_loan_rate`, `outstanding_loan_rate` | Versione 2; tasso annuo effettivo medio ponderato per principale residuo dei prestiti originati ora / vivi | `N/D` senza prestiti pertinenti |
 | `bank_equity`, `bank_reserves_available` | Versione 2; stock UM; somma patrimonio contabile bancario e riserve non vincolate | 0 |
 | `bank_leverage` | Versione 2; rapporto attività bancarie aggregate / patrimonio bancario aggregato | `N/D` se patrimonio non positivo |

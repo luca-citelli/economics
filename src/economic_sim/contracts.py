@@ -3,7 +3,7 @@
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import BeforeValidator, Field, model_serializer, model_validator
 
 from economic_sim.config import (
     Amount,
@@ -26,6 +26,11 @@ Metric = Annotated[
 ]
 
 
+class Amortization(StrictModel):
+    maturity_week: Week
+    principal_per_period: Price
+
+
 class Loan(StrictModel):
     id: Identifier
     borrower_id: int
@@ -43,6 +48,7 @@ class Loan(StrictModel):
     recall_notice_week: Week | None = None
     arrears_weeks: Annotated[int, Field(ge=0)] = 0
     collateral_value: Amount = Decimal("0")
+    amortization: Amortization | None = None
     # Capitale residuo sempre letto dagli account, non duplicato nel contratto.
 
     @model_validator(mode="after")
@@ -52,7 +58,24 @@ class Loan(StrictModel):
             or self.next_review_week < self.interest_from_week
         ):
             raise ValueError("Interessi/revisione soltanto dallo step successivo")
+        if (self.purpose == "capacity_expansion") != (self.amortization is not None):
+            raise ValueError("Il prestito per espansione richiede un piano rateale")
+        if self.amortization and self.amortization.maturity_week < self.interest_from_week:
+            raise ValueError("Scadenza anteriore alla prima rata")
         return self
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        data = handler(self)
+        if self.amortization is None:
+            data.pop("amortization", None)
+        return data
+
+    def principal_due(self, outstanding, week):
+        if self.amortization is None or week < self.interest_from_week:
+            return Decimal(0)
+        periods_left = max(0, self.amortization.maturity_week - week)
+        return max(Decimal(0), outstanding - self.amortization.principal_per_period * periods_left)
 
 
 class CentralBankLoan(StrictModel):

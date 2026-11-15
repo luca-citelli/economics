@@ -5,6 +5,7 @@ from decimal import ROUND_DOWN, Decimal
 
 from economic_sim.accounting.ledger import Account, AccountKind, Transaction, change
 from economic_sim.contracts import ShareHolding
+from economic_sim.markets.capital import investment_cash
 from economic_sim.money import QUANTUM, ZERO, money, money_context
 
 
@@ -74,6 +75,8 @@ class EquityMarket:
             * Decimal(str(sim.config.real_economy.investment_buffer_weeks))
         )
         gap = planned_cost + buffer - sim.ledger.available(sim.deposits[issuer].asset)
+        if sim.config.real_economy.expansion_demand_periods:
+            gap = planned_cost - investment_cash(sim, row)
         if gap <= ZERO:
             return None
         return EquityOffer(

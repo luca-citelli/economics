@@ -9,7 +9,7 @@ from economic_sim.accounting.ledger import Account, AccountKind, Transaction, ch
 from economic_sim.accounting.settlement import SettlementError
 from economic_sim.agents.firms import resource_cost
 from economic_sim.archive import DecisionHistory
-from economic_sim.contracts import CentralBankLoan, CreditDecision
+from economic_sim.contracts import Amortization, CentralBankLoan, CreditDecision
 from economic_sim.money import QUANTUM, ZERO, money, money_context
 from economic_sim.time_units import WEEKS_PER_YEAR
 
@@ -266,6 +266,7 @@ class Finance:
         annual_income,
         purpose="working_capital",
         collateral_value=ZERO,
+        project_cash_flow=None,
     ):
         amount, annual_income = money(amount), money(annual_income)
         prior = self.processed_requests.get(request_id)
@@ -273,6 +274,10 @@ class Finance:
             return prior.model_copy(update={"status": "duplicate", "reason": "duplicate_request"})
         if amount <= ZERO:
             raise ValueError("Importo richiesto non positivo")
+        if (purpose == "capacity_expansion") != (project_cash_flow is not None):
+            raise ValueError("Il credito di espansione richiede il flusso di cassa del progetto")
+        if project_cash_flow is not None:
+            project_cash_flow = money(project_cash_flow)
         sim, cfg = self.sim, self.sim.config.banks
         if borrower in sim.crisis.defaulted_people or borrower in sim.crisis.liquidations:
             return self._reject(request_id, borrower, amount, "borrower_in_default")
@@ -296,6 +301,10 @@ class Finance:
         income_f = float(annual_income)
         pd = float(default_probabilities([float(debt)], [income_f], [0])[0])
         rate = self.loan_rate(pd)
+        periods = sim.config.simulation.steps_per_year
+        if project_cash_flow is not None:
+            rate = max(0.0, rate)
+        installment_term = 2 * periods
         if annual_income <= ZERO:
             return self._reject(request_id, borrower, amount, "zero_income")
         if float(debt + amount) / income_f > cfg.max_debt_to_income:
@@ -351,8 +360,13 @@ class Finance:
                     )
                 )
                 continue
-            periods = sim.config.simulation.steps_per_year
             interest = money(grant * period_rate(rate, periods))
+            if project_cash_flow is not None:
+                installment = (grant / installment_term).quantize(QUANTUM, rounding=ROUND_CEILING)
+                coverage = Decimal(str(max(1.0, cfg.min_interest_coverage)))
+                if project_cash_flow < (installment + interest) * coverage:
+                    rejected_reasons.append("installment_coverage")
+                    continue
             if (
                 interest > ZERO
                 and float(annual_income / periods) / float(interest) < cfg.min_interest_coverage
@@ -368,7 +382,13 @@ class Finance:
                     set(rejected_reasons),
                     key=lambda item: (
                         -rejected_reasons.count(item),
-                        ("capital", "concentration", "liquidity", "interest_coverage").index(item),
+                        (
+                            "capital",
+                            "concentration",
+                            "liquidity",
+                            "interest_coverage",
+                            "installment_coverage",
+                        ).index(item),
                     ),
                 )
                 if rejected_reasons
@@ -376,8 +396,23 @@ class Finance:
             )
             return self._reject(request_id, borrower, amount, reason)
         _, _, _, bank, grant, limiting_reason = min(offers)
+        amortization = None
+        if project_cash_flow is not None:
+            amortization = Amortization(
+                maturity_week=sim.week + installment_term,
+                principal_per_period=(grant / installment_term).quantize(
+                    QUANTUM, rounding=ROUND_CEILING
+                ),
+            )
         loan = sim.settlement.originate_loan(
-            request_id, borrower, bank, grant, rate, week=sim.week, purpose=purpose
+            request_id,
+            borrower,
+            bank,
+            grant,
+            rate,
+            week=sim.week,
+            purpose=purpose,
+            amortization=amortization,
         )
         sim._loans[loan.id] = loan.model_copy(update={"collateral_value": collateral_value})
         status = "approved" if grant == amount else "partial"
@@ -392,6 +427,46 @@ class Finance:
             reason="approved" if status == "approved" else limiting_reason,
         )
         return self._record_decision(decision)
+
+    @money_context
+    def service_installment(self, loan_id, *, closing=False):
+        """Alla chiusura riprova l'arretrato senza maturare altri interessi."""
+        sim = self.sim
+        loan = sim.loans[loan_id]
+        outstanding = sim.ledger.balance(loan.debt_account)
+        due = loan.principal_due(outstanding, sim.week)
+        interest = loan.arrears
+        if not closing:
+            periods = sim.config.simulation.steps_per_year
+            interest += money(outstanding * period_rate(loan.annual_rate, periods))
+        if due or interest:
+            phase = "closing" if closing else "opening"
+            try:
+                sim.settlement.repay_loan(
+                    f"installment:{sim.week}:{phase}:{loan_id}",
+                    loan_id,
+                    due,
+                    week=sim.week,
+                    interest=interest,
+                )
+            except SettlementError as exc:
+                if exc.code not in {"insufficient_customer_funds", "bank_settlement_failure"}:
+                    raise
+                sim._loans[loan_id] = loan.model_copy(
+                    update={"arrears": interest, "status": "arrears"}
+                )
+                return
+        updated = sim.loans[loan_id]
+        sim._loans[loan_id] = updated.model_copy(
+            update={
+                "arrears": ZERO,
+                "arrears_weeks": 0,
+                "status": "closed" if due == outstanding else "performing",
+            }
+        )
+        self.flows["loan_interest"] += interest
+        if closing:
+            sim.events.append(f"arrears_cured:{loan_id}")
 
     @money_context
     def refinance(self, bank_id, amount):
@@ -619,6 +694,9 @@ class Finance:
             self.flows["reserve_interest"] += due
         for loan_id, loan in list(sim.loans.items()):
             if loan.status not in {"performing", "arrears"} or sim.week < loan.interest_from_week:
+                continue
+            if loan.amortization is not None:
+                self.service_installment(loan_id)
                 continue
             principal = sim.ledger.balance(loan.debt_account)
             current = money(principal * period_rate(loan.annual_rate, periods))

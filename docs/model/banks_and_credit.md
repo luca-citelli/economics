@@ -63,3 +63,21 @@ acquisti di titoli, ai nuovi prestiti e ai dividendi. Le regole di crisi
 restano nel [modulo di risoluzione](failures_and_bankruptcies.md).
 
 I depositi ricevono un tasso definito dalla politica commerciale della banca, ad esempio `deposit_rate = pass_through × reserve_rate`, con parametri e limiti espliciti. Nel D1 niente trasferimenti speculativi fra banche per inseguire il tasso; la scelta della banca resta quella iniziale salvo risoluzione.
+
+### Prestito per l'espansione
+
+Il credito per i [beni capitali](investments.md) è distinto dal
+circolante. Il tasso quotato resta fisso e non scende sotto zero.
+La banca verifica che il flusso incrementale del progetto copra
+capitale e interessi della prima rata moltiplicati per il coefficiente
+di copertura configurato, con minimo uno. Si applicano anche i limiti
+ordinari di leva, debito, concentrazione e liquidità.
+
+Il capitale rientra in due anni del modello con quote di capitale
+costanti al micro-UM, prima rata dal periodo successivo e saldo residuo
+alla scadenza. Gli interessi si calcolano sul capitale a inizio periodo.
+Gli arretrati di interessi restano distinti dal capitale non pagato.
+Quest'ultimo è lo scarto tra debito residuo e saldo previsto dal piano.
+Il settlement paga capitale e interessi insieme. Una rata mancata viene
+ritentata in chiusura e concorre alle regole di crisi anche se il
+tasso è zero.

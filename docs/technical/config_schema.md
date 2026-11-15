@@ -81,6 +81,11 @@ La validazione include l'arrotondamento per impresa dei posti di apertura,
 che può rendere non valide alcune popolazioni piccole.
 [Parametri ed evidenze](../reports/T16.md)
 
+`real_economy.expansion_demand_periods` indica il numero di periodi
+consecutivi del modello richiesti per l'espansione. Il default zero
+conserva la regola storica, mentre T16 usa tre mesi. Il valore è
+espresso direttamente in periodi di simulazione. [Regola](../model/investments.md)
+
 ### Parametri tecnici numerici
 
 T01 documenta dtype/shape/unità e versione del layout. T06/T08 espongono eventuale dimensione del batch e limiti dei buffer come impostazioni tecniche: cambiarli non deve modificare il modello. Non trasformare il batch size in durata dello step. Riferimento: [performance_and_vectorization.md](performance_and_vectorization.md).

@@ -824,9 +824,17 @@ class Crisis:
         for loan_id, loan in sorted(sim.loans.items()):
             if loan.status not in {"performing", "arrears"}:
                 continue
-            self._cure_arrears(loan_id)
+            if loan.amortization is None:
+                self._cure_arrears(loan_id)
+            elif loan.status == "arrears":
+                sim.finance.service_installment(loan_id, closing=True)
             loan = sim.loans[loan_id]
-            weeks = loan.arrears_weeks + 1 if loan.arrears > ZERO else 0
+            if loan.status == "closed":
+                continue
+            unpaid = loan.arrears > ZERO or (
+                loan.amortization is not None and loan.status == "arrears"
+            )
+            weeks = loan.arrears_weeks + 1 if unpaid else 0
             sim._loans[loan_id] = loan.model_copy(update={"arrears_weeks": weeks})
             if weeks >= sim.config.banks.arrears_grace_weeks:
                 self.start_liquidation(loan.borrower_id)

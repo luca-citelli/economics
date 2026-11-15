@@ -46,7 +46,7 @@ JSON_CHECKPOINT_VERSION = 2
 CHECKPOINT_PREFIX = f'{{"checkpoint_version":{CHECKPOINT_VERSION},'.encode("ascii")
 LEGACY_ENGINE_VERSION = "0.7.0"
 PREVIOUS_ENGINE_VERSION = "0.8.0"
-COMPATIBLE_V3_ENGINES = (__version__, "0.10.0", "0.9.0")
+COMPATIBLE_V3_ENGINES = (__version__, "0.11.0", "0.10.0", "0.9.0")
 
 
 def _decode(model, value):
@@ -490,6 +490,11 @@ def _restore_state(state, records, config, order, *, cleanup, archive=None, mark
     }
     sim.cpi_prices = np.array(state["cpi_prices"], dtype=np.float64)
     sim.cpi_ages = np.array(state["cpi_ages"], dtype=np.int64)
+    if sim.config.real_economy and sim.config.real_economy.expansion_demand_periods:
+        streak = state["expansion_streak"]
+        if not isinstance(streak, list) or any(type(value) is not int for value in streak):
+            raise ValueError("Serie della domanda di espansione non valida")
+        sim.expansion_streak = np.array(streak, dtype=np.int64)
     if archive is None:
         archive = HistoryArchive()
         cleanup.callback(archive.close)

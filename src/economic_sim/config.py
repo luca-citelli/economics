@@ -189,6 +189,7 @@ class RealEconomyConfig(StrictModel):
     deprivation_threshold: Fraction
     investment_buffer_weeks: Nonnegative
     investment_max_growth: Fraction
+    expansion_demand_periods: Annotated[int, Field(ge=0)] = 0
     luxury_utility_scale: Positive
     cpi_basket: dict[str, Positive]
 

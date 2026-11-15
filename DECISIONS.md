@@ -182,3 +182,18 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   resta soggetta ai limiti di credito esistenti. Motore 0.11.0, con lettura
   dei salvataggi precedenti secondo il contratto v3.
   [Regola](docs/model/banks_and_credit.md) · [Report](docs/reports/input-credit.md)
+
+## Espansione delle imprese — 15 novembre 2026
+
+- **D071 — Progetto di espansione.** T16 richiede tre mesi di domanda
+  ed utilizzo almeno al 90%. Risorse residue e lavoratori disponibili
+  limitano la quantità. Il margine incrementale a due anni deve
+  coprire macchinari e un ciclo di circolante. Il default zero negli
+  altri profili conserva la strategia storica. [Regola](docs/model/investments.md)
+- **D072 — Finanziamento a rate e consegna.** Prestito di due anni a
+  tasso fisso per il disavanzo oltre cassa e proventi di eventuali
+  nuove quote, con verifica della copertura della prima rata. Rientro
+  dell'importo inutilizzato tentato dopo il mercato. Un saldo non
+  restituito resta a debito e viene segnalato. I macchinari consegnati
+  entrano in capacità al periodo successivo. Checkpoint 0.12.0 con
+  persistenza del contatore e del piano rateale. [Report](docs/reports/capacity-expansion.md)

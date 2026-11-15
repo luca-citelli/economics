@@ -226,6 +226,11 @@ def collect(
         result[f"credit_rejections_{reason}_{frequency}"] = sim.finance.rejections.get(
             reason, 0
         ) - start_rejections.get(reason, 0)
+    if sim.config.real_economy.expansion_demand_periods:
+        reason = "installment_coverage"
+        result[f"credit_rejections_{reason}_{frequency}"] = sim.finance.rejections.get(
+            reason, 0
+        ) - start_rejections.get(reason, 0)
     previous_cpi = sim.cpi_history[-1]
     imputed = np.ones(7, dtype=bool)
     sim.cpi_ages += 1

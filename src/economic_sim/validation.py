@@ -95,6 +95,14 @@ def validate_state(sim, *, full=True):
     require(
         len([k for k in mirrors if k[0] == "loan"]) == len(sim.loans), "Prestito senza contratto"
     )
+    real_economy = sim.config.real_economy
+    if real_economy and real_economy.expansion_demand_periods:
+        streak = sim.expansion_streak
+        require(
+            streak.shape == (len(sim.firms.ids),)
+            and np.all((streak >= 0) & (streak <= real_economy.expansion_demand_periods)),
+            "Contatore della domanda di espansione non valido",
+        )
     for bond in sim.bonds.values():
         require(
             bond.maturity_week - bond.issued_week == sim.config.simulation.steps_per_year,

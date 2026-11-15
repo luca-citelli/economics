@@ -111,6 +111,7 @@ real_economy:
   deprivation_threshold: 0.9
   investment_buffer_weeks: 2.0
   investment_max_growth: 0.05
+  expansion_demand_periods: 3
   luxury_utility_scale: 2.8
   cpi_basket:
     food: 10.0

@@ -34,7 +34,7 @@ from economic_sim.history import (
     state_checksum,
 )
 from economic_sim.initialization import initialize
-from economic_sim.markets.capital import buy_capital, plan_investment
+from economic_sim.markets.capital import buy_capital, plan_investment, record_capacity_pressure
 from economic_sim.markets.labor import match_and_pay
 from economic_sim.markets.resources import buy_resources
 from economic_sim.metrics.weekly import collect, export_csv, firm_accounts, initialize_metrics
@@ -90,6 +90,8 @@ class Simulation:
         sim.status = "PAUSED"
         sim.last_error = None
         sim.market_results = []
+        sim.expansion_streak = np.zeros(len(sim.firms.ids), dtype=np.int64)
+        sim.investment_activity = {}
         sim.events = []
         sim.event_history = []
         sim.phase_trace = []
@@ -152,7 +154,9 @@ class Simulation:
             if prepare_opening is not None:
                 prepare_opening()
             self.week += 1
+            previous_markets = self.market_results
             self.events, self.market_results = [], []
+            self.investment_activity = {}
             self.phase_trace = ["opening"]
             for firm_id in self.firms.ids:
                 firm = int(firm_id)
@@ -193,7 +197,7 @@ class Simulation:
                         break
                 elif phase == "planning_credit":
                     plan(self)
-                    plan_investment(self)
+                    plan_investment(self, previous_markets)
                     if self.config.execution.profile == "real_economy":
                         self.events.append("noop:dynamic_credit:T02")
                     else:
@@ -218,6 +222,8 @@ class Simulation:
                     investment = buy_capital(self)
                 elif phase == "operating_close":
                     depreciation, spoilage = operating_close(self)
+                    if self.config.real_economy.expansion_demand_periods:
+                        record_capacity_pressure(self)
                 elif phase == "crisis":
                     self.crisis.run()
                     investment += self.crisis.flows["liquidation_capital_investment"]
@@ -319,8 +325,15 @@ class Simulation:
     def _current_state(self):
         config = self.config.model_dump(exclude={"runtime"})
         config["catalog"]["products"].sort(key=lambda p: p["id"])
+        expansion = {}
+        if config["real_economy"] is not None:
+            if config["real_economy"]["expansion_demand_periods"]:
+                expansion["expansion_streak"] = self.expansion_streak
+            else:
+                config["real_economy"].pop("expansion_demand_periods")
         return canonical_value(
             {
+                **expansion,
                 "schema_version": 2,
                 "engine_version": __version__,
                 "layout_version": LAYOUT_VERSION,
@@ -431,7 +444,7 @@ class Simulation:
                 (
                     self.ledger.balance(loan.asset_account)
                     for loan in self.loans.values()
-                    if loan.purpose == "working_capital"
+                    if loan.purpose in {"working_capital", "capacity_expansion"}
                 ),
                 ZERO,
             ),
@@ -447,6 +460,16 @@ class Simulation:
                 (self.ledger.balance(bond.liability_account) for bond in self.bonds.values()), ZERO
             ),
         }
+        if self.config.real_economy and self.config.real_economy.expansion_demand_periods:
+            metrics.update(self.investment_activity)
+            metrics["investment_credit"] = sum(
+                (
+                    self.ledger.balance(loan.asset_account)
+                    for loan in self.loans.values()
+                    if loan.amortization is not None
+                ),
+                ZERO,
+            )
         # D1 non modella banconote: la base monetaria è costituita dalle riserve.
         metrics["monetary_base"] = metrics["bank_reserves"]
         if hasattr(self, "finance"):

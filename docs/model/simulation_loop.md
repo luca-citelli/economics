@@ -17,7 +17,7 @@ L'ordine seguente è normativo. Le decisioni possono riferirsi solo a informazio
 | 6. Risorse | Vendita degli input alle imprese finali e di capitale; ricostituzione scorte delle estrattive per il periodo successivo |
 | 7. Produzione | Produzione di beni finali e capitali, consumo degli input, carico degli output a inventario |
 | 8. Beni finali | Consumi privati primari → secondari → lusso; acquisti pubblici nella sessione dei prodotti interessati, con regola di priorità dichiarata |
-| 9. Investimenti | Aste di nuove quote con budget residui, acquisto di beni capitali finanziati, installazione efficace da `t+1` |
+| 9. Investimenti | Aste di nuove quote con budget residui, eventuale credito per espansione, acquisto di beni capitali finanziati, installazione efficace da `t+1` |
 | 10. Chiusura operativa | Deperimento, ammortamento, risultato provvisorio, reputazione, privazioni/arretrati; nessun dividendo prima delle perdite di credito |
 | 11. Crisi | Default, liquidazioni/recuperi dovuti, perdite bancarie, risoluzioni; eventuale terminazione controllata |
 | 12. Risultati e distribuzioni | Risultati finali dopo perdite/recuperi, imposte maturate e dividendi ammissibili; nel D1 popolazione invariata, punto di estensione demografia D2 |

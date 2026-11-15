@@ -1,6 +1,6 @@
 # economics — laboratorio economico locale
 
-Il motore **0.11.0** usa step mensili nelle nuove partite. Il giocatore controlla
+Il motore **0.12.0** usa step mensili nelle nuove partite. Il giocatore controlla
 la banca centrale di un’economia chiusa in cui persone, imprese e banche
 scambiano beni, lavoro, credito, bond e nuove quote. Prezzi, salari e rendimenti
 derivano dalle scelte e dagli scambi del motore. [Report T12](docs/reports/T12.md)
@@ -51,12 +51,12 @@ Per arrestare: salvare in pausa, quindi premere Ctrl+C nel terminale. Per ripren
 
 Una sola simulazione è attiva per processo. Due schede condividono il run; chiudere tutti i client richiede pausa al confine successivo. Creare o caricare un run sostituisce quello in memoria, senza cancellare i checkpoint.
 
-I salvataggi correnti usano **checkpoint v3, motore 0.11.0, layout 2**.
+I salvataggi correnti usano **checkpoint v3, motore 0.12.0, layout 2**.
 Il singolo file contiene anche tutti i blocchi dello storico. Puoi copiarlo
 in `runs/` su un’altra installazione compatibile. I checkpoint v2 si aprono
 direttamente con la cadenza originale, anche se settimanale. Un nuovo
 salvataggio li scrive in formato v3. Il motore corrente apre anche i v3
-di 0.9.0 e 0.10.0 conservando la configurazione salvata e applica le regole
+di 0.9.0, 0.10.0 e 0.11.0 conservando la configurazione salvata e applica le regole
 di esecuzione della versione installata.
 Per convertire un salvataggio v1 del motore 0.7.0 in PowerShell, dalla radice del progetto:
 
@@ -83,6 +83,11 @@ fino alle riserve disponibili.
 Le imprese chiedono circolante quando la cassa disponibile non copre
 salari pianificati e materie prime minime al netto delle scorte.
 [Regola del credito](docs/model/banks_and_credit.md)
+Le nuove partite T16 distinguono sostituzione dei macchinari ed
+espansione. L'espansione richiede tre mesi di domanda persistente,
+convenienza economica e fattibilità fisica stimata. Cassa, quote
+e prestiti a rate possono finanziare gli acquisti.
+[Espansione e misure](docs/reports/capacity-expansion.md)
 La disoccupazione, la copertura dei bisogni e le insolvenze dipendono dagli
 scambi. La UI mostra mesi per le nuove partite e settimane quando si apre
 un salvataggio settimanale. [Report T16](docs/reports/T16.md)

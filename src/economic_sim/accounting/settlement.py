@@ -169,7 +169,16 @@ class Settlement:
 
     @money_context
     def originate_loan(
-        self, loan_id, borrower, bank, amount, annual_rate, *, week=0, purpose="working_capital"
+        self,
+        loan_id,
+        borrower,
+        bank,
+        amount,
+        annual_rate,
+        *,
+        week=0,
+        purpose="working_capital",
+        amortization=None,
     ):
         amount = positive_money(amount)
         if loan_id in self.loans:
@@ -203,6 +212,7 @@ class Settlement:
             purpose=purpose,
             collateral_ids=(),
             status="performing",
+            amortization=amortization,
         )
         lines = [
             change(asset, amount),
@@ -231,24 +241,46 @@ class Settlement:
         return loan
 
     @money_context
-    def repay_loan(self, tx_id, loan_id, amount, *, week=0):
-        amount = positive_money(amount)
+    def repay_loan(self, tx_id, loan_id, amount, *, week=0, interest=ZERO):
+        amount, interest = money(amount), money(interest)
+        if amount < ZERO or interest < ZERO or amount + interest <= ZERO:
+            raise ValueError("Pagamento di prestito non positivo")
         loan = self.loans[loan_id]
         if week < loan.originated_week:
             raise SettlementError("repayment_before_origination")
         if amount > self.ledger.balance(loan.debt_account):
             raise SettlementError("repayment_exceeds_principal")
         deposit = self.deposits[loan.borrower_id]
-        if self.ledger.available(deposit.asset) < amount:
+        total = amount + interest
+        if self.ledger.available(deposit.asset) < total:
             raise SettlementError("insufficient_customer_funds")
         lines = [
-            self._delta(deposit.asset, -amount),
-            self._delta(deposit.liability, -amount),
-            self._delta(loan.asset_account, -amount),
-            self._delta(loan.debt_account, -amount),
+            self._delta(deposit.asset, -total),
+            self._delta(deposit.liability, -total),
         ]
+        if amount:
+            lines += [
+                self._delta(loan.asset_account, -amount),
+                self._delta(loan.debt_account, -amount),
+            ]
+        additions = ()
+        if interest:
+            expense = Account(
+                f"{loan.borrower_id}:loan_interest",
+                loan.borrower_id,
+                AccountKind.EXPENSE,
+                "loan_interest",
+            )
+            income = Account(
+                f"{loan.bank_id}:loan_interest", loan.bank_id, AccountKind.INCOME, "loan_interest"
+            )
+            lines += [change(expense, interest), change(income, interest)]
+            additions = tuple(a for a in (expense, income) if a.id not in self.ledger.accounts)
         if deposit.bank_id != loan.bank_id:
-            lines += self._reserve_transfer_lines(deposit.bank_id, loan.bank_id, amount)
-        self.ledger.post(Transaction(tx_id, week, "credit", "Rimborso capitale", tuple(lines)))
+            lines += self._reserve_transfer_lines(deposit.bank_id, loan.bank_id, total)
+        reason = "Rimborso capitale" if amount else "Interesse prestito"
+        self.ledger.post(
+            Transaction(tx_id, week, "credit", reason, tuple(lines)), new_accounts=additions
+        )
         if self.ledger.balance(loan.debt_account) == ZERO:
             self.loans[loan_id] = loan.model_copy(update={"status": "closed"})
