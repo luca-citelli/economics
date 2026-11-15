@@ -7,6 +7,7 @@ import numpy as np
 
 from economic_sim.accounting.ledger import Account, AccountKind, Transaction, change
 from economic_sim.accounting.settlement import SettlementError
+from economic_sim.agents.firms import resource_cost
 from economic_sim.archive import DecisionHistory
 from economic_sim.contracts import CentralBankLoan, CreditDecision
 from economic_sim.money import QUANTUM, ZERO, money, money_context
@@ -149,29 +150,31 @@ class Finance:
         """Richiede credito per circolante e per i bisogni primari non coperti."""
         sim = self.sim
         periods = sim.config.simulation.steps_per_year
-        wages = sim.firms.column("offered_wage") * sim.firms.column("planned_workers")
-        prices = sim.firms.column("offered_price")
-        for row, firm_id in enumerate(sim.firms.ids):
-            firm = int(firm_id)
-            shortfall = money(
-                Decimal(
-                    str(
-                        max(
-                            0.0,
-                            wages[row] - float(sim.ledger.available(sim.deposits[firm].asset)),
-                        )
-                    )
-                )
-            )
-            if shortfall == ZERO:
+        firms = sim.firms
+        workers = firms.column("planned_workers")
+        wages = firms.column("offered_wage")
+        prices = firms.column("offered_price")
+        productivity = firms.column("productivity")
+        extractive = firms.column("extractive")
+        products = firms.column("product_id")
+        for row in np.flatnonzero(firms.column("active")):
+            firm = int(firms.ids[row])
+            payroll = money(str(wages[row])) * int(workers[row])
+            target = sim.production_targets[row]
+            output = min(target, workers[row] * productivity[row])
+            # Le estrattive comprano per il ciclo successivo. Si sottrae
+            # dalle scorte anche l'energia che il piano usa già in questo.
+            if extractive[row]:
+                reserve = sim.physical.quantity(firm, int(products[row]), "natural_reserve")
+                next_output = min(target, max(0.0, reserve - output))
+                output += next_output
+            inputs = resource_cost(sim, row, output)
+            available = sim.ledger.available(sim.deposits[firm].asset)
+            shortfall = payroll + inputs - available
+            if shortfall <= ZERO:
                 continue
             expected_income = money(
-                Decimal(
-                    str(
-                        max(wages[row], prices[row] * max(sim.production_targets[row], 1.0))
-                        * periods
-                    )
-                )
+                max(payroll, Decimal(str(prices[row] * max(target, 1.0)))) * periods
             )
             self.request_credit(
                 f"plan:{sim.week}:{firm}",

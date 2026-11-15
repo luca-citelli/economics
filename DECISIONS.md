@@ -172,3 +172,13 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   Nei prestiti si verifica l'esposizione nel bilancio che cresce a seguito
   del settlement. Si conservano gli override espliciti degli scenari
   storici e i parametri dei salvataggi. [Report](docs/reports/bank-leverage.md)
+
+## Credito per gli input — 15 novembre 2026
+
+- **D070 — Circolante per salari e materie prime.** La richiesta unica per impresa
+  copre il disavanzo stimato a listino per salari e input di un ciclo,
+  con detrazione delle scorte libere. L'energia per l'estrazione si finanzia
+  per il ciclo successivo al netto della scorta residua prevista. L'erogazione
+  resta soggetta ai limiti di credito esistenti. Motore 0.11.0, con lettura
+  dei salvataggi precedenti secondo il contratto v3.
+  [Regola](docs/model/banks_and_credit.md) · [Report](docs/reports/input-credit.md)

@@ -11,7 +11,7 @@ L'ordine seguente è normativo. Le decisioni possono riferirsi solo a informazio
 | 0. Apertura | Staging transazionale dello stato corrente/RNG (senza ricopiare lo storico), incremento del periodo in lavorazione, applicazione comandi e shock programmati |
 | 1. Servizio finanziario | Interessi su stock iniziali di prestiti/depositi/riserve, rinnovo/rientro facilities BC, imposte societarie maturate in `t−1`; obbligazioni non pagate diventano arretrati |
 | 2. Tesoro | Stima del fabbisogno, asta titoli con budget privati già disponibili e ordini BC, rimborso dei titoli in scadenza; eventuale arresto economico controllato |
-| 3. Piani e credito | Imprese aggiornano prezzi/offerte, piani di produzione/occupazione/investimento; credito per capitale circolante e bisogni primari delle persone usando redditi attesi |
+| 3. Piani e credito | Imprese aggiornano prezzi/offerte, piani di produzione/occupazione/investimento; credito per il disavanzo di salari e input minimi e per i bisogni primari delle persone usando redditi attesi |
 | 4. Lavoro e salari | Licenziamenti programmati, matching, contratti, pagamento di salari/tasse, determinazione del lavoro effettivamente prestato |
 | 5. Estrazione | Energia/materiali/metalli prodotti usando lavoro e input disponibili a inizio estrazione; aggiornamento dei giacimenti |
 | 6. Risorse | Vendita degli input alle imprese finali e di capitale; ricostituzione scorte delle estrattive per il periodo successivo |

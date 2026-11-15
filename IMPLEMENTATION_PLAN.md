@@ -1,16 +1,17 @@
 # Piano di implementazione D1
 
-Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le prove di installazione e percorso browser della consegna sono nel [report T09](docs/reports/T09.md).
+Aggiornamento 15 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le prove di installazione e percorso browser della consegna sono nel [report T09](docs/reports/T09.md).
 
 ## Ripresa rapida
 
 - Ultimo task **T17 DONE**. Baseline mensile verificata su cinque anni, replay 24 = 10 + 14 e installazione Windows collaudati. [Report T17](docs/reports/T17.md)
+- Follow-up credito input **DONE** in 0.11.0. Erogazione per materie prime, acquisti e replay verificati. [Report](docs/reports/input-credit.md)
 - A 2.000 persone per 60 mesi, picco di 281 MiB con checkpoint e p95 delle conferme di 16 ms. Mediana del ciclo di 8,16 s e p95 delle letture di 235 ms, sopra i target. [Report T17](docs/reports/T17.md)
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: su cinque seed a 1.000 e 2.000 persone, disoccupazione T16 al 6,20–6,95% a 12 mesi e al 15,70–18,85% a 60 mesi. Tutti i run completano con invarianti.
 - Scala a 10.000 persone con motore 0.10.0: aste bancarie fino alle riserve disponibili e leva superiore al 3%. Il prezzo d'asta lascia 8,37 milioni di UM da coprire al mese 12. [Follow-up T17](docs/reports/bank-leverage.md)
 - A 100.000 persone, apertura verificata con picco di 1,24 GiB sul motore 0.9.0. [Report T17](docs/reports/T17.md)
-- Prossime attività su incarico: dimensionamento dell'emissione rispetto al prezzo d'asta, prova di circolante con fabbisogno di input e diagnosi dei tempi a 2.000.
+- Prossime attività su incarico: investimento di espansione basato su domanda persistente, dimensionamento dell'emissione rispetto al prezzo d'asta e diagnosi dei tempi a 2.000.
 
 ## Stato delle milestone
 

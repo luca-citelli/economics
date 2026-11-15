@@ -59,7 +59,7 @@ mostra `business_credit` pari a zero in tutti i 60 mesi. Il registro
 tutte con prefisso `primary:` (famiglie). Le approvazioni sono 18 e 63
 rispettivamente. Le imprese hanno generato zero richieste nei due casi.
 
-Il modello confronta la cassa disponibile delle imprese prima del lavoro
+Nel motore 0.10.0 il modello confronta la cassa disponibile delle imprese prima del lavoro
 con il monte salari pianificato. Richiede credito solo per l'eventuale
 differenza. Nella baseline T16, a 1.000 persone, il deposito iniziale è
 195.000 UM per impresa e il monte salari di apertura dell'impresa con
@@ -85,6 +85,9 @@ lo stock finale torna a zero. Per diagnosticare la trasmissione del
 credito vanno letti anche i flussi di erogazione e rimborso.
 
 ### Interventi da valutare
+
+Dal motore 0.11.0 la richiesta di circolante considera anche gli input minimi.
+[Report della modifica](input-credit.md)
 
 1. Calibrare la cassa di apertura in mesi di salari e input per settore,
    e misurare i disavanzi nel tempo con uno scenario di incassi ritardati.

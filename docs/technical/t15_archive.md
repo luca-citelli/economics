@@ -53,7 +53,7 @@ privato e i suoi indici prima di sostituire il run attivo.
 Il loader apre anche i v2 mensili di 0.9.0 e settimanali di 0.8.0 conservando
 la cadenza. Il percorso v2 storico e la conversione v1 → v2 usano il vecchio
 JSON monolitico. Un successivo salvataggio ordinario crea un v3 progressivo.
-Il motore 0.10.0 legge i v3 del motore 0.9.0 e verifica l'impronta usando
+Il motore 0.11.0 legge i v3 dei motori 0.9.0 e 0.10.0 e verifica l'impronta usando
 la versione originaria. Dopo il caricamento la partita usa il motore
 corrente e conserva i parametri economici nel file. La riproduzione
 del seguito con le regole originali richiede la versione originale.

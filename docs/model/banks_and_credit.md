@@ -14,8 +14,18 @@ La formula è una regola comportamentale proposta. Probabilità di default e per
 
 Il cliente considera al massimo K banche, sceglie il minor costo fra offerte ammissibili e accetta una sola erogazione per lo stesso fabbisogno. Erogazioni parziali ammesse se il contratto lo prevede.
 
-Nel D1 le richieste aziendali coprono il circolante e quelle delle persone soltanto l'eventuale
-fabbisogno dei tre beni primari. La stima familiare sottrae al costo del paniere primario la
+Un'impresa attiva chiede al massimo una volta per periodo il disavanzo fra il
+proprio deposito disponibile e la somma di salari pianificati e input minimi.
+Per gli input si usa la ricetta del piano, al netto delle scorte disponibili,
+valutata ai prezzi di riferimento della fase di pianificazione. Per le
+estrattive che consumano energia, il fabbisogno acquistabile copre il ciclo
+successivo, tenendo conto delle scorte che il piano usa nel periodo corrente.
+Il prestito viene accreditato prima del lavoro. Il mercato delle risorse
+regola poi gli acquisti effettivi, con quantità e prezzi propri. La stima
+finanzia un ciclo di input e lascia fuori l'accumulo facoltativo di scorte.
+
+Le richieste delle persone coprono l'eventuale fabbisogno dei tre beni primari.
+La stima familiare sottrae al costo del paniere primario la
 liquidità disponibile e il reddito netto atteso per il periodo; non finanzia bisogni secondari,
 lusso o acquisti di titoli. Il reddito atteso usa l'ultima stima netta e, se disponibile, il salario
 netto del contratto corrente. Un reddito annuo atteso nullo non sostiene credito.

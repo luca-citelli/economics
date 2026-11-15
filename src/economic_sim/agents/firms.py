@@ -6,7 +6,7 @@ from decimal import Decimal
 import numpy as np
 
 from economic_sim.agents.decisions import revised_prices
-from economic_sim.money import money, money_context
+from economic_sim.money import ZERO, money, money_context
 
 
 def resource_requirements(sim, row, output, *, replenish=False):
@@ -21,6 +21,18 @@ def resource_requirements(sim, row, output, *, replenish=False):
         )
         for name, coefficient in product.recipe.items()
     }
+
+
+def resource_cost(sim, row, output):
+    """Costo stimato dei materiali mancanti ai prezzi di riferimento del piano."""
+    return sum(
+        (
+            money(Decimal(str(q)) * Decimal(str(sim.reference_prices[product - 1])))
+            for product, q in resource_requirements(sim, row, output).items()
+            if q > 0
+        ),
+        ZERO,
+    )
 
 
 def plan(sim):
@@ -107,15 +119,8 @@ def affordable_jobs(sim, row, wages):
     wages = list(wages)
     while wages:
         output = min(sim.production_targets[row], len(wages) * productivity)
-        requirements = {} if product.kind == "resource" else resource_requirements(sim, row, output)
-        inputs = sum(
-            (
-                money(Decimal(str(q)) * Decimal(str(sim.reference_prices[p - 1])))
-                for p, q in requirements.items()
-            ),
-            money(0),
-        )
-        if sum(wages, money(0)) + inputs <= cash:
+        inputs = ZERO if product.kind == "resource" else resource_cost(sim, row, output)
+        if sum(wages, ZERO) + inputs <= cash:
             break
         wages.pop()
     return len(wages)

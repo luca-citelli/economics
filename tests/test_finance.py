@@ -6,7 +6,7 @@ import pytest
 from economic_sim.agents.firms import plan
 from economic_sim.config import load_config
 from economic_sim.finance import PolicyState, default_probabilities, weekly_rate
-from economic_sim.money import money
+from economic_sim.money import ZERO, money
 from economic_sim.simulation import Simulation
 
 
@@ -129,6 +129,84 @@ def test_no_primary_credit_when_household_cash_covers_needs(sim):
     sim.finance.finance_plans()
 
     assert not any(key.startswith("primary:") for key in sim.finance.processed_requests)
+
+
+@pytest.mark.parametrize("input_missing", [False, True])
+def test_working_capital_finances_missing_inputs_after_payroll(input_missing):
+    sim = Simulation.from_config(load_config("configs/t16-calibrated.yaml"))
+    firm = int(sim.firms.ids[0])  # Cibo
+    energy = sim.product_by_name["wholesale_energy"].id
+    account = sim.deposits[firm].asset
+    if input_missing:
+        sim.inventory.consume(
+            "test:initial-energy-loss",
+            firm,
+            energy,
+            sim.physical.quantity(firm, energy),
+            reason="fixture_loss",
+        )
+    sim.ledger.reserve(
+        "test:firm-cash-hold", account, sim.ledger.available(account) - money(18_000)
+    )
+
+    metrics = sim.step()
+
+    request_id = f"plan:1:{firm}"
+    if input_missing:
+        decision = sim.finance.processed_requests[request_id]
+        config = sim.config
+        payroll = config.opening.offered_wage * config.catalog.products[0].initial_workers
+        interest = money(
+            money(config.opening.firm_deposit) * ((Decimal("1.005") ** (Decimal(1) / 12)) - 1)
+        )
+        cash = money(18_000) + interest
+        input_cost = money(
+            Decimal(
+                str(
+                    sim.production_targets[0]
+                    * config.catalog.products[0].recipe["wholesale_energy"]
+                )
+            )
+            * config.catalog.products[energy - 1].opening_price
+        )
+        assert cash >= payroll
+        assert decision.requested == decision.granted == payroll + input_cost - cash > ZERO
+        assert sim.loans[request_id].purpose == "working_capital"
+        assert metrics["business_credit"] == decision.granted
+        market = next(
+            result for result in sim.market_results if result.market_id == "wholesale_energy"
+        )
+        assert any(trade.buyer_id == firm for trade in market.trades)
+    else:
+        assert request_id not in sim.finance.processed_requests
+        assert metrics["business_credit"] == ZERO
+    sim.validate()
+
+
+def test_extractive_firm_can_finance_next_period_energy():
+    sim = Simulation.from_config(load_config("configs/t16-calibrated.yaml"))
+    material = sim.product_by_name["materials"].id
+    energy = sim.product_by_name["wholesale_energy"].id
+    row = int(np.flatnonzero(sim.firms.column("product_id") == material)[0])
+    firm = int(sim.firms.ids[row])
+    account = sim.deposits[firm].asset
+    sim.inventory.consume(
+        "test:initial-extraction-energy-loss",
+        firm,
+        energy,
+        sim.physical.quantity(firm, energy),
+        reason="fixture_loss",
+    )
+    sim.ledger.reserve("test:extraction-cash-hold", account, sim.ledger.available(account))
+
+    sim.step()
+
+    decision = sim.finance.processed_requests[f"plan:1:{firm}"]
+    assert decision.granted > ZERO
+    assert sim.paid_workers[row] == 0
+    assert sim.output[row] == 0
+    assert sim.physical.available(firm, energy) > 0
+    sim.validate()
 
 
 def test_step_rollback_removes_new_household_loan(sim, monkeypatch):

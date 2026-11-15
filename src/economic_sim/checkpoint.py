@@ -46,7 +46,7 @@ JSON_CHECKPOINT_VERSION = 2
 CHECKPOINT_PREFIX = f'{{"checkpoint_version":{CHECKPOINT_VERSION},'.encode("ascii")
 LEGACY_ENGINE_VERSION = "0.7.0"
 PREVIOUS_ENGINE_VERSION = "0.8.0"
-PREVIOUS_MONTHLY_ENGINE_VERSION = "0.9.0"
+COMPATIBLE_V3_ENGINES = (__version__, "0.10.0", "0.9.0")
 
 
 def _decode(model, value):
@@ -173,7 +173,7 @@ def _read_blocks(stream, first, cleanup):
     ):
         raise ValueError("Versione checkpoint incompatibile")
     if (
-        header["engine_version"] not in (__version__, PREVIOUS_MONTHLY_ENGINE_VERSION)
+        header["engine_version"] not in COMPATIBLE_V3_ENGINES
         or type(header["layout_version"]) is not int
         or header["layout_version"] != LAYOUT_VERSION
     ):
@@ -327,7 +327,7 @@ def _load(path, cleanup):
     data = _read(
         path,
         version=JSON_CHECKPOINT_VERSION,
-        engines=(__version__, PREVIOUS_MONTHLY_ENGINE_VERSION, PREVIOUS_ENGINE_VERSION),
+        engines=(*COMPATIBLE_V3_ENGINES, PREVIOUS_ENGINE_VERSION),
     )
     checksum_version = data.get("checksum_version")
     if type(checksum_version) is not int or checksum_version != CHECKSUM_VERSION:
