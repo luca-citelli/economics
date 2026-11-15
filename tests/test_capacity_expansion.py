@@ -1,5 +1,8 @@
 """Verifiche del percorso impresa, banca, mercato e installazione."""
 
+from decimal import Decimal
+
+import numpy as np
 import pytest
 
 from economic_sim import Simulation
@@ -19,6 +22,107 @@ def sim():
     sim = Simulation.from_config(load_config("configs/t16-calibrated.yaml"))
     sim.step()
     return sim
+
+
+def scalar_plan(sim, markets):
+    """Riferimento riga per riga per quantità e decisioni monetarie."""
+    firms = sim.firms
+    cfg = sim.config.real_economy
+    targets = np.zeros(len(firms.ids))
+    replacement = np.zeros_like(targets)
+    projects = {}
+    prior = {m.market_id: m for m in markets}
+    active, pids, orders, wages, prices, productivity = (
+        firms.column(name)
+        for name in (
+            "active",
+            "product_id",
+            "previous_orders",
+            "offered_wage",
+            "offered_price",
+            "productivity",
+        )
+    )
+    spare = sum(
+        active and employer == -1
+        for active, employer in zip(
+            sim.people.column("active"), sim.people.column("employer_id"), strict=True
+        )
+    )
+    depreciation = sim.products[10].depreciation
+    cap_price = capital_price(sim)
+    for row, firm in enumerate(map(int, firms.ids)):
+        if not active[row]:
+            continue
+        product = sim.products[pids[row] - 1]
+        capacity = product.capacity_per_capital
+        capital = sim.physical.quantity(firm, 11, "installed_capital")
+        replacement[row] = capital * depreciation
+        targets[row] = replacement[row]
+        expansion = min(
+            capital * cfg.investment_max_growth, max(0, orders[row] / capacity - capital)
+        )
+        if cfg.expansion_demand_periods == 0:
+            targets[row] += expansion
+            continue
+        market = prior.get(product.name)
+        if (
+            sim.expansion_streak[row] < cfg.expansion_demand_periods
+            or expansion <= 0
+            or market is None
+            or market.transacted_price is None
+        ):
+            continue
+        output = min(expansion * capacity, spare * productivity[row])
+        if product.kind == "resource":
+            reserve = sim.physical.quantity(firm, product.id, "natural_reserve")
+            output = min(output, max(0, reserve - capital * capacity))
+        cost = wages[row] / productivity[row]
+        for name, coefficient in product.recipe.items():
+            if coefficient > 0:
+                supply = prior[name].residual_supply if name in prior else 0.0
+                output = min(output, supply / coefficient)
+                cost += coefficient * sim.reference_prices[sim.product_by_name[name].id - 1]
+        expansion = output / capacity
+        capex = money(Decimal(str(expansion)) * cap_price)
+        price = min(float(market.transacted_price), prices[row])
+        margin = money(str(output * (price - cost))) - money(capex * Decimal(str(depreciation)))
+        extra_cash = money(str(output * cost))
+        if (
+            capex > ZERO
+            and margin * (2 * sim.config.simulation.steps_per_year) > capex + extra_cash
+        ):
+            targets[row] += expansion
+            projects[firm] = margin
+    return targets, replacement, projects
+
+
+@pytest.mark.parametrize("threshold", [0, 3])
+def test_vector_investment_plan_matches_scalar(sim, threshold):
+    cfg = sim.config.real_economy.model_copy(update={"expansion_demand_periods": threshold})
+    sim.config = sim.config.model_copy(update={"real_economy": cfg})
+    sim.expansion_streak[:] = threshold
+    sim.expansion_streak[::5] = 0
+    active = sim.firms.column("active").copy()
+    active[1::4] = False
+    sim.firms.replace_column("active", active)
+    sim.firms.replace_column("previous_orders", sim.opening_capacity * 1.4)
+    prior = [
+        market.model_copy(
+            update={
+                "residual_supply": 1_000.0,
+                "transacted_price": None if market.market_id == "luxury" else market.offered_price,
+            }
+        )
+        for market in sim.market_results
+    ]
+    targets, replacement, projects = scalar_plan(sim, prior)
+    plan_investment(sim, prior)
+    np.testing.assert_array_equal(sim.investment_targets, targets)
+    np.testing.assert_array_equal(sim.replacement_targets, replacement)
+    assert list(sim.expansion_projects.items()) == list(projects.items())
+    if threshold:
+        assert projects
 
 
 def test_replacement_and_persistent_expansion_are_distinct(sim):

@@ -43,64 +43,84 @@ def record_capacity_pressure(sim):
 @money_context
 def plan_investment(sim, previous_markets=()):
     firms, cfg = sim.firms, sim.config.real_economy
-    targets = np.zeros(len(sim.firms.ids))
-    replacement = np.zeros_like(targets)
-    sim.expansion_projects = {}
-    demand = firms.column("previous_orders")
-    depreciation = sim.products[10].depreciation
-    threshold = cfg.expansion_demand_periods
-    prior = {market.market_id: market for market in previous_markets} if threshold else {}
-    spare_workers = (
-        np.count_nonzero(sim.people.column("active") & (sim.people.column("employer_id") == NO_ID))
-        if threshold
-        else 0
+    active = firms.column("active")
+    products = firms.column("product_id") - 1
+    physical = sim.physical
+    capital = physical.quantities_at(
+        sim._firm_physical_rows, physical.product_rows[11], "installed_capital"
     )
-    price = capital_price(sim) if threshold else ZERO
-    for row in np.flatnonzero(firms.column("active")):
-        firm = int(firms.ids[row])
-        capital = sim.physical.quantity(firm, 11, "installed_capital")
-        product = sim.products[int(firms.column("product_id")[row]) - 1]
-        desired_capital = demand[row] / product.capacity_per_capital
-        expansion = min(capital * cfg.investment_max_growth, max(0, desired_capital - capital))
-        replacement[row] = capital * depreciation
-        targets[row] = replacement[row]
-        if not threshold:
-            targets[row] += expansion
-        elif sim.expansion_streak[row] >= threshold and expansion > 0:
-            market = prior.get(product.name)
-            if market is None or market.transacted_price is None:
-                continue
-            productivity = firms.column("productivity")[row]
-            extra_output = min(
-                expansion * product.capacity_per_capital, spare_workers * productivity
-            )
-            if product.kind == "resource":
-                reserve = sim.physical.quantity(firm, product.id, "natural_reserve")
-                extra_output = min(
-                    extra_output, max(0, reserve - capital * product.capacity_per_capital)
-                )
-            unit_cost = firms.column("offered_wage")[row] / productivity
-            for name, coefficient in product.recipe.items():
-                if coefficient <= 0:
-                    continue
-                available = prior[name].residual_supply if name in prior else 0.0
-                extra_output = min(extra_output, available / coefficient)
-                unit_cost += coefficient * sim.reference_prices[sim.product_by_name[name].id - 1]
-            expansion = extra_output / product.capacity_per_capital
-            expected_price = min(float(market.transacted_price), firms.column("offered_price")[row])
-            capex = money(Decimal(str(expansion)) * price)
-            increment = money(str(extra_output * (expected_price - unit_cost))) - money(
-                capex * Decimal(str(depreciation))
-            )
-            extra_cash = money(str(extra_output * unit_cost))
-            if (
-                capex > ZERO
-                and increment * (2 * sim.config.simulation.steps_per_year) > capex + extra_cash
-            ):
-                targets[row] += expansion
-                sim.expansion_projects[firm] = increment
+    capacity_per_capital = np.array([p.capacity_per_capital for p in sim.products])[products]
+    desired_capital = firms.column("previous_orders") / capacity_per_capital
+    expansion = np.minimum(
+        capital * cfg.investment_max_growth, np.maximum(0, desired_capital - capital)
+    )
+    depreciation = sim.products[10].depreciation
+    replacement = np.where(active, capital * depreciation, 0.0)
+    targets = replacement.copy()
+    sim.expansion_projects = {}
     sim.investment_targets = targets
     sim.replacement_targets = replacement
+    threshold = cfg.expansion_demand_periods
+    if not threshold:
+        targets[active] += expansion[active]
+        return
+
+    rows = np.flatnonzero(active & (sim.expansion_streak >= threshold) & (expansion > 0))
+    if not rows.size:
+        return
+    prior = {market.market_id: market for market in previous_markets}
+    market_prices = {
+        name: float(market.transacted_price)
+        for name, market in prior.items()
+        if market.transacted_price is not None
+    }
+    last_prices = np.array([market_prices.get(p.name, np.nan) for p in sim.products])
+    rows = rows[~np.isnan(last_prices[products[rows]])]
+    if not rows.size:
+        return
+    product_indices = products[rows]
+    spare_workers = np.count_nonzero(
+        sim.people.column("active") & (sim.people.column("employer_id") == NO_ID)
+    )
+    productivity = firms.column("productivity")[rows]
+    capacity = capacity_per_capital[rows]
+    extra_output = np.minimum(expansion[rows] * capacity, spare_workers * productivity)
+    unit_cost = firms.column("offered_wage")[rows] / productivity
+    for index in np.unique(product_indices):
+        product = sim.products[index]
+        group = np.flatnonzero(product_indices == index)
+        if product.kind == "resource":
+            group_rows = rows[group]
+            reserve = physical.quantities_at(
+                sim._firm_physical_rows[group_rows],
+                physical.product_rows[product.id],
+                "natural_reserve",
+            )
+            extra_output[group] = np.minimum(
+                extra_output[group], np.maximum(0, reserve - capital[group_rows] * capacity[group])
+            )
+        # Somme nello stesso ordine della ricetta prima della quantizzazione.
+        for name, coefficient in product.recipe.items():
+            if coefficient <= 0:
+                continue
+            available = prior[name].residual_supply if name in prior else 0.0
+            extra_output[group] = np.minimum(extra_output[group], available / coefficient)
+            unit_cost[group] += coefficient * sim.reference_prices[sim.product_by_name[name].id - 1]
+
+    quantity = extra_output / capacity
+    expected_price = np.minimum(last_prices[product_indices], firms.column("offered_price")[rows])
+    margin = extra_output * (expected_price - unit_cost)
+    extra_cash = extra_output * unit_cost
+    price = capital_price(sim)
+    horizon = 2 * sim.config.simulation.steps_per_year
+    depreciation = Decimal(str(depreciation))
+    for pos in np.flatnonzero(quantity > 0):
+        capex = money(Decimal(str(quantity[pos])) * price)
+        increment = money(str(margin[pos])) - money(capex * depreciation)
+        if capex > ZERO and increment * horizon > capex + money(str(extra_cash[pos])):
+            row = rows[pos]
+            targets[row] += quantity[pos]
+            sim.expansion_projects[int(firms.ids[row])] = increment
 
 
 @money_context

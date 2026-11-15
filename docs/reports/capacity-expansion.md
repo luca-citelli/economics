@@ -83,3 +83,46 @@ con checksum stabile.
   e `uv --cache-dir .uv-cache --offline lock --check` → exit 0.
 - `uv --cache-dir .uv-cache --offline build --out-dir dist/expansion`
   e audit T09 della wheel e dello sdist 0.12.0 → exit 0.
+
+## Piano degli investimenti per colonne
+
+La sostituzione e l'eventuale espansione iniziano da una lettura
+indicizzata delle scorte del registro fisico. La lettura copia solo
+la colonna e le righe richieste. La mappa degli indici è derivata
+dagli ID delle imprese all'apertura e alla ripresa del salvataggio.
+Capitale richiesto, sostituzione ed eleggibilità sono calcolati per
+colonne. Sui candidati raggruppati per prodotto, il limite di lavoro,
+scorte e giacimento e i costi variabili lavorano su array. Il controllo
+monetario in Decimal conserva la quantizzazione originale al micro-UM.
+
+Il confronto scalare verificato nella suite copre strategie storica
+e persistente, imprese inattive, input e assenza di prezzi transati.
+Le misure isolate della fase usano stati della baseline T16 e alternano
+la funzione del commit `3328980` e la funzione per colonne nello stesso
+processo. Ogni mediana è su 11 blocchi di 250 chiamate. Le misure
+riguardano il piano e lasciano fuori matching, contabilità e pubblicazione.
+
+| Persone | Stato dopo il mese | Scalare | Per colonne |
+|---:|---:|---:|---:|
+| 1.000 | 1 | 69,63 µs | 11,33 µs |
+| 1.000 | 8 | 247,92 µs | 194,85 µs |
+| 2.000 | 1 | 93,23 µs | 12,01 µs |
+| 2.000 | 8 | 215,34 µs | 177,72 µs |
+
+Entrambe le scale hanno 33 imprese. Nei casi al mese 8, il piano
+risparmia 38–53 µs, pari al 17–21% della fase isolata. L'ordine di
+grandezza del ciclo completo rimane quello della misura precedente.
+Gli otto mesi hanno checksum economici uguali in ogni coppia,
+con la stessa sequenza di ordini, scritture e RNG. La riconciliazione
+integrale è riuscita in tutti e quattro i run.
+Riproduzione locale con `.venv/Scripts/python.exe runs/investment-vector/probe.py`.
+
+- `.venv/Scripts/python.exe -m pytest -q tests/test_capacity_expansion.py --basetemp=runs/pytest-investment-vector-scalar`
+  → 5 superati, exit 0.
+- `.venv/Scripts/python.exe -m pytest -q --ignore=tests/test_runner_checkpoint.py --basetemp=runs/pytest-investment-vector-final`
+  → 201 superati e una cancellazione durante la chiusura di un WebSocket
+  in `test_fast_runner_observes_last_websocket_disconnect[True]`.
+  La ripetizione isolata con
+  `.venv/Scripts/python.exe -m pytest -q tests/test_t12_publication.py --basetemp=runs/pytest-investment-vector-publication`
+  ha superato tutti i quattro casi, exit 0. Il test locale preesistente
+  resta escluso.

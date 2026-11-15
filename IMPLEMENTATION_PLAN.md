@@ -7,6 +7,7 @@ Aggiornamento 15 novembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le p
 - Ultimo task **T17 DONE**. Baseline mensile verificata su cinque anni, replay 24 = 10 + 14 e installazione Windows collaudati. [Report T17](docs/reports/T17.md)
 - Follow-up credito input **DONE** in 0.11.0. Erogazione per materie prime, acquisti e replay verificati. [Report](docs/reports/input-credit.md)
 - Follow-up espansione T16 **DONE** in 0.12.0. Domanda persistente, cassa/quote/credito a rate e installazione differita, con misure del ciclo a 1.000 e 2.000. [Report](docs/reports/capacity-expansion.md)
+- Piano d'investimento vettorizzato per quantità, vincoli e costi stimati. [Equivalenza e tempi](docs/reports/capacity-expansion.md#piano-degli-investimenti-per-colonne)
 - A 2.000 persone per 60 mesi, picco di 281 MiB con checkpoint e p95 delle conferme di 16 ms. Mediana del ciclo di 8,16 s e p95 delle letture di 235 ms, sopra i target. [Report T17](docs/reports/T17.md)
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: su cinque seed a 1.000 e 2.000 persone, disoccupazione T16 al 6,20–6,95% a 12 mesi e al 15,70–18,85% a 60 mesi. Tutti i run completano con invarianti.

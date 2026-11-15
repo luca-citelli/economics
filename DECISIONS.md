@@ -197,3 +197,11 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   restituito resta a debito e viene segnalato. I macchinari consegnati
   entrano in capacità al periodo successivo. Checkpoint 0.12.0 con
   persistenza del contatore e del piano rateale. [Report](docs/reports/capacity-expansion.md)
+
+- **D073 — Piano degli investimenti per colonne.** Le quantità installate
+  si leggono dal registro fisico con un indice derivato dagli ID delle imprese.
+  NumPy calcola il piano per tutte le righe e raggruppa per prodotto i soli
+  candidati. I costi sommano gli input nell'ordine della ricetta e la soglia di
+  redditività usa gli stessi micro-UM di prima. Il regolamento segue l'ordine
+  preesistente. Versione e formato dei salvataggi restano compatibili.
+  [Misure](docs/reports/capacity-expansion.md#piano-degli-investimenti-per-colonne)

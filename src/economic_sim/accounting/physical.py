@@ -48,6 +48,10 @@ class PhysicalRegister:
     def quantities(self, stock="inventory"):
         return readonly_copy(self._stocks[stock])
 
+    def quantities_at(self, entity_rows: np.ndarray, product_rows, stock="inventory"):
+        """Copia delle sole posizioni richieste tramite indici del registro fisico."""
+        return self._stocks[stock][entity_rows, product_rows]
+
     def quantity(self, entity, product, stock="inventory"):
         return float(self._stocks[stock][self.entity_rows[entity], self.product_rows[product]])
 

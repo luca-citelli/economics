@@ -409,6 +409,7 @@ def _restore_state(state, records, config, order, *, cleanup, archive=None, mark
         or physical.product_ids.tolist() != state["physical"]["product_ids"]
     ):
         raise ValueError("Mapping degli ID fisici incompatibile")
+    sim._map_firm_physical_rows()
     physical._stocks = {
         k: np.array(v, dtype=np.float64) for k, v in state["physical"]["stocks"].items()
     }

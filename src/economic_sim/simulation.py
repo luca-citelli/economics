@@ -86,6 +86,7 @@ class Simulation:
         sim.products = sorted(config.catalog.products, key=lambda p: p.id)
         sim.product_by_name = {p.name: p for p in sim.products}
         sim.inventory = InventoryAccounting(sim)
+        sim._map_firm_physical_rows()
         sim.employment = {}
         sim.status = "PAUSED"
         sim.last_error = None
@@ -97,6 +98,11 @@ class Simulation:
         sim.phase_trace = []
         initialize_metrics(sim)
         return sim
+
+    def _map_firm_physical_rows(self):
+        self._firm_physical_rows = readonly_copy(
+            [self.physical.entity_rows[int(firm)] for firm in self.firms.ids], np.intp
+        )
 
     def _attach_archive(self, archive, counts=None):
         streams = (
