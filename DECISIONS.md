@@ -205,3 +205,14 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   redditività usa gli stessi micro-UM di prima. Il regolamento segue l'ordine
   preesistente. Versione e formato dei salvataggi restano compatibili.
   [Misure](docs/reports/capacity-expansion.md#piano-degli-investimenti-per-colonne)
+
+## Conversione dei registri a blocchi — 15 novembre 2026
+
+- **D074 — Un'unica conversione per record.** La transazione SQLite inserisce i
+  blocchi e i relativi indici e calcola le impronte sugli stessi dati convertiti.
+  La codifica per l'impronta resta canonica. L'archivio conserva l'ordine dei campi.
+  Il runner prepara la vista con le nuove impronte prima della conferma SQLite
+  e la pubblica dopo. Se la preparazione fallisce, l'undo ripristina anche le
+  impronte precedenti. Le code dei registri sono liberate alla conferma.
+  I formati economico e checkpoint conservano le proprie versioni.
+  [Contratto](docs/technical/t15_archive.md) · [Misure](docs/reports/archive-commit.md)

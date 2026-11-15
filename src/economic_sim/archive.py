@@ -4,6 +4,7 @@ import json
 import sqlite3
 from collections import OrderedDict
 from collections.abc import Mapping
+from contextlib import contextmanager
 from decimal import Decimal
 from itertools import islice
 from pathlib import Path
@@ -12,6 +13,7 @@ from threading import Lock
 from weakref import finalize
 
 from economic_sim.contracts import CreditDecision
+from economic_sim.history import advance_fingerprint, extend_fingerprint
 from economic_sim.serialization import canonical_value
 
 BLOCK_RECORDS = 512
@@ -134,19 +136,26 @@ class HistoryArchive:
                 ((name, row["week"], offset) for offset, row in offsets),
             )
 
-    def commit(self, streams, accounts):
-        sizes = {}
+    @contextmanager
+    def stage(self, streams, accounts, prefixes):
+        """Scrive e calcola le impronte per blocchi, poi attende la preparazione della vista."""
+        marks = {}
         with self.writer:
             for name, stream in streams.items():
-                start = stream.sealed
+                mark = prefixes.get(name) or extend_fingerprint(name, ())
+                if mark.count != stream.sealed:
+                    raise ValueError(f"Prefisso non allineato al registro {name}")
                 for rows, payload in pack_blocks(map(canonical_value, stream.pending)):
-                    self.add_block(name, start, payload, len(rows))
-                    self.index_rows(name, start, rows, accounts)
-                    start += len(rows)
-                sizes[name] = start
-        # Il disco contiene tutti e sei i prefissi prima di liberare le code.
+                    self.add_block(name, mark.count, payload, len(rows))
+                    self.index_rows(name, mark.count, rows, accounts)
+                    mark = advance_fingerprint(mark, rows)
+                    # Rilascia il blocco prima che pack_blocks costruisca il successivo.
+                    del rows, payload
+                marks[name] = mark
+            yield marks
+        # Il commit ha confermato tutti i prefissi prima di liberare le code.
         for name, stream in streams.items():
-            stream.sealed = sizes[name]
+            stream.sealed = marks[name].count
             stream.pending.clear()
 
     def index_import(self, counts, accounts):

@@ -57,7 +57,6 @@ class Runner:
         self._policies = list(runtime.get("policies", []))
         self._orders = list(runtime.get("orders", []))
         self._published_pending = sim.finance.pending_policy.copy()
-        sim._history_fingerprints = sim._fingerprint_history(sim._history_fingerprints)
         sim._commit_history()
         self._publication = Publication.prepare(sim)
         self._runtime = self._runtime_view()

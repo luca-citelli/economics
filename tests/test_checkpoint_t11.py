@@ -90,7 +90,6 @@ def test_rollback_restores_records_and_fingerprints(monkeypatch, point):
     archive = sim._archive_manifest()
     checksum = sim.economic_checksum()
     assert archive["streams"]["credit_requests"]["count"] > 0
-    fingerprint = sim._fingerprint_history
     equity_run = sim.equity.run
 
     def request_after_trade():
@@ -102,17 +101,19 @@ def test_rollback_restores_records_and_fingerprints(monkeypatch, point):
             raise RuntimeError("errore T11 iniettato")
         equity_run()
 
-    def fail_after_fingerprints(prefixes):
-        sim._history_fingerprints = fingerprint(prefixes)
+    def fail_after_fingerprints():
         assert sim._history_fingerprints["metrics"].count == 2
+        sql = "SELECT max(stop) FROM blocks WHERE stream='metrics'"
+        assert sim._archive.writer.execute(sql).fetchone()[0] == 2
+        assert sim._archive.reader.execute(sql).fetchone()[0] == 1
         raise RuntimeError("errore T11 iniettato")
 
     with monkeypatch.context() as changes:
         changes.setattr(sim.equity, "run", request_after_trade)
-        if point == "after_fingerprints":
-            changes.setattr(sim, "_fingerprint_history", fail_after_fingerprints)
         with pytest.raises(RuntimeError, match="errore T11 iniettato"):
-            sim.step()
+            sim.step(
+                prepare_commit=fail_after_fingerprints if point == "after_fingerprints" else None
+            )
 
     assert sim.status == "ERROR" and sim.week == 1
     assert sim.economic_state() == before

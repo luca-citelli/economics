@@ -150,6 +150,10 @@ Nota sul checkout locale: il file utente non tracciato `tests/test_runner_checkp
 
 Gli studi, gli scenari a cinque seed, profiling e audit CSV sono riproducibili con gli script e i comandi del [report T08](docs/reports/T08.md). Il [dizionario metriche v2](docs/technical/t08_metric_dictionary.md) definisce unità, formule e mancanti.
 
+La sonda per tempi, RAM e ripresa del ciclo T16 a 2.000 persone si avvia con
+`.venv/Scripts/python.exe -m scripts.archive_commit_probe runs/archive-commit/probe.jsonl`.
+Il [report sulla conversione a blocchi](docs/reports/archive-commit.md) contiene i comandi del confronto.
+
 ## Risoluzione dei problemi
 
 | Sintomo | Azione |

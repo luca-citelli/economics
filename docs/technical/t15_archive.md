@@ -10,7 +10,13 @@ Ogni run usa un database SQLite temporaneo nella directory temporanea di
 sistema, con connessioni distinte per il worker e i lettori e modalità WAL.
 Le sei sequenze mantengono gli offset originali. Una transazione SQLite
 conferma tutte le aggiunte e i relativi indici dopo validazione e preparazione
-della vista. Al fallimento si annullano sia la transazione sia lo step,
+della vista. Dopo la validazione, il worker converte una sola volta i record
+di ciascun blocco nella rappresentazione JSON intermedia. Usa i dati convertiti
+per scrivere il blocco, aggiornare gli indici ed estendere l'impronta canonica.
+L'impronta ordina le chiavi e il blocco conserva l'ordine dei campi per il CSV.
+La vista viene preparata con le nuove impronte mentre le scritture SQLite sono
+ancora nella transazione aperta. Il runner pubblica la vista dopo il commit.
+Al fallimento si annullano sia la transazione sia lo step,
 compresi saldi, scorte, RNG e impronte. La pubblicazione contiene gli offset
 visibili al suo confine, che valgono anche per letture iniziate prima dello
 step seguente. L'archivio è temporaneo e la ripresa avviene dal checkpoint.

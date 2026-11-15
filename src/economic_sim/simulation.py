@@ -51,8 +51,8 @@ class Simulation:
     def from_config(cls, config: Config):
         sim = cls._initialize(config)
         validate_state(sim)
-        sim._history_fingerprints = sim._fingerprint_history()
         sim._attach_archive(HistoryArchive())
+        sim._history_fingerprints = {}
         sim._commit_history()
         return sim
 
@@ -129,8 +129,13 @@ class Simulation:
         self.physical._transaction_ids.clear()
         self.finance._processed_requests.clear()
 
-    def _commit_history(self):
-        self._archive.commit(self._history_streams(), self.ledger.accounts)
+    def _commit_history(self, prepare_commit=None):
+        with self._archive.stage(
+            self._history_streams(), self.ledger.accounts, self._history_fingerprints
+        ) as marks:
+            self._history_fingerprints = marks
+            if prepare_commit is not None:
+                prepare_commit()
         self._clear_history_indexes()
 
     def validate(self, *, full=True):
@@ -267,12 +272,9 @@ class Simulation:
             self.event_history.append({**self.period_index(), "events": tuple(self.events)})
             self.weekly_metrics = metrics
             self.history.append(metrics.copy())
-            self._history_fingerprints = self._fingerprint_history(self._history_fingerprints)
             self.state_version += 1
             result = metrics.copy()
-            if prepare_commit is not None:
-                prepare_commit()
-            self._commit_history()
+            self._commit_history(prepare_commit)
             return result
         except Exception as exc:
             undo.rollback()
