@@ -225,3 +225,22 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   e conta le chiamate sul mese seguente. La patch allegata al
   [report](docs/reports/cycle-costs.md) consente di ripetere l'esperimento
   su una copia di `9669905`. Il motore in uso e i contratti restano invariati.
+
+## Fattibilità di CUDA — 12 dicembre 2026
+
+- **D076 — Misura isolata su GPU.** La [sonda](docs/reports/cuda-feasibility.md)
+  usa il driver CUDA solo nel processo diagnostico. Confronta gli array
+  con NumPy prima di restituire i risultati GPU al simulatore e verifica
+  i checksum mensili. Misura separatamente i calcoli con e senza copie.
+  La quota osservata per le due funzioni è inferiore allo 0,01% del ciclo
+  a 2.000 persone. Il D1 conserva il percorso CPU e il ledger Decimal.
+
+## Controllo dei duplicati — 13 dicembre 2026
+
+- **D077 — Prefisso assente nello storico.** Per registro si conserva
+  l'ultimo prefisso di ID risultato assente sull'indice SQLite, valido
+  finché non aumenta il conteggio confermato. Il controllo si applica
+  anche a interessi e altre causali con il periodo dopo il nome.
+  La ricerca resta puntuale per i prefissi presenti e gli ID liberi.
+  I controlli in memoria degli ID pendenti restano attivi. Nessun nuovo
+  indice o dato persistente nel checkpoint. [Verifiche](docs/reports/sqlite-ids.md)

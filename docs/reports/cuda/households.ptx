@@ -1,0 +1,159 @@
+// Sonda esterna al motore 0.12.0. Una riga per thread, input T16 float64.
+.version 7.0
+.target sm_80
+.address_size 64
+
+.visible .entry consumption_budgets(
+    .param .u32 n, .param .u64 result, .param .u64 needs, .param .u64 prices,
+    .param .u64 free, .param .u64 income, .param .u64 saving,
+    .param .f64 weeks, .param .f64 drawdown
+) {
+    .reg .u32 idx, count, block, size, tid;
+    .reg .u64 outp, req, price, avail, pay, prop, offset;
+    .reg .pred p;
+    .reg .f64 a, b, c, d, e, f, x, y, z, target, buffer, balance, wage, rate;
+    .reg .f64 pc, sc, primary, secondary, discretionary, scale, zero, one;
+    mov.u32 block, %ctaid.x;
+    mov.u32 size, %ntid.x;
+    mov.u32 tid, %tid.x;
+    mad.lo.u32 idx, block, size, tid;
+    ld.param.u32 count, [n];
+    setp.ge.u32 p, idx, count;
+    @p ret;
+    ld.param.u64 outp, [result];
+    ld.param.u64 req, [needs];
+    ld.param.u64 price, [prices];
+    ld.param.u64 avail, [free];
+    ld.param.u64 pay, [income];
+    ld.param.u64 prop, [saving];
+    mul.wide.u32 offset, idx, 56;
+    add.u64 outp, outp, offset;
+    mul.wide.u32 offset, idx, 88;
+    add.u64 req, req, offset;
+    mul.wide.u32 offset, idx, 8;
+    add.u64 avail, avail, offset;
+    add.u64 pay, pay, offset;
+    add.u64 prop, prop, offset;
+    ld.global.f64 balance, [avail];
+    ld.global.f64 wage, [pay];
+    ld.global.f64 rate, [prop];
+    mov.f64 zero, 0.0;
+    mov.f64 one, 1.0;
+
+    // Primari. La somma segue l'ordine delle tre colonne.
+    ld.global.f64 a, [req];
+    ld.global.f64 b, [req+8];
+    ld.global.f64 c, [req+16];
+    ld.global.f64 x, [price];
+    ld.global.f64 y, [price+8];
+    ld.global.f64 z, [price+16];
+    mul.rn.f64 a, a, x;
+    mul.rn.f64 b, b, y;
+    mul.rn.f64 c, c, z;
+    add.rn.f64 pc, a, b;
+    add.rn.f64 pc, pc, c;
+    min.f64 primary, balance, pc;
+    mov.f64 scale, zero;
+    setp.gt.f64 p, pc, zero;
+    @p div.rn.f64 scale, primary, pc;
+    mul.rn.f64 a, a, scale;
+    mul.rn.f64 b, b, scale;
+    mul.rn.f64 c, c, scale;
+    st.global.f64 [outp], a;
+    st.global.f64 [outp+8], b;
+    st.global.f64 [outp+16], c;
+
+    // Spesa discrezionale da reddito e patrimonio.
+    max.f64 x, wage, zero;
+    mul.rn.f64 target, x, rate;
+    ld.param.f64 y, [weeks];
+    mul.rn.f64 buffer, pc, y;
+    add.rn.f64 y, one, rate;
+    mul.rn.f64 buffer, buffer, y;
+    sub.rn.f64 y, wage, target;
+    sub.rn.f64 y, y, primary;
+    max.f64 y, y, zero;
+    sub.rn.f64 x, balance, x;
+    sub.rn.f64 x, x, buffer;
+    sub.rn.f64 x, x, target;
+    max.f64 x, x, zero;
+    ld.param.f64 z, [drawdown];
+    mul.rn.f64 x, z, x;
+    add.rn.f64 y, y, x;
+    sub.rn.f64 x, balance, primary;
+    max.f64 x, x, zero;
+    min.f64 discretionary, x, y;
+
+    // Secondari e lusso. La quantizzazione resta nel ledger sul processore.
+    ld.global.f64 d, [req+24];
+    ld.global.f64 e, [req+32];
+    ld.global.f64 f, [req+40];
+    ld.global.f64 x, [price+24];
+    ld.global.f64 y, [price+32];
+    ld.global.f64 z, [price+40];
+    mul.rn.f64 d, d, x;
+    mul.rn.f64 e, e, y;
+    mul.rn.f64 f, f, z;
+    add.rn.f64 sc, d, e;
+    add.rn.f64 sc, sc, f;
+    min.f64 secondary, discretionary, sc;
+    mov.f64 scale, zero;
+    setp.gt.f64 p, sc, zero;
+    @p div.rn.f64 scale, secondary, sc;
+    mul.rn.f64 d, d, scale;
+    mul.rn.f64 e, e, scale;
+    mul.rn.f64 f, f, scale;
+    sub.rn.f64 x, discretionary, secondary;
+    st.global.f64 [outp+24], d;
+    st.global.f64 [outp+32], e;
+    st.global.f64 [outp+40], f;
+    st.global.f64 [outp+48], x;
+    ret;
+}
+
+.visible .entry satisfaction(
+    .param .u32 n, .param .u64 result, .param .u64 consumed, .param .u64 needs
+) {
+    .reg .u32 idx, count, block, size, tid, k;
+    .reg .u64 outp, req, bought, offset;
+    .reg .pred p;
+    .reg .f64 x, y, ratio, zero, one;
+    mov.u32 block, %ctaid.x;
+    mov.u32 size, %ntid.x;
+    mov.u32 tid, %tid.x;
+    mad.lo.u32 idx, block, size, tid;
+    ld.param.u32 count, [n];
+    setp.ge.u32 p, idx, count;
+    @p ret;
+    ld.param.u64 outp, [result];
+    ld.param.u64 req, [needs];
+    ld.param.u64 bought, [consumed];
+    mul.wide.u32 offset, idx, 56;
+    add.u64 outp, outp, offset;
+    add.u64 bought, bought, offset;
+    mul.wide.u32 offset, idx, 88;
+    add.u64 req, req, offset;
+    mov.f64 zero, 0.0;
+    mov.f64 one, 1.0;
+    mov.u32 k, 0;
+next_product:
+    ld.global.f64 x, [bought];
+    ld.global.f64 y, [req];
+    mov.f64 ratio, one;
+    setp.gt.f64 p, y, zero;
+    @p div.rn.f64 ratio, x, y;
+    max.f64 ratio, ratio, zero;
+    min.f64 ratio, ratio, one;
+    st.global.f64 [outp], ratio;
+    add.u64 req, req, 8;
+    add.u64 bought, bought, 8;
+    add.u64 outp, outp, 8;
+    add.u32 k, k, 1;
+    setp.lt.u32 p, k, 6;
+    @p bra next_product;
+    ld.global.f64 x, [bought];
+    add.rn.f64 y, one, x;
+    div.rn.f64 ratio, x, y;
+    st.global.f64 [outp], ratio;
+    ret;
+}

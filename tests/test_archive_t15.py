@@ -3,11 +3,14 @@ import io
 import json
 import shutil
 import sqlite3
+from contextlib import closing
 from hashlib import sha256
 
 import pytest
 
 from economic_sim import Simulation
+from economic_sim.accounting.ledger import AccountingError
+from economic_sim.archive import ArchiveStream, HistoryArchive
 from economic_sim.checkpoint import load_checkpoint, save_checkpoint
 from economic_sim.config import Config, load_config
 from economic_sim.runner import Command, Runner
@@ -19,6 +22,66 @@ def config():
     raw = load_config("configs/t08-calibrated.yaml").model_dump()
     raw["simulation"]["initial_population"] = 120
     return Config.model_validate(raw)
+
+
+def test_missing_period_uses_one_read_per_prefix_and_stream():
+    with closing(HistoryArchive()) as archive:
+        physical = ArchiveStream(archive, "physical", dict)
+        ledger = ArchiveStream(archive, "ledger", dict)
+        physical.extend({"transaction_id": key} for key in ("w10:old", "w1", "w1;", "custom"))
+        ledger.append({"id": "w1:0", "postings": []})
+        with archive.stage({"physical": physical, "ledger": ledger}, {}, {}):
+            pass
+
+        reads = []
+        archive.reader.set_trace_callback(reads.append)
+        for prefix in ("deposit-interest:1:", "bond:interest:1:", "w1:"):
+            for i in range(100):
+                assert not physical.has_id(f"{prefix}{i}")
+        assert len(reads) == 3
+        assert ledger.has_id("w1:0")
+        assert not ledger.has_id("w1:1")
+        assert physical.has_id("w10:old")
+        assert physical.has_id("w1")
+        assert physical.has_id("custom")
+        assert not physical.has_id("other")
+
+
+def test_missing_prefix_survives_rollback_and_expires_on_commit():
+    with closing(HistoryArchive()) as archive:
+        rows = ArchiveStream(archive, "physical", dict)
+        streams = {"physical": rows}
+        rows.append({"transaction_id": "w1:a"})
+        with archive.stage(streams, {}, {}) as marks:
+            pass
+        assert not rows.has_id("w2:a")
+        rows.append({"transaction_id": "w2:a"})
+        with pytest.raises(RuntimeError, match="abort"), archive.stage(streams, {}, marks):
+            raise RuntimeError("abort")
+        assert archive.id_offset("physical", "w2:a") is None
+        assert not rows.has_id("w2:a")
+        with archive.stage(streams, {}, marks):
+            pass
+        assert rows.has_id("w2:a")
+        assert not rows.has_id("w2:b")
+
+
+def test_reject_period_duplicates_pending_committed_and_restored(real_sim, tmp_path):
+    def reject_duplicates(sim):
+        tx = next(t for t in sim.ledger._journal if t.id.startswith("w1:"))
+        entry = next(e for e in sim.physical._journal if e.transaction_id.startswith("w1:"))
+        with pytest.raises(AccountingError, match="duplicato"):
+            sim.ledger.post(tx)
+        with pytest.raises(ValueError, match="duplicata"):
+            sim.physical.prepare((entry,))
+
+    real_sim.step(prepare_commit=lambda: reject_duplicates(real_sim))
+    reject_duplicates(real_sim)
+    target = tmp_path / "ids.json"
+    save_checkpoint(real_sim, target)
+    restored, _ = load_checkpoint(target)
+    reject_duplicates(restored)
+    assert restored.economic_checksum() == real_sim.economic_checksum()
 
 
 def test_portable_replay_agent_index_and_complete_csv(config, tmp_path):

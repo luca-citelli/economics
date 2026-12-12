@@ -1,6 +1,6 @@
 # Matrice di accettazione D1
 
-Aggiornamento 14 novembre 2026. **D1 0.7.0 consegnato sul target Windows**.
+Aggiornamento 13 dicembre 2026. **D1 0.7.0 consegnato sul target Windows**.
 T12 passa a step mensili per le nuove partite. Gli esiti T08–T09 riguardano
 la baseline settimanale. [Report T09](reports/T09.md), [Report T12](reports/T12.md)
 
@@ -75,3 +75,5 @@ T09 può dichiarare D1 completo soltanto quando le righe pertinenti sono verific
 | A46 | Piano d'investimento per colonne | T17 follow-up | `markets/capital.py, accounting/physical.py` | Parità con il piano scalare, replay e tempi isolati | Verificato. Checksum coincidenti per 8 mesi a 1.000 e 2.000 persone; fase al mese 8 più breve del 17–21%. [Prove e misure](reports/capacity-expansion.md#piano-degli-investimenti-per-colonne) |
 | A47 | Conversione dei registri a blocchi | T17 follow-up | `archive.py, simulation.py, runner.py` | Ciclo e picco RAM a 2.000, checksum, checkpoint, CSV e rollback | Mediana 5,16 → 4,50 s, picco RAM circa 254 MiB. Checksum identici da apertura al mese 8. Replay 12 = 8 + 4 e CSV identico dopo import del checkpoint precedente. [Prove e misure](reports/archive-commit.md) |
 | A48 | Diagnosi dei costi del mese | T17 follow-up | `scripts/cycle_profile.py, scripts/archive_commit_probe.py` | Tempi per fase, confronto del runner e verifica dello stato economico | Diagnosi verificata. Prototipo isolato, 4,80 → 3,54 s a 2.000 persone. Checksum, salvataggi e CSV coincidenti. Integrazione e obiettivo di 1 s ancora aperti. [Misure e patch](reports/cycle-costs.md) |
+| A49 | Fattibilità di CUDA | T17 follow-up | `docs/reports/cuda/` | Peso nel mese, tempi con e senza copie, equivalenza, stima di lavoro | Analisi completata. Budget e soddisfazione identici su RTX 5060 Ti per cinque mesi a 2.000 persone. Checksum e invarianti verificati. Migrazione completa solo stimata. [Report](reports/cuda-feasibility.md) |
+| A50 | Verifica dei duplicati per prefisso | T17 follow-up | `archive.py, tests/test_archive_t15.py` | Letture dell'indice, confini del periodo, duplicati pendenti e confermati, rollback e checkpoint | 321.435 → 46 letture su sei mesi a 2.000 persone. Checksum, CSV e checkpoint coincidenti. [Misure](reports/sqlite-ids.md) |

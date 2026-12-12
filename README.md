@@ -161,6 +161,17 @@ cinque mesi con timer e profila il sesto separatamente. Il
 [confronto dei tempi](docs/reports/cycle-costs.md) usa il runner senza profiler
 e comprende una patch sperimentale separata dal motore.
 
+La [prova CUDA](docs/reports/cuda-feasibility.md) confronta due calcoli delle
+famiglie e verifica cinque mesi sullo scenario T16. Per ripeterla su Windows
+x64 con driver NVIDIA compatibile, eseguire dalla radice
+`.venv/Scripts/python.exe -m docs.reports.cuda.probe`. La sonda è facoltativa.
+Il simulatore continua a funzionare su CPU.
+
+Il [confronto delle letture SQLite](docs/reports/sqlite-ids.md) documenta la
+verifica dei duplicati per prefisso e la misura del mese pubblicato.
+Per provare prefissi, rollback e ripresa eseguire
+`.venv/Scripts/python.exe -m pytest -q tests/test_archive_t15.py`.
+
 ## Risoluzione dei problemi
 
 | Sintomo | Azione |

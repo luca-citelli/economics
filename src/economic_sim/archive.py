@@ -1,6 +1,7 @@
 """Blocchi append-only, indici su disco e coda annullabile dello step."""
 
 import json
+import re
 import sqlite3
 from collections import OrderedDict
 from collections.abc import Mapping
@@ -20,6 +21,8 @@ BLOCK_RECORDS = 512
 BLOCK_BYTES = 512 * 1024
 CACHE_BYTES = 4 * 1024 * 1024
 CACHE_BLOCKS = 32
+# Esempi: w6:, deposit-interest:6:, bond:interest:6:. Conta anche il separatore finale.
+_PERIOD_PREFIX = re.compile(r"(?:w|(?:[a-z-]+:){1,2})[0-9]+:")
 
 
 def pack_blocks(rows):
@@ -174,6 +177,13 @@ class HistoryArchive:
         row = self._one("SELECT offset FROM ids WHERE stream=? AND id=?", (stream, id_))
         return row[0] if row is not None else None
 
+    def has_period_ids(self, stream, prefix):
+        # Con la collazione BINARY, ';' segue ':' e delimita il prefisso sull'indice (stream, id).
+        return self._one(
+            "SELECT 1 FROM ids WHERE stream=? AND id>=? AND id<? LIMIT 1",
+            (stream, prefix, prefix[:-1] + ";"),
+        ) is not None
+
     def _block(self, name, offset):
         with self._lock:
             boundary = self.reader.execute(
@@ -280,6 +290,7 @@ class ArchiveStream:
         self.decode = decode
         self.sealed = sealed
         self.pending = list(pending)
+        self._empty_prefix: tuple[int, str] | None = None
 
     def __len__(self):
         return self.sealed + len(self.pending)
@@ -293,7 +304,20 @@ class ArchiveStream:
         yield from pack_blocks(map(canonical_value, self.pending))
 
     def has_id(self, key):
-        return self.sealed > 0 and self.archive.id_offset(self.name, key) is not None
+        """Cerca nello storico confermato. I chiamanti controllano gli ID pendenti in memoria."""
+        if not self.sealed:
+            return False
+        if type(key) is str:
+            # Lo storico è append-only. Solo un commit che incrementa sealed può
+            # invalidare l'assenza del prefisso, mentre un rollback la conserva.
+            empty = self._empty_prefix
+            if empty and empty[0] == self.sealed and key.startswith(empty[1]):
+                return False
+            match = _PERIOD_PREFIX.match(key)
+            if match and not self.archive.has_period_ids(self.name, match[0]):
+                self._empty_prefix = self.sealed, match[0]
+                return False
+        return self.archive.id_offset(self.name, key) is not None
 
     def __iter__(self):
         return self.iter_range(0, len(self))

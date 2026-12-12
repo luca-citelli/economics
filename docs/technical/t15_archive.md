@@ -36,6 +36,20 @@ stesso prefisso confermato, prima per le intestazioni e poi per le righe,
 e l'HTTP lo invia a segmenti. Le viste diagnostiche Python esplicitamente
 complete possono ancora materializzare tutti i record.
 
+### Verifica degli ID già registrati
+
+Il controllo dei duplicati del periodo in corso usa gli insiemi e le mappe
+in memoria. Per lo storico, ciascun registro conserva al massimo un prefisso
+risultato assente dall'indice SQLite, insieme al numero di record confermati.
+Il prefisso comprende il separatore finale, quindi `w1:` e `w10:` sono distinti.
+Un ID con prefisso presente o senza un prefisso riconosciuto richiede la
+ricerca puntuale. La lettura di un offset rimane sempre puntuale.
+
+Solo il commit riuscito di nuovi record fa avanzare il conteggio e invalida
+la risposta memorizzata. Il rollback lascia invariato lo storico. La ripresa
+ricrea i registri senza copiare questa informazione nel checkpoint.
+[Misura delle letture](../reports/sqlite-ids.md)
+
 ## Checkpoint portabile
 
 Il file `.json` v3 contiene un oggetto JSON UTF-8 per riga, terminato da LF.

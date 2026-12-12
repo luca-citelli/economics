@@ -1,6 +1,6 @@
 # Piano di implementazione D1
 
-Aggiornamento 12 dicembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le prove di installazione e percorso browser della consegna sono nel [report T09](docs/reports/T09.md).
+Aggiornamento 13 dicembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le prove di installazione e percorso browser della consegna sono nel [report T09](docs/reports/T09.md).
 
 ## Ripresa rapida
 
@@ -10,6 +10,8 @@ Aggiornamento 12 dicembre 2026. **D1 0.7.0 consegnato su Windows** con T09. Le p
 - Piano d'investimento vettorizzato per quantità, vincoli e costi stimati. [Equivalenza e tempi](docs/reports/capacity-expansion.md#piano-degli-investimenti-per-colonne)
 - Conversione dei registri a blocchi **DONE**. A 2.000 persone, mediana da 5,16 a 4,50 s e picco RAM di circa 254 MiB. Checksum identici e replay 12 = 8 + 4. [Report](docs/reports/archive-commit.md)
 - Diagnosi del ciclo **DONE**. Prototipo isolato a 2.000 persone, mediana da 4,80 a 3,54 s su due prove di otto mesi. Patch sperimentale separata dal motore. [Misure e priorità](docs/reports/cycle-costs.md)
+- Analisi di fattibilità CUDA **DONE**. Due calcoli delle famiglie equivalenti per cinque mesi, pari allo 0,0082% del tempo CPU a 2.000 persone. Sonda esterna, motore invariato. [Misure e stime di lavoro](docs/reports/cuda-feasibility.md)
+- Controllo ID SQLite **DONE**. A 2.000 persone le letture per ID al mese 6 scendono da 53.767 a 8 e la mediana del ciclo da 4,583 a 4,389 s. [Risultati e riproduzione](docs/reports/sqlite-ids.md)
 - A 2.000 persone per 60 mesi, picco di 281 MiB con checkpoint e p95 delle conferme di 16 ms. Mediana del ciclo di 8,16 s e p95 delle letture di 235 ms, sopra i target. [Report T17](docs/reports/T17.md)
 - Codice esistente: `src/economic_sim/`, `frontend/`, `configs/`, `scripts/`, `tests/`.
 - Stato macro: su cinque seed a 1.000 e 2.000 persone, disoccupazione T16 al 6,20–6,95% a 12 mesi e al 15,70–18,85% a 60 mesi. Tutti i run completano con invarianti.
