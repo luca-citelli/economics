@@ -154,6 +154,13 @@ La sonda per tempi, RAM e ripresa del ciclo T16 a 2.000 persone si avvia con
 `.venv/Scripts/python.exe -m scripts.archive_commit_probe runs/archive-commit/probe.jsonl`.
 Il [report sulla conversione a blocchi](docs/reports/archive-commit.md) contiene i comandi del confronto.
 
+Per localizzare i costi del mese T16 a 2.000 persone, eseguire
+`.venv/Scripts/python.exe -m scripts.cycle_profile runs/cycle-profile` in una
+directory di progetto con quella destinazione ancora libera. La sonda registra
+cinque mesi con timer e profila il sesto separatamente. Il
+[confronto dei tempi](docs/reports/cycle-costs.md) usa il runner senza profiler
+e comprende una patch sperimentale separata dal motore.
+
 ## Risoluzione dei problemi
 
 | Sintomo | Azione |

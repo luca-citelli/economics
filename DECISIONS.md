@@ -216,3 +216,12 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   impronte precedenti. Le code dei registri sono liberate alla conferma.
   I formati economico e checkpoint conservano le proprie versioni.
   [Contratto](docs/technical/t15_archive.md) · [Misure](docs/reports/archive-commit.md)
+
+## Diagnosi del ciclo mensile — 12 dicembre 2026
+
+- **D075 — Confronto su copie isolate.** Per stimare il margine di
+  ottimizzazione si misura il runner senza strumenti, invertendo l'ordine
+  delle versioni nella seconda coppia. Una sonda separata osserva le fasi
+  e conta le chiamate sul mese seguente. La patch allegata al
+  [report](docs/reports/cycle-costs.md) consente di ripetere l'esperimento
+  su una copia di `9669905`. Il motore in uso e i contratti restano invariati.

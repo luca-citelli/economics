@@ -1,0 +1,222 @@
+diff --git a/src/economic_sim/serialization.py b/src/economic_sim/serialization.py
+index 0e03430..87fb599 100644
+--- a/src/economic_sim/serialization.py
++++ b/src/economic_sim/serialization.py
+@@ -3,12 +3,21 @@ import json
+ from dataclasses import fields, is_dataclass
+ from decimal import Decimal
+ from enum import Enum
++from functools import lru_cache
+
+ import numpy as np
+ from pydantic import BaseModel
+
+
++@lru_cache(maxsize=128)
++def _field_names(cls):
++    return tuple(field.name for field in fields(cls))
++
++
+ def canonical_value(value):
++    # I tipi esatti lasciano a Enum e agli scalari NumPy i rispettivi percorsi.
++    if value is None or type(value) in (str, int, float, bool):
++        return value
+     if isinstance(value, Decimal):
+         if not value.is_finite():
+             raise ValueError("Decimal non finito")
+@@ -18,7 +27,8 @@ def canonical_value(value):
+     if is_dataclass(value):
+         # asdict() deep-copia ogni posting dello storico; qui serve solo una
+         # conversione immutabile a JSON, svolta ricorsivamente senza copie intermedie.
+-        return {field.name: canonical_value(getattr(value, field.name)) for field in fields(value)}
++        cls = value if isinstance(value, type) else type(value)
++        return {name: canonical_value(getattr(value, name)) for name in _field_names(cls)}
+     if isinstance(value, Enum):
+         return value.value
+     if isinstance(value, np.ndarray):
+diff --git a/src/economic_sim/accounting/ledger.py b/src/economic_sim/accounting/ledger.py
+index 3556280..a9cd9c6 100644
+--- a/src/economic_sim/accounting/ledger.py
++++ b/src/economic_sim/accounting/ledger.py
+@@ -99,13 +99,14 @@ class Ledger:
+     def holds(self):
+         return MappingProxyType(self._holds)
+
+-    @money_context
+     def balance(self, account_id: str) -> Decimal:
+-        return self._balances[account_id] * self._accounts[account_id].kind.sign
++        signed = self._balances[account_id]
++        return signed if self._accounts[account_id].kind.sign == 1 else signed.copy_negate()
+
+-    @money_context
+     def available(self, account_id: str) -> Decimal:
+-        return self.balance(account_id) - self._held_totals.get(account_id, ZERO)
++        amount = self.balance(account_id)
++        held = self._held_totals.get(account_id)
++        return amount if held is None else _subtract_hold(amount, held)
+
+     def reserve(self, hold_id: str, account_id: str, amount: Decimal):
+         amount = money(amount)
+@@ -134,7 +135,9 @@ class Ledger:
+     @money_context
+     def post(self, transaction: Transaction, *, new_accounts: tuple[Account, ...] = ()):
+         """Validazione completa prima del commit; un rifiuto non apre neppure i conti."""
+-        tx = replace(transaction, postings=tuple(transaction.postings))
++        tx = transaction
++        if type(tx.postings) is not tuple:
++            tx = replace(tx, postings=tuple(tx.postings))
+         if (
+             not tx.id
+             or self._has_transaction(tx.id)
+@@ -165,7 +168,8 @@ class Ledger:
+             raise AccountingError("Scrittura non bilanciata per entità")
+         pending = {}
+         kind_updates = {}
+-        for account_id in additions.keys() | deltas.keys():
++        changed = additions.keys() | deltas.keys() if additions else deltas
++        for account_id in changed:
+             a = additions.get(account_id) or self._accounts[account_id]
+             previous = self._balances.get(account_id, ZERO)
+             candidate = money(previous + deltas[account_id])
+@@ -323,5 +327,10 @@ class Ledger:
+
+
+ @money_context
++def _subtract_hold(amount, held):
++    return amount - held
++
++
+ def change(account: Account, natural_delta: Decimal) -> Posting:
+-    return Posting(account.id, money(natural_delta) * account.kind.sign)
++    amount = money(natural_delta)
++    return Posting(account.id, amount if account.kind.sign == 1 else amount.copy_negate())
+diff --git a/src/economic_sim/archive.py b/src/economic_sim/archive.py
+index 82859e3..fbf937b 100644
+--- a/src/economic_sim/archive.py
++++ b/src/economic_sim/archive.py
+@@ -174,6 +174,13 @@ class HistoryArchive:
+         row = self._one("SELECT offset FROM ids WHERE stream=? AND id=?", (stream, id_))
+         return row[0] if row is not None else None
+
++    def period_ids_exist(self, stream, period):
++        # Nella collazione BINARY l'intervallo [wN:, wN;) comprende solo wN:...
++        return self._one(
++            "SELECT 1 FROM ids WHERE stream=? AND id>=? AND id<? LIMIT 1",
++            (stream, period + ":", period + ";"),
++        ) is not None
++
+     def _block(self, name, offset):
+         with self._lock:
+             boundary = self.reader.execute(
+@@ -280,6 +287,7 @@ class ArchiveStream:
+         self.decode = decode
+         self.sealed = sealed
+         self.pending = list(pending)
++        self._empty_period = None
+
+     def __len__(self):
+         return self.sealed + len(self.pending)
+@@ -293,7 +301,21 @@ class ArchiveStream:
+         yield from pack_blocks(map(canonical_value, self.pending))
+
+     def has_id(self, key):
+-        return self.sealed > 0 and self.archive.id_offset(self.name, key) is not None
++        if not self.sealed:
++            return False
++        # La verifica riguarda solo il prefisso confermato. I registri controllano
++        # separatamente i duplicati tra tutte le operazioni del mese in corso.
++        if type(key) is str and key.startswith("w"):
++            empty = self._empty_period
++            if empty and empty[0] == self.sealed and key.startswith(empty[1]):
++                return False
++            period, sep, _ = key.partition(":")
++            if sep and period[1:].isdecimal() and not self.archive.period_ids_exist(
++                self.name, period
++            ):
++                self._empty_period = self.sealed, period + ":"
++                return False
++        return self.archive.id_offset(self.name, key) is not None
+
+     def __iter__(self):
+         return self.iter_range(0, len(self))
+diff --git a/tests/test_cycle_costs.py b/tests/test_cycle_costs.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_cycle_costs.py
+@@ -0,0 +1,76 @@
++"""Casi limite da confrontare sia sul riferimento sia sul prototipo."""
++
++from decimal import Decimal, localcontext
++
++import numpy as np
++import pytest
++
++from economic_sim.accounting.ledger import (
++    Account,
++    AccountingError,
++    AccountKind,
++    Ledger,
++    Transaction,
++    change,
++)
++from economic_sim.archive import ArchiveStream, HistoryArchive
++from economic_sim.money import ZERO
++from economic_sim.serialization import canonical_json, canonical_value
++
++
++def test_canonical_types_and_order():
++    row = Account("a", 9, AccountKind.ASSET, "deposit")
++    data = canonical_value([row, np.int64(5), Decimal("-0.000000"), row])
++    assert data[0] == data[-1] and data[0] is not data[-1]
++    assert list(data[0]) == list(Account.__dataclass_fields__)
++    assert type(data[0]["kind"]) is str and data[0]["kind"] == "asset"
++    assert type(data[1]) is int and data[2] == "-0.000000"
++    with pytest.raises(ValueError):
++        canonical_value({1: "a", "1": "b"})
++    with pytest.raises(ValueError):
++        canonical_json(float("nan"))
++
++
++def test_exact_sign_and_holds_under_reduced_precision():
++    ledger = Ledger()
++    asset = Account("a", 1, AccountKind.ASSET, "deposit", True)
++    debt = Account("d", 1, AccountKind.LIABILITY, "debt", True)
++    amount = Decimal("999999999999999999999999.999999")
++    with localcontext() as ctx:
++        ctx.prec = 3
++        lines = (change(asset, amount), change(debt, amount))
++        assert lines[1].debit.as_tuple() == amount.copy_negate().as_tuple()
++        assert change(debt, ZERO).debit.is_signed()
++        tx = Transaction("w1:open", 1, "opening", "balance", lines)
++        ledger.post(tx, new_accounts=(asset, debt))
++        assert ledger.balance("d") == ledger.available("a") == amount
++        ledger.reserve("order", "a", Decimal("0.000001"))
++        assert ledger.available("a") == Decimal("999999999999999999999999.999998")
++        ledger.release("order")
++        with pytest.raises(AccountingError, match="duplicato"):
++            ledger.post(tx)
++        ledger.validate()
++
++
++def test_period_lookup_after_interrupted_and_successful_commit():
++    archive = HistoryArchive()
++    try:
++        rows = ArchiveStream(archive, "physical", dict)
++        streams = {"physical": rows}
++        rows.extend([{"transaction_id": "w10:existing"}, {"transaction_id": "custom"}])
++        with archive.stage(streams, {}, {}) as marks:
++            pass
++        assert not rows.has_id("w1:first")
++        assert not rows.has_id("w1:second")
++        assert rows.has_id("w10:existing") and rows.has_id("custom")
++        rows.append({"transaction_id": "w1:first"})
++        with pytest.raises(RuntimeError, match="abort"), archive.stage(streams, {}, marks):
++            raise RuntimeError("abort")
++        assert not rows.has_id("w1:first")
++        with archive.stage(streams, {}, marks):
++            pass
++        assert rows.has_id("w1:first")
++        assert not rows.has_id("w1:second")
++        assert rows.has_id("w10:existing")
++    finally:
++        archive.close()
