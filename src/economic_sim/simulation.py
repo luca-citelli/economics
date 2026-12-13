@@ -7,8 +7,8 @@ import numpy as np
 
 from economic_sim import __version__
 from economic_sim.accounting.inventory import InventoryAccounting
-from economic_sim.accounting.ledger import decode_transaction
-from economic_sim.accounting.physical import PhysicalEntry
+from economic_sim.accounting.ledger import decode_transaction, encode_transaction
+from economic_sim.accounting.physical import decode_physical_entry, encode_physical_entry
 from economic_sim.accounting.settlement import Settlement
 from economic_sim.accounting.step_transaction import StepTransaction
 from economic_sim.agents.firms import plan
@@ -106,21 +106,22 @@ class Simulation:
 
     def _attach_archive(self, archive, counts=None):
         streams = (
-            (self.ledger, "_journal", "ledger", decode_transaction),
-            (self.physical, "_journal", "physical", lambda row: PhysicalEntry(**row)),
-            (self.finance, "_credit_history", "credit_requests", decode_credit),
-            (self, "history", "metrics", decode_metrics),
-            (self, "event_history", "events", decode_events),
-            (self, "cpi_history", "cpi", float),
+            (self.ledger, "_journal", "ledger", decode_transaction, encode_transaction),
+            (self.physical, "_journal", "physical", decode_physical_entry, encode_physical_entry),
+            (self.finance, "_credit_history", "credit_requests", decode_credit, canonical_value),
+            (self, "history", "metrics", decode_metrics, canonical_value),
+            (self, "event_history", "events", decode_events, canonical_value),
+            (self, "cpi_history", "cpi", float, canonical_value),
         )
         self._archive = archive
-        for owner, attribute, name, decoder in streams:
+        for owner, attribute, name, decoder, encoder in streams:
             options = (
                 {"pending": getattr(owner, attribute)}
                 if counts is None
                 else {"sealed": counts[name]}
             )
-            setattr(owner, attribute, ArchiveStream(archive, name, decoder, **options))
+            stream = ArchiveStream(archive, name, decoder, encode=encoder, **options)
+            setattr(owner, attribute, stream)
         if counts is not None:
             self._clear_history_indexes()
 

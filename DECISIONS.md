@@ -244,3 +244,14 @@ I007 è completo per T06: schemi eseguibili di comandi, snapshot e checkpoint ne
   La ricerca resta puntuale per i prefissi presenti e gli ID liberi.
   I controlli in memoria degli ID pendenti restano attivi. Nessun nuovo
   indice o dato persistente nel checkpoint. [Verifiche](docs/reports/sqlite-ids.md)
+
+## Serializzazione dei registri — 13 dicembre 2026
+
+- **D078 — Conversione per tipo di record.** Ogni registro seleziona il
+  convertitore alla creazione e alla ripresa. Per `Transaction`, `Posting`
+  e `PhysicalEntry` la struttura è esplicita, così il motore evita
+  l'ispezione dei campi su ogni record. I tipi JSON primitivi esatti
+  passano direttamente. Importi, enum e scalari NumPy conservano le
+  conversioni comuni. Il percorso generico resta il riferimento per
+  la verifica integrale. Restano distinte le codifiche JSON per i blocchi
+  e per le impronte. [Verifiche](docs/reports/record-serialization.md)

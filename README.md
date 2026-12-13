@@ -172,6 +172,10 @@ verifica dei duplicati per prefisso e la misura del mese pubblicato.
 Per provare prefissi, rollback e ripresa eseguire
 `.venv/Scripts/python.exe -m pytest -q tests/test_archive_t15.py`.
 
+Per verificare la [serializzazione specializzata](docs/reports/record-serialization.md)
+di transazioni, scritture e movimenti fisici rispetto alla conversione
+generica, eseguire `.venv/Scripts/python.exe -m pytest -q tests/test_record_serialization.py`.
+
 ## Risoluzione dei problemi
 
 | Sintomo | Azione |

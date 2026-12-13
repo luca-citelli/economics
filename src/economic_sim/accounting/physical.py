@@ -5,6 +5,7 @@ import numpy as np
 
 from economic_sim.agents.state import readonly_copy
 from economic_sim.archive import ArchiveStream
+from economic_sim.serialization import canonical_value
 
 PHYSICAL_ATOL = 1e-9
 PHYSICAL_RTOL = 1e-12
@@ -20,6 +21,25 @@ class PhysicalEntry:
     product_id: int
     delta: float
     stock: str = "inventory"
+
+
+def encode_physical_entry(entry: PhysicalEntry):
+    if type(entry) is not PhysicalEntry:
+        return canonical_value(entry)
+    return {
+        "transaction_id": canonical_value(entry.transaction_id),
+        "week": canonical_value(entry.week),
+        "phase": canonical_value(entry.phase),
+        "reason": canonical_value(entry.reason),
+        "entity_id": canonical_value(entry.entity_id),
+        "product_id": canonical_value(entry.product_id),
+        "delta": canonical_value(entry.delta),
+        "stock": canonical_value(entry.stock),
+    }
+
+
+def decode_physical_entry(row):
+    return PhysicalEntry(**row)
 
 
 class PhysicalRegister:

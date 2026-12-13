@@ -6,6 +6,7 @@ from types import MappingProxyType
 
 from economic_sim.archive import ArchiveStream
 from economic_sim.money import ZERO, money, money_context
+from economic_sim.serialization import canonical_value
 
 
 class AccountingError(ValueError):
@@ -48,6 +49,25 @@ class Transaction:
     phase: str
     reason: str
     postings: tuple[Posting, ...]
+
+
+def encode_posting(line: Posting):
+    if type(line) is not Posting:
+        return canonical_value(line)
+    return {"account_id": canonical_value(line.account_id), "debit": canonical_value(line.debit)}
+
+
+def encode_transaction(tx: Transaction):
+    """Proiezione in ordine di dichiarazione, senza ispezionare ogni dataclass."""
+    if type(tx) is not Transaction:
+        return canonical_value(tx)
+    return {
+        "id": canonical_value(tx.id),
+        "week": canonical_value(tx.week),
+        "phase": canonical_value(tx.phase),
+        "reason": canonical_value(tx.reason),
+        "postings": [encode_posting(line) for line in tx.postings],
+    }
 
 
 def decode_transaction(row):

@@ -9,6 +9,9 @@ from pydantic import BaseModel
 
 
 def canonical_value(value):
+    # Solo tipi esatti: Enum e scalari NumPy conservano le proprie conversioni.
+    if value is None or type(value) in (str, int, float, bool):
+        return value
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError("Decimal non finito")

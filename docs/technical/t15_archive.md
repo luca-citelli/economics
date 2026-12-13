@@ -29,6 +29,15 @@ del budget passano direttamente al lettore. Il peso effettivo degli oggetti
 Python è maggiore del JSON. Restano in memoria la coda del periodo in corso,
 lo stato operativo e le viste richieste.
 
+Per le code del ledger e del registro fisico, sia al commit sia nel
+checkpoint v3, i convertitori di `Transaction`, `Posting` e `PhysicalEntry`
+emettono i campi nell'ordine di dichiarazione. I valori passano dalla
+conversione canonica comune, inclusi gli importi a sei decimali e gli
+scalari NumPy. Le sottoclassi e gli altri registri usano la conversione
+generica. La verifica integrale ricalcola le impronte dai record decodificati
+con il convertitore generico. Una modifica ai campi richiede di verificare
+anche la [parità dei blocchi](../../tests/test_record_serialization.py).
+
 Gli indici persistono offset per ID, periodi di metriche/eventi ed entità
 coinvolte nelle transazioni contabili. Una transazione appare una volta per
 entità, dalla più recente nella pagina agente. Il CSV legge due volte lo

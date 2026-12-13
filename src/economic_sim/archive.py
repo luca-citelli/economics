@@ -148,7 +148,7 @@ class HistoryArchive:
                 mark = prefixes.get(name) or extend_fingerprint(name, ())
                 if mark.count != stream.sealed:
                     raise ValueError(f"Prefisso non allineato al registro {name}")
-                for rows, payload in pack_blocks(map(canonical_value, stream.pending)):
+                for rows, payload in stream.pending_blocks():
                     self.add_block(name, mark.count, payload, len(rows))
                     self.index_rows(name, mark.count, rows, accounts)
                     mark = advance_fingerprint(mark, rows)
@@ -284,10 +284,11 @@ class HistoryArchive:
 class ArchiveStream:
     """Vista sequenziale. Solo la coda in memoria è modificabile o annullabile."""
 
-    def __init__(self, archive, name, decode, *, sealed=0, pending=()):
+    def __init__(self, archive, name, decode, *, encode=canonical_value, sealed=0, pending=()):
         self.archive = archive
         self.name = name
         self.decode = decode
+        self.encode = encode
         self.sealed = sealed
         self.pending = list(pending)
         self._empty_prefix: tuple[int, str] | None = None
@@ -299,9 +300,12 @@ class ArchiveStream:
         yield from map(self.decode, self.archive.rows(self.name, start, min(stop, self.sealed)))
         yield from islice(self.pending, max(0, start - self.sealed), max(0, stop - self.sealed))
 
+    def pending_blocks(self):
+        return pack_blocks(map(self.encode, self.pending))
+
     def blocks(self):
         yield from self.archive.stored_blocks(self.name, self.sealed)
-        yield from pack_blocks(map(canonical_value, self.pending))
+        yield from self.pending_blocks()
 
     def has_id(self, key):
         """Cerca nello storico confermato. I chiamanti controllano gli ID pendenti in memoria."""
